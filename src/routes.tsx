@@ -4,6 +4,7 @@ import { NotFoundPage } from '@/components/not-found-page'
 import { TodoPage } from '@/components/todo-page'
 import { AuthGuard } from '@/features/auth/auth-guard'
 import { LoginPage } from '@/features/auth/login-page'
+import { CreatePage } from '@/features/create/create-page'
 import { ProfilePage } from '@/features/profile/profile-page'
 
 /**
@@ -26,32 +27,7 @@ export const router = createBrowserRouter([
           {
             // 1. Yangi taqdimot.
             index: true,
-            element: (
-              <TodoPage
-                title="screen.create"
-                artboards={[
-                  'Main',
-                  'N_Yaratish',
-                  'N_Himoya',
-                  'N_Maqsad',
-                  'N_Slayd',
-                  'N_Til',
-                  'N_Dars',
-                  'N_Sinf',
-                  'N_FaylXato',
-                  'W_Mavzu',
-                  'W_Obuna',
-                  'N_TitulBosh',
-                ]}
-                endpoints={[
-                  'GET /purposes',
-                  'GET /pricing',
-                  'POST /sources?filename=',
-                  'POST /topics/check',
-                  'POST /decks',
-                ]}
-              />
-            ),
+            element: <CreatePage />,
           },
           {
             // 2–4. Reja → dizayn → tayyor: koʻrinishni `WebGeneration.status` hal qiladi.

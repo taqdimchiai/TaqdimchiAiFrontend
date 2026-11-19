@@ -28,6 +28,27 @@ export function formFields(me: WebMe): ProfileField[] {
   return me.profile_fields.filter(isProfileField)
 }
 
+/** Forma qiymatlari: har maydon satr (boʻsh — `''`). */
+export type TitleValues = Record<ProfileField, string>
+
+export function valuesOf(profile: DeckMeta): TitleValues {
+  const values = {} as TitleValues
+  for (const field of PROFILE_FIELDS) values[field] = profile[field] ?? ''
+  return values
+}
+
+/** Formadagi maydonlar butunligicha: boʻsh maydon `null` — backend uni tozalaydi. */
+export function metaOf(fields: readonly ProfileField[], values: TitleValues): DeckMeta {
+  const meta: DeckMeta = {}
+  for (const field of fields) meta[field] = values[field].trim() || null
+  return meta
+}
+
+/** Titulga qoʻyiladigan hech narsa yoʻq (N_TitulBosh). */
+export function isTitleEmpty(me: WebMe): boolean {
+  return formFields(me).every((field) => !me.profile[field]?.trim())
+}
+
 export function useMe() {
   return useQuery({ queryKey: queryKeys.me.detail(), queryFn: meApi.get })
 }

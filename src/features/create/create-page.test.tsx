@@ -1,0 +1,308 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
+import { tokenStore } from '@/api/token-store'
+import type { WebMe } from '@/api/types'
+import { I18nProvider, translate } from '@/i18n'
+import { CreatePage } from './create-page'
+
+const uz = (key: Parameters<typeof translate>[1], args?: Parameters<typeof translate>[2]) =>
+  translate('uz', key, args)
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+
+const me: WebMe = {
+  id: 7,
+  first_name: 'Jasur',
+  username: null,
+  language: 'uz',
+  role: 'talaba',
+  balance: 20000,
+  cashback: 0,
+  profile: {},
+  profile_fields: ['full_name', 'university', 'group', 'supervisor'],
+  required_channels: ['@taqdimchi'],
+}
+
+const pricing = {
+  per_slide_price: 1000,
+  min_slide_count: 6,
+  max_slide_count: 24,
+  default_slide_count: 12,
+  tiers: [
+    { min_slides: 6, max_slides: 9, price: 9000 },
+    { min_slides: 10, max_slides: 14, price: 14000 },
+  ],
+  ai_images_price: 0,
+}
+
+const purposes = {
+  purposes: [
+    { key: 'himoya_bmi', role: 'talaba' },
+    { key: 'topshiriq', role: 'talaba' },
+    { key: 'dars_maktab', role: 'oqituvchi' },
+    { key: 'erkin', role: null },
+  ],
+}
+
+interface Call {
+  url: string
+  method: string
+  body: unknown
+  headers: Headers
+}
+
+const fetchMock = vi.fn<typeof fetch>()
+let calls: Call[] = []
+let routes: Record<string, (call: Call) => Response> = {}
+
+function serve(extra: Record<string, (call: Call) => Response> = {}) {
+  routes = {
+    'GET /me': () => json(200, me),
+    'GET /pricing': () => json(200, pricing),
+    'GET /purposes': () => json(200, purposes),
+    'POST /topics/check': (call) =>
+      json(200, { topic: (call.body as { text: string }).text, outcome: 'topic' }),
+    'POST /decks': () => json(201, { id: 'deck-1', status: 'queued' }),
+    ...extra,
+  }
+  fetchMock.mockImplementation(async (input, init) => {
+    const url = new URL(String(input), 'http://localhost')
+    const path = url.pathname.replace('/api/v1', '')
+    const method = init?.method ?? 'GET'
+    const raw = init?.body
+    const call: Call = {
+      url: url.pathname + url.search,
+      method,
+      body: typeof raw === 'string' ? JSON.parse(raw) : raw,
+      headers: new Headers(init?.headers),
+    }
+    calls.push(call)
+    const handler = routes[`${method} ${path}`]
+    return handler ? handler(call) : json(404, { detail: 'not_found' })
+  })
+}
+
+const sent = (key: string) => calls.filter((call) => `${call.method} ${call.url}`.startsWith(key))
+
+function renderCreate() {
+  const router = createMemoryRouter(
+    [
+      { path: '/', element: <CreatePage /> },
+      { path: '/taqdimot/:id', element: <p>deck page</p> },
+    ],
+    { initialEntries: ['/'] },
+  )
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <I18nProvider>
+      <QueryClientProvider client={client}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </I18nProvider>,
+  )
+}
+
+/** Chip va "Reja tuzish" ikki nusxada (telefon / kompyuter) — birinchisi yetadi. */
+const first = (role: string, name: string | RegExp) => screen.getAllByRole(role, { name })[0]!
+
+async function pickPurpose(label: string) {
+  await screen.findByRole('textbox', { name: uz('create.topicLabel') })
+  fireEvent.click(first('button', uz('purpose.erkin')))
+  const dialog = await screen.findByRole('dialog', { name: uz('create.purposeTitle') })
+  fireEvent.click(within(dialog).getByRole('radio', { name: new RegExp(label) }))
+}
+
+beforeEach(() => {
+  localStorage.clear()
+  localStorage.setItem('taqdimchi.language', 'uz')
+  tokenStore.set({ access_token: 'a', refresh_token: 'r', expires_in: 900 })
+  calls = []
+  fetchMock.mockReset()
+  vi.stubGlobal('fetch', fetchMock)
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe('CreatePage', () => {
+  it('checks the topic on leaving the field and orders the deck', async () => {
+    serve()
+    renderCreate()
+
+    const topic = await screen.findByRole('textbox', { name: uz('create.topicLabel') })
+    expect(first('button', /10–14 slayd · 14\s000 soʻm/)).toBeInTheDocument()
+
+    fireEvent.change(topic, { target: { value: ' Fotosintez jarayoni ' } })
+    fireEvent.blur(topic)
+    await waitFor(() => expect(sent('POST /api/v1/topics/check')).toHaveLength(1))
+
+    fireEvent.click(first('button', uz('create.submit')))
+
+    expect(await screen.findByText('deck page')).toBeInTheDocument()
+    // Bir xil matn ikkinchi marta tekshirilmaydi.
+    expect(sent('POST /api/v1/topics/check')).toHaveLength(1)
+    expect(sent('POST /api/v1/decks')[0]!.body).toEqual({
+      topic: 'Fotosintez jarayoni',
+      purpose: 'erkin',
+      grade: null,
+      language: 'uz',
+      slide_count: 10,
+      source_id: null,
+    })
+  })
+
+  it('stops once on a refused topic and lets the same text through the second time', async () => {
+    serve({
+      'POST /topics/check': () => json(200, { topic: '', outcome: 'refused' }),
+    })
+    renderCreate()
+
+    const topic = await screen.findByRole('textbox', { name: uz('create.topicLabel') })
+    fireEvent.change(topic, { target: { value: 'salom, qalaysan' } })
+    fireEvent.click(first('button', uz('create.submit')))
+
+    expect(await screen.findByText(uz('create.topicRefused'))).toBeInTheDocument()
+    expect(sent('POST /api/v1/decks')).toHaveLength(0)
+
+    fireEvent.click(first('button', uz('create.submit')))
+    expect(await screen.findByText('deck page')).toBeInTheDocument()
+    expect((sent('POST /api/v1/decks')[0]!.body as { topic: string }).topic).toBe('salom, qalaysan')
+  })
+
+  it('orders the trimmed topic the check answers', async () => {
+    serve({
+      'POST /topics/check': () => json(200, { topic: 'Yashil energetika', outcome: 'trimmed' }),
+    })
+    renderCreate()
+
+    const topic = await screen.findByRole('textbox', { name: uz('create.topicLabel') })
+    fireEvent.change(topic, { target: { value: 'Yashil energetika, 15 ta slayd' } })
+    fireEvent.blur(topic)
+    expect(await screen.findByText(uz('create.topicTrimmed'))).toBeInTheDocument()
+
+    fireEvent.click(first('button', uz('create.submit')))
+    expect(await screen.findByText('deck page')).toBeInTheDocument()
+    expect((sent('POST /api/v1/decks')[0]!.body as { topic: string }).topic).toBe(
+      'Yashil energetika',
+    )
+  })
+
+  it('writes a defence from an uploaded work, asking about the empty title page first', async () => {
+    serve({
+      'POST /sources': () =>
+        json(201, { source_id: 'src-1', title: 'Raqamli marketing samaradorligi' }),
+    })
+    renderCreate()
+
+    await pickPurpose(uz('purpose.himoya_bmi'))
+    expect(
+      await screen.findByRole('heading', { name: uz('create.headingWork') }),
+    ).toBeInTheDocument()
+    expect(first('button', uz('create.submit'))).toBeDisabled()
+
+    const input = document.querySelector<HTMLInputElement>('input[type=file]')!
+    const file = new File(['%PDF'], 'BMI ish.pdf', { type: 'application/pdf' })
+    fireEvent.change(input, { target: { files: [file] } })
+
+    expect(await screen.findByText(uz('create.fileRead'))).toBeInTheDocument()
+    const upload = sent('POST /api/v1/sources')[0]!
+    expect(upload.url).toBe('/api/v1/sources?filename=BMI+ish.pdf')
+    expect(upload.headers.get('Content-Type')).toBe('application/octet-stream')
+    expect(screen.getByRole('textbox', { name: uz('create.topicFromFile') })).toHaveValue(
+      'Raqamli marketing samaradorligi',
+    )
+
+    fireEvent.click(first('button', uz('create.submit')))
+    const sheet = await screen.findByRole('dialog', { name: uz('create.titleEmpty') })
+    // Fayl sarlavhasi mavzu tekshiruvidan oʻtmaydi.
+    expect(sent('POST /api/v1/topics/check')).toHaveLength(0)
+
+    fireEvent.click(within(sheet).getByRole('button', { name: uz('create.titleSkip') }))
+    expect(await screen.findByText('deck page')).toBeInTheDocument()
+    expect(sent('POST /api/v1/decks')[0]!.body).toMatchObject({
+      purpose: 'himoya_bmi',
+      source_id: 'src-1',
+      topic: 'Raqamli marketing samaradorligi',
+    })
+  })
+
+  it('turns away a file that is not .docx or .pdf without uploading it', async () => {
+    serve()
+    renderCreate()
+
+    await pickPurpose(uz('purpose.himoya_bmi'))
+    const input = document.querySelector<HTMLInputElement>('input[type=file]')!
+    fireEvent.change(input, { target: { files: [new File(['x'], 'slaydlar.pptx')] } })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(uz('create.fileFormat'))
+    expect(sent('POST /api/v1/sources')).toHaveLength(0)
+  })
+
+  it('asks to join the channel on not_subscribed and checks again', async () => {
+    let refusals = 2
+    serve({
+      'POST /decks': () =>
+        refusals-- > 0
+          ? json(403, { detail: 'not_subscribed' })
+          : json(201, { id: 'deck-1', status: 'queued' }),
+    })
+    renderCreate()
+
+    const topic = await screen.findByRole('textbox', { name: uz('create.topicLabel') })
+    fireEvent.change(topic, { target: { value: 'Quyosh tizimi' } })
+    fireEvent.click(first('button', uz('create.submit')))
+
+    const sheet = await screen.findByRole('dialog', { name: uz('create.subscribeTitle') })
+    expect(within(sheet).getByRole('link', { name: uz('create.subscribeOpen') })).toHaveAttribute(
+      'href',
+      'https://t.me/taqdimchi',
+    )
+
+    fireEvent.click(within(sheet).getByRole('button', { name: uz('create.subscribeCheck') }))
+    expect(await within(sheet).findByText(uz('create.subscribeMissing'))).toBeInTheDocument()
+
+    fireEvent.click(within(sheet).getByRole('button', { name: uz('create.subscribeCheck') }))
+    expect(await screen.findByText('deck page')).toBeInTheDocument()
+  })
+
+  it('points to the balance on no_funds', async () => {
+    serve({ 'POST /decks': () => json(402, { detail: 'no_funds' }) })
+    renderCreate()
+
+    const topic = await screen.findByRole('textbox', { name: uz('create.topicLabel') })
+    fireEvent.change(topic, { target: { value: 'Quyosh tizimi' } })
+    fireEvent.click(first('button', uz('create.submit')))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(uz('refusal.no_funds'))
+    expect(screen.getByRole('link', { name: uz('create.topUp') })).toHaveAttribute(
+      'href',
+      '/balans',
+    )
+  })
+
+  it('asks for the grade only for a school lesson', async () => {
+    serve()
+    renderCreate()
+
+    await screen.findByRole('textbox', { name: uz('create.topicLabel') })
+    expect(screen.queryByRole('button', { name: uz('create.gradePick') })).toBeNull()
+
+    fireEvent.click(first('button', uz('purpose.erkin')))
+    const dialog = await screen.findByRole('dialog', { name: uz('create.purposeTitle') })
+    // Talabaga oʻqituvchi janrlari yashirin, havola ularni ochadi.
+    expect(within(dialog).queryByRole('radio', { name: /Maktab darsi/ })).toBeNull()
+    fireEvent.click(within(dialog).getByRole('button', { name: uz('create.otherRoleTeacher') }))
+    fireEvent.click(within(dialog).getByRole('radio', { name: /Maktab darsi/ }))
+
+    fireEvent.click(first('button', uz('create.gradePick')))
+    const grades = await screen.findByRole('dialog', { name: uz('create.gradeTitle') })
+    fireEvent.click(within(grades).getByRole('radio', { name: uz('create.grade', { grade: 6 }) }))
+    expect(first('button', uz('create.grade', { grade: 6 }))).toBeInTheDocument()
+  })
+})

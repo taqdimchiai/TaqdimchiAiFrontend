@@ -1,7 +1,5 @@
 import { useT } from '@/i18n'
-import { PROFILE_FIELD_MAX, type ProfileField } from './use-profile'
-
-export type TitleValues = Record<ProfileField, string>
+import { PROFILE_FIELD_MAX, type ProfileField, type TitleValues } from '@/lib/me'
 
 /**
  * Titul varagʻi maydonlari: telefonda bitta kartada qatorma-qator,

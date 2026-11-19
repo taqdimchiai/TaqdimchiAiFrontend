@@ -2,15 +2,15 @@ import { Check, ChevronRight, LogOut, Wallet } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { errorMessage } from '@/api/errors'
-import type { DeckMeta, WebMe } from '@/api/types'
+import type { WebMe } from '@/api/types'
 import { PageSkeleton } from '@/components/page-skeleton'
+import { TitleFields } from '@/components/title-fields'
 import { Button } from '@/components/ui/button'
 import { useLogout } from '@/features/auth/use-logout'
 import { useT, type MessageKey } from '@/i18n'
 import { formatSom } from '@/lib/format'
 import { getTheme, setTheme, THEMES, type Theme } from '@/lib/theme'
-import { TitleFields, type TitleValues } from './title-fields'
-import { formFields, PROFILE_FIELDS, useMe, useSaveProfile, type ProfileField } from './use-profile'
+import { formFields, metaOf, useMe, useSaveProfile, valuesOf } from '@/lib/me'
 
 /** `/profil` — Profil (kompyuter) va M_Profil (telefon). */
 export function ProfilePage() {
@@ -118,19 +118,6 @@ function RoleSection({ role }: { role: string | null }) {
       <p className="px-1 text-caption text-ink-muted md:px-0">{t('profile.roleInBot')}</p>
     </section>
   )
-}
-
-function valuesOf(profile: DeckMeta): TitleValues {
-  const values = {} as TitleValues
-  for (const field of PROFILE_FIELDS) values[field] = profile[field] ?? ''
-  return values
-}
-
-/** Formadagi maydonlar butunligicha: boʻsh maydon `null` — backend uni tozalaydi. */
-function metaOf(fields: readonly ProfileField[], values: TitleValues): DeckMeta {
-  const meta: DeckMeta = {}
-  for (const field of fields) meta[field] = values[field].trim() || null
-  return meta
 }
 
 /**

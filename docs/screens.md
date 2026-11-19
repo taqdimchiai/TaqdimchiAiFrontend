@@ -35,7 +35,9 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
 2. ✅ Profil (`/profil`): titul maydonlari (avtomatik saqlash), tungi rejim, chiqish (Trello #285).
    ⏳ Rolni almashtirish — #284; `M_Titul` oynasi — 3-qadamda (`TitleFields` tayyor);
    "Yordam" — sayt API'sida aloqa manzili yoʻq.
-3. Yaratish: mavzu/fayl, janr, slayd, til → `POST /decks`.
+3. ✅ Yaratish (`/`): mavzu/fayl, janr, slayd, til, sinf, mavzu tekshiruvi, titul (N_TitulBosh, M_Titul),
+   obuna/band, `POST /decks` → `/taqdimot/:id` (Trello #286).
+   ⏳ "Rejasiz, darhol fayl" (`fast`) — dizayn ekrani bilan, 4-qadamda.
 4. `/taqdimot/:id`: reja → dizayn → tasdiqlash → tayyor, xato holatlari.
 5. Kutubxona + amallar + qayta chizish + PDF + savollar.
 6. Matn tahriri va rasm almashtirish.
