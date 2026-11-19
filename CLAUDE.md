@@ -15,12 +15,12 @@ Yonma-yon repolar: `TaqdimchiAiAdmin` (admin panel — shu stekdagi namuna),
 
 ## Haqiqat manbalari
 
-| Nima | Qayerda |
-|---|---|
-| API kontrakti | `api-docs.json` — backend OpenAPI'dan `/api/v1` qismi. **Qo'lda tahrirlanmaydi**, `npm run sync-api` (yoki `node scripts/sync-api.mjs`) bilan yangilanadi |
-| Ekran dizayni | Design kanvas: https://claude.ai/artifact/TFG57YW5wPibCW5wVdNab4 (43 artboard) — xaritasi `docs/screens.md`, o'qish usuli `design-screen` skilida |
-| Dizayn tizimi | "Taqdimchi" DS: tokenlar `src/styles/tokens.css` da (kanvasdagi `project/ds/taqdimchi/tokens.json` aksi), brend qoidalari `.claude/rules/ui.md` da |
-| Mahsulot xatti-harakati | Backend `docs/product.md`, `apps/backend/CLAUDE.md` (sayt bo'limi), `core/schemas/web.py` docstringlari |
+| Nima                    | Qayerda                                                                                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API kontrakti           | `api-docs.json` — backend OpenAPI'dan `/api/v1` qismi. **Qo'lda tahrirlanmaydi**, `npm run sync-api` (yoki `node scripts/sync-api.mjs`) bilan yangilanadi |
+| Ekran dizayni           | Design kanvas: https://claude.ai/artifact/TFG57YW5wPibCW5wVdNab4 (43 artboard) — xaritasi `docs/screens.md`, o'qish usuli `design-screen` skilida         |
+| Dizayn tizimi           | "Taqdimchi" DS: tokenlar `src/styles/tokens.css` da (kanvasdagi `project/ds/taqdimchi/tokens.json` aksi), brend qoidalari `.claude/rules/ui.md` da        |
+| Mahsulot xatti-harakati | Backend `docs/product.md`, `apps/backend/CLAUDE.md` (sayt bo'limi), `core/schemas/web.py` docstringlari                                                   |
 
 ## Stek
 
@@ -93,6 +93,17 @@ Boshlashda va oxirida `trello-tasks` skilini ishlat.
 
 ## Holat
 
-Kod hali yo'q: faqat Claude Code sozlamasi, `api-docs.json` va ekranlar xaritasi.
-Birinchi qadam — loyihani yaratish (`/boshlash`), keyin `docs/screens.md`
-dagi tartibda ekranlar.
+Skelet tayyor (`/boshlash`, Trello #282). Bor narsa:
+
+- Sozlama: Vite, TS strict + `noUncheckedIndexedAccess`, ESLint (oʻ/gʻ apostrof
+  qoidasi, `dangerouslySetInnerHTML` taqiqi), Prettier, Vitest (jsdom).
+- `src/styles/tokens.css` — DS tokenlari `@theme` da; standart Tailwind palitrasi
+  oʻchirilgan (`blue-500` umuman yoʻq). Dark: `<html data-theme="dark">` yoki tizim.
+- `src/i18n/` — `uz`, `ru`, `uz_cyrl` (backend `to_cyrillic` aksi, testlari bilan).
+- `src/api/` — barcha endpointlar, tiplar, query kalitlari; `client.ts` refresh
+  bilan. Hooklar (`features/*/use-*.ts`) hali yoʻq — har ekran oʻzinikini qoʻshadi.
+- `routes.tsx` — `docs/screens.md` dagi barcha route'lar `TodoPage` bilan;
+  `AuthGuard` (sessiya tiklash), `AppShell` (telefon: pastki nav; `md`+: yon panel).
+- `components/logo.tsx` — `design/logo/taqdimchi-logo.svg` dan, tokenlar bilan.
+
+Keyingi qadam — `docs/screens.md` tartibida ekranlar: 1. Kirish + `M_Rol`.

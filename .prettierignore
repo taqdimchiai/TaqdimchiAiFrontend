@@ -1,0 +1,4 @@
+dist
+node_modules
+api-docs.json
+package-lock.json
