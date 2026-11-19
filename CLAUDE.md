@@ -93,17 +93,25 @@ Boshlashda va oxirida `trello-tasks` skilini ishlat.
 
 ## Holat
 
-Skelet tayyor (`/boshlash`, Trello #282). Bor narsa:
+0–4-qadamlar tayyor (`docs/screens.md`, Trello #282–#287). Bor narsa:
 
 - Sozlama: Vite, TS strict + `noUncheckedIndexedAccess`, ESLint (oʻ/gʻ apostrof
-  qoidasi, `dangerouslySetInnerHTML` taqiqi), Prettier, Vitest (jsdom).
-- `src/styles/tokens.css` — DS tokenlari `@theme` da; standart Tailwind palitrasi
-  oʻchirilgan (`blue-500` umuman yoʻq). Dark: `<html data-theme="dark">` yoki tizim.
-- `src/i18n/` — `uz`, `ru`, `uz_cyrl` (backend `to_cyrillic` aksi, testlari bilan).
-- `src/api/` — barcha endpointlar, tiplar, query kalitlari; `client.ts` refresh
-  bilan. Hooklar (`features/*/use-*.ts`) hali yoʻq — har ekran oʻzinikini qoʻshadi.
-- `routes.tsx` — `docs/screens.md` dagi barcha route'lar `TodoPage` bilan;
-  `AuthGuard` (sessiya tiklash), `AppShell` (telefon: pastki nav; `md`+: yon panel).
-- `components/logo.tsx` — `design/logo/taqdimchi-logo.svg` dan, tokenlar bilan.
+  qoidasi, `dangerouslySetInnerHTML` taqiqi), Prettier, Vitest (jsdom). `.gitattributes` — LF.
+- `src/styles/tokens.css` — DS tokenlari `@theme` da; standart palitra oʻchirilgan.
+  `dark:` varianti `data-theme` ni ham, tizimni ham tushunadi (`globals.css`).
+- `src/i18n/` — `uz`, `ru`, `uz_cyrl` (backend `to_cyrillic` aksi).
+- `src/api/` — barcha endpointlar, tiplar, query kalitlari; `client.ts` refresh bilan, `assetUrl`.
+- Umumiy: `components/ui/sheet.tsx` (`<dialog>`: telefonda pastdan, kompyuterda modal),
+  `template-gallery`, `title-fields`, `title-sheet`, `slides-motif`, `logo`;
+  `lib/`: `me` (useMe, profil), `catalog` (galereya, narx), `labels`, `download`,
+  `theme`, `format`, `external-url`.
+- Ekranlar: `/kirish` (`features/auth`), `/profil` (`features/profile`),
+  `/` yaratish (`features/create`), `/taqdimot/:id` reja → dizayn → tayyor (`features/deck`).
+  Qolgan route'lar — `TodoPage`.
 
-Keyingi qadam — `docs/screens.md` tartibida ekranlar: 1. Kirish + `M_Rol`.
+Kutilmoqda: `M_Rol` — backendda rol endpointi yoʻq (🔵 Trello #284).
+Vizual tekshiruvlar soxta API bilan qilingan; haqiqiy backend bilan toʻliq oqim sinalmagan.
+Prod backend bilan ishga tushirish:
+`VITE_API_PROXY=https://api.taqdimchi.uz VITE_API_BASE= npx vite --port 3000`.
+
+Keyingi qadam — `docs/screens.md` tartibida: 5. Kutubxona (`/taqdimotlar`) + amallar.
