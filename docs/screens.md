@@ -38,7 +38,10 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
 3. ✅ Yaratish (`/`): mavzu/fayl, janr, slayd, til, sinf, mavzu tekshiruvi, titul (N_TitulBosh, M_Titul),
    obuna/band, `POST /decks` → `/taqdimot/:id` (Trello #286).
    ⏳ "Rejasiz, darhol fayl" (`fast`) — dizayn ekrani bilan, 4-qadamda.
-4. `/taqdimot/:id`: reja → dizayn → tasdiqlash → tayyor, xato holatlari.
+4. ✅ `/taqdimot/:id`: reja (jonli sarlavhalar) → dizayn (galereya, qoʻshimcha, titul) → tasdiqlash
+   (`no_funds` — N_Balans) → tayyorlanmoqda → tayyor (yuklab olish); xato (qayta urinish), bekor;
+   yaratishda "rejasiz, darhol fayl" (`fast`) (Trello #287). ⏳ Baho (W_Fikr) — 8-qadam;
+   bepul amallar (tahrir, boshqa dizayn, PDF) — 5–6-qadam.
 5. Kutubxona + amallar + qayta chizish + PDF + savollar.
 6. Matn tahriri va rasm almashtirish.
 7. Balans, to'ldirish, to'lovdan qaytish, tarix.

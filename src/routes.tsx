@@ -5,6 +5,7 @@ import { TodoPage } from '@/components/todo-page'
 import { AuthGuard } from '@/features/auth/auth-guard'
 import { LoginPage } from '@/features/auth/login-page'
 import { CreatePage } from '@/features/create/create-page'
+import { DeckPage } from '@/features/deck/deck-page'
 import { ProfilePage } from '@/features/profile/profile-page'
 
 /**
@@ -32,33 +33,8 @@ export const router = createBrowserRouter([
           {
             // 2–4. Reja → dizayn → tayyor: koʻrinishni `WebGeneration.status` hal qiladi.
             path: 'taqdimot/:id',
-            element: (
-              <TodoPage
-                title="screen.deck"
-                artboards={[
-                  'Reja',
-                  'N_Reja',
-                  'N_GenXato',
-                  'D_Dizayn',
-                  'N_Dizayn',
-                  'N_Qoshimcha',
-                  'N_Balans',
-                  'Tayyor',
-                  'M_Tayyor',
-                  'W_Fikr',
-                ]}
-                endpoints={[
-                  'GET /decks/{deck_id} (poll 2 s)',
-                  'POST /decks/{deck_id}/approve',
-                  'POST /decks/{deck_id}/cancel',
-                  'POST /decks/{deck_id}/retry',
-                  'GET /templates',
-                  'GET /library/{deck_id}/file',
-                  'GET|PUT /library/{deck_id}/feedback',
-                  'GET /feedback/reasons',
-                ]}
-              />
-            ),
+            // Baho (W_Fikr) — 8-qadam.
+            element: <DeckPage />,
           },
           {
             // 5. Kutubxona.

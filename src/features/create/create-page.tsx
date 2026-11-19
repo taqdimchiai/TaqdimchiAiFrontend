@@ -5,9 +5,14 @@ import { ApiError, errorMessage } from '@/api/errors'
 import type { DeckLanguage, Purpose, TopicVerdict, WebMe, WebPricing } from '@/api/types'
 import { Logo } from '@/components/logo'
 import { PageSkeleton } from '@/components/page-skeleton'
+import { TemplateGallery } from '@/components/template-gallery'
+import { TitleSheet } from '@/components/title-sheet'
 import { Button } from '@/components/ui/button'
+import { Sheet } from '@/components/ui/sheet'
 import { useLanguage, useT } from '@/i18n'
+import { usePricing } from '@/lib/catalog'
 import { formatSom } from '@/lib/format'
+import { slidesLabel } from '@/lib/labels'
 import { isTitleEmpty, useMe } from '@/lib/me'
 import {
   BusySheet,
@@ -17,7 +22,6 @@ import {
   SlidesSheet,
   SubscribeSheet,
   TitleEmptySheet,
-  TitleSheet,
 } from './create-sheets'
 import { isAcceptedFile, problemOf, type Source, type SourceProblem } from './source'
 import { FileInput, SourceDrop, SourceRow } from './source-field'
@@ -26,10 +30,8 @@ import {
   DEFENCES,
   FROM_DOCUMENT,
   GRADED,
-  slidesLabel,
   useCheckTopic,
   useCreateDeck,
-  usePricing,
   usePurposes,
   useUploadSource,
 } from './use-create'
@@ -71,7 +73,15 @@ export function CreatePage() {
 }
 
 type SheetName =
-  'purpose' | 'slides' | 'language' | 'grade' | 'titleEmpty' | 'title' | 'subscribe' | 'busy'
+  | 'purpose'
+  | 'slides'
+  | 'language'
+  | 'grade'
+  | 'titleEmpty'
+  | 'title'
+  | 'subscribe'
+  | 'busy'
+  | 'fast'
 
 /** Interfeys tilidan taqdimot tili uchun boshlangʻich qiymat. */
 const DECK_LANGUAGE_OF = { uz: 'uz', uz_cyrl: 'uz_cyrl', ru: 'ru' } as const
@@ -107,6 +117,9 @@ function CreateForm({
   // Mavzu tekshiruvi natijalari matn boʻyicha: bir matn bir marta soʻraladi.
   const verdicts = useRef(new Map<string, TopicVerdict>())
   const refusedOnce = useRef<string | null>(null)
+  // "Rejasiz, darhol fayl": tanlangan dizayn bilan `fast` buyurtma (titul/obuna oynalaridan keyin ham).
+  const fastChoice = useRef<{ fast: true; template: string | null } | null>(null)
+  const [fastTemplate, setFastTemplate] = useState<string | null>(null)
   const [shown, setShown] = useState<TopicVerdict & { text: string }>()
 
   const fromDocument = FROM_DOCUMENT.has(purpose)
@@ -187,9 +200,11 @@ function CreateForm({
         language,
         slide_count: choice.count,
         source_id: source?.id ?? null,
+        ...fastChoice.current,
       },
       {
-        onSuccess: (deck) => navigate(`/taqdimot/${deck.id}`),
+        onSuccess: (deck) =>
+          navigate(`/taqdimot/${deck.id}`, { state: { fast: Boolean(fastChoice.current) } }),
         onError: (error) => {
           if (!(error instanceof ApiError)) return
           if (error.refusal === 'not_subscribed') {
@@ -250,6 +265,7 @@ function CreateForm({
         noValidate
         onSubmit={(event) => {
           event.preventDefault()
+          fastChoice.current = null
           void submit()
         }}
         className="flex flex-col gap-5"
@@ -364,6 +380,15 @@ function CreateForm({
         </div>
       </form>
 
+      <button
+        type="button"
+        disabled={!canSubmit}
+        onClick={() => setSheet('fast')}
+        className="-mt-3 min-h-11 self-center px-2 text-body-strong text-brand-strong disabled:text-ink-muted md:mt-0"
+      >
+        {t('create.fast')}
+      </button>
+
       <PurposeSheet
         open={sheet === 'purpose'}
         onClose={() => setSheet(null)}
@@ -418,6 +443,34 @@ function CreateForm({
         onCheck={() => void submit({ skipTitle: true })}
       />
       <BusySheet open={sheet === 'busy'} onClose={() => setSheet(null)} />
+      <Sheet
+        open={sheet === 'fast'}
+        onClose={() => setSheet(null)}
+        title={t('create.fastTitle')}
+        description={t('create.fastLead')}
+        footer={
+          <Button
+            className="min-h-13 w-full"
+            disabled={busy}
+            onClick={() => {
+              fastChoice.current = { fast: true, template: fastTemplate }
+              setSheet(null)
+              void submit()
+            }}
+          >
+            {t('deck.make')} · {formatSom(choice.price, t)}
+          </Button>
+        }
+      >
+        <div className="px-2">
+          <TemplateGallery
+            purpose={purpose}
+            value={fastTemplate}
+            onPick={setFastTemplate}
+            preview={false}
+          />
+        </div>
+      </Sheet>
     </div>
   )
 }

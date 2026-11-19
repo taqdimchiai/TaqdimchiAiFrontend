@@ -1,0 +1,127 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { errorMessage } from '@/api/errors'
+import type { WebGeneration } from '@/api/types'
+import { Button } from '@/components/ui/button'
+import { useT } from '@/i18n'
+import { purposeLabel, slidesLabel } from '@/lib/labels'
+import { ConfirmSheet, FlowHeader, Spark } from './deck-parts'
+import { stepText, useCancel } from './use-deck'
+
+/**
+ * Reja va N_Reja: yozilayotganda (`planning`) — jonli sarlavhalar, tugma oʻchiq;
+ * tayyor (`outline_ready`) — `skeleton` va "Dizayn tanlash".
+ */
+export function PlanView({
+  deck,
+  writing,
+  onDesign,
+}: {
+  deck: WebGeneration
+  writing: boolean
+  onDesign: () => void
+}) {
+  const t = useT()
+  const navigate = useNavigate()
+  const cancel = useCancel(deck.id)
+  const [asking, setAsking] = useState(false)
+
+  const titles = writing
+    ? (deck.progress?.titles ?? [])
+    : (deck.skeleton?.slides.map((slide) => slide.title) ?? [])
+
+  return (
+    <div className="mx-auto flex w-full max-w-270 flex-col gap-4 pb-40 md:gap-7 md:pb-0">
+      <FlowHeader step={2} back={{ label: t('deck.back'), to: '/' }} />
+
+      <div className="flex flex-col gap-6 md:flex-row md:items-start">
+        <section
+          aria-labelledby="plan-title"
+          className="flex min-w-0 flex-1 flex-col gap-3 md:gap-4"
+        >
+          <div className="flex flex-col gap-1.5 px-1 md:px-0">
+            <h1 id="plan-title" className="text-h2 md:text-h1">
+              <span className="md:hidden">{t('deck.planTitle')}</span>
+              <span className="max-md:sr-only">{deck.topic}</span>
+            </h1>
+            {writing ? (
+              <p
+                role="status"
+                className="inline-flex items-center gap-2 text-body-strong text-brand-strong"
+              >
+                <Spark />
+                {stepText(deck.progress?.step, t)}…
+              </p>
+            ) : (
+              <p className="text-body text-ink-muted">
+                {purposeLabel(deck.purpose, t)} ·{' '}
+                {slidesLabel({ count: deck.slide_count, max: deck.slide_max }, t)}
+              </p>
+            )}
+          </div>
+
+          <ol
+            aria-busy={writing}
+            className="overflow-hidden rounded-lg border border-line bg-surface-raised"
+          >
+            {titles.map((title, index) => (
+              <li
+                key={`${index}-${title}`}
+                className="flex min-h-11 items-center gap-3 border-t border-surface-sunken px-3.5 py-2 first:border-t-0 md:min-h-13 md:gap-4 md:px-5"
+              >
+                <span className="w-6 shrink-0 text-right text-caption font-bold text-brand-strong md:w-7">
+                  {index + 1}
+                </span>
+                <span className="text-body">{title}</span>
+              </li>
+            ))}
+            {writing && (
+              <li
+                aria-hidden="true"
+                className="flex min-h-11 items-center gap-3 border-t border-surface-sunken px-3.5 first:border-t-0 md:min-h-13 md:gap-4 md:px-5"
+              >
+                <span className="w-6 shrink-0 md:w-7" />
+                <span className="h-2.5 w-1/2 animate-pulse rounded-pill bg-surface-sunken" />
+              </li>
+            )}
+          </ol>
+        </section>
+
+        <aside className="fixed inset-x-0 bottom-16 z-10 flex flex-col gap-1 bg-surface px-4 pt-3 pb-3 md:static md:w-80 md:shrink-0 md:gap-3.5 md:rounded-lg md:border md:border-line md:bg-surface-raised md:p-6">
+          <h2 className="hidden text-h3 md:block">{t('deck.planReadyTitle')}</h2>
+          <p className="hidden text-body text-ink-muted md:block">{t('deck.planReadyText')}</p>
+          <Button className="min-h-14 md:min-h-13" disabled={writing} onClick={onDesign}>
+            {t('deck.chooseDesign')}
+          </Button>
+          <Button variant="ghost" className="text-ink-muted" onClick={() => setAsking(true)}>
+            {t('deck.cancelFree')}
+          </Button>
+        </aside>
+      </div>
+
+      <ConfirmSheet
+        open={asking}
+        onClose={() => setAsking(false)}
+        title={t('deck.cancelTitle')}
+        text={t('deck.cancelText')}
+        confirm={t('deck.cancelConfirm')}
+        pending={cancel.isPending}
+        onConfirm={() =>
+          cancel.mutate(undefined, {
+            onSuccess: () => {
+              setAsking(false)
+              navigate('/')
+            },
+          })
+        }
+        error={
+          cancel.isError ? (
+            <p role="alert" className="text-caption text-danger">
+              {errorMessage(cancel.error, t)}
+            </p>
+          ) : undefined
+        }
+      />
+    </div>
+  )
+}

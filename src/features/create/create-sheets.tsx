@@ -1,21 +1,18 @@
 import { Minus, Plus, Send } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { errorMessage } from '@/api/errors'
-import type { DeckLanguage, Purpose, WebMe, WebPricing } from '@/api/types'
-import { TitleFields } from '@/components/title-fields'
+import type { DeckLanguage, Purpose, WebPricing } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
 import { useT } from '@/i18n'
 import { safeExternalUrl } from '@/lib/external-url'
 import { formatSom } from '@/lib/format'
-import { formFields, metaOf, useSaveProfile, valuesOf } from '@/lib/me'
+import { slidesLabel } from '@/lib/labels'
 import {
   choiceFor,
   GRADES,
   MAIN_LANGUAGES,
   MORE_LANGUAGES,
   slideChoices,
-  slidesLabel,
   type SlideChoice,
 } from './use-create'
 
@@ -317,57 +314,6 @@ export function TitleEmptySheet({
       }
     >
       <p className="px-3 text-body text-ink-muted">{t('create.titleEmptyText')}</p>
-    </Sheet>
-  )
-}
-
-/** M_Titul: titul maydonlari, "Saqlash" — profilga yoziladi, soʻng buyurtma davom etadi. */
-export function TitleSheet({
-  open,
-  onClose,
-  me,
-  onSaved,
-}: {
-  open: boolean
-  onClose: () => void
-  me: WebMe
-  onSaved: () => void
-}) {
-  const t = useT()
-  const save = useSaveProfile()
-  const fields = formFields(me)
-  const [values, setValues] = useState(() => valuesOf(me.profile))
-
-  return (
-    <Sheet
-      open={open}
-      onClose={onClose}
-      title={t('profile.titleTitle')}
-      description={t('create.titleSheetLead')}
-      footer={
-        <div className="flex flex-col gap-2">
-          {save.isError && (
-            <p role="alert" className="text-caption text-danger">
-              {errorMessage(save.error, t)}
-            </p>
-          )}
-          <Button
-            className="min-h-13"
-            disabled={save.isPending}
-            onClick={() => save.mutate(metaOf(fields, values), { onSuccess: onSaved })}
-          >
-            {t('action.save')}
-          </Button>
-        </div>
-      }
-    >
-      <div className="px-2 md:px-3">
-        <TitleFields
-          fields={fields}
-          values={values}
-          onChange={(field, value) => setValues((prev) => ({ ...prev, [field]: value }))}
-        />
-      </div>
     </Sheet>
   )
 }

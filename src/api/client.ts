@@ -21,6 +21,15 @@ export interface RequestOptions {
 }
 
 /** `undefined`, `null` va boʻsh satr querydan tushib qoladi. */
+/**
+ * Backend javobidagi toʻliq yoʻl (`/api/v1/templates/x.jpg?v=…`) → `<img src>`.
+ * Faqat shu backend ostidagi yoʻl; boshqa narsa (tashqi URL) — `null`.
+ */
+export function assetUrl(path: string): string | null {
+  if (!path.startsWith('/api/v1/')) return null
+  return `${BASE_URL.slice(0, -'/api/v1'.length)}${path}`
+}
+
 export function buildUrl(path: string, params?: QueryParams): string {
   const url = `${BASE_URL}${path}`
   if (!params) return url

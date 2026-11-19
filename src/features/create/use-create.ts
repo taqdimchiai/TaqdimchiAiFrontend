@@ -2,21 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { catalogApi, decksApi, sourcesApi, topicsApi } from '@/api/endpoints'
 import { queryKeys } from '@/api/query-keys'
 import type { DeckLanguage, Purpose, WebDeckOrder, WebPricing } from '@/api/types'
-import type { TFunction } from '@/i18n'
-
-/** `api-docs.json` dagi `Purpose` enum tartibi bilan. */
-export const PURPOSES: readonly Purpose[] = [
-  'himoya_bmi',
-  'himoya_kurs',
-  'himoya_magistr',
-  'amaliyot',
-  'topshiriq',
-  'dars_maktab',
-  'dars_oliy',
-  'ochiq_dars',
-  'erkin',
-]
-const isPurpose = (key: string): key is Purpose => (PURPOSES as readonly string[]).includes(key)
+import { isPurpose } from '@/lib/labels'
 
 /**
  * Janrlarning ekranga taʼsiri (backend `core/domain/purpose.py` aksi). Backend baribir
@@ -60,14 +46,6 @@ export function usePurposes() {
   })
 }
 
-export function usePricing() {
-  return useQuery({
-    queryKey: queryKeys.catalog.pricing(),
-    queryFn: catalogApi.pricing,
-    staleTime: 5 * 60_000,
-  })
-}
-
 export interface SlideChoice {
   /** `WebDeckOrder.slide_count`: tier boʻlsa uning `min_slides`. */
   count: number
@@ -90,13 +68,6 @@ export function choiceFor(pricing: WebPricing, count: number): SlideChoice {
   if (tier) return { count: tier.min_slides, max: tier.max_slides, price: tier.price }
   const clamped = Math.min(Math.max(count, pricing.min_slide_count), pricing.max_slide_count)
   return { count: clamped, max: null, price: clamped * pricing.per_slide_price }
-}
-
-/** Chip va roʻyxatdagi matn: `10–14 slayd` yoki `12 slayd`. */
-export function slidesLabel(choice: SlideChoice, t: TFunction): string {
-  return choice.max
-    ? t('create.slidesRange', { min: choice.count, max: choice.max })
-    : t('create.slidesCount', { count: choice.count })
 }
 
 /** `POST /sources` — xom bayt. */

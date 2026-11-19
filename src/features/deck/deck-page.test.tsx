@@ -1,0 +1,270 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
+import { tokenStore } from '@/api/token-store'
+import type { WebGeneration, WebMe } from '@/api/types'
+import { I18nProvider, translate } from '@/i18n'
+import { DeckPage } from './deck-page'
+
+const uz = (key: Parameters<typeof translate>[1], args?: Parameters<typeof translate>[2]) =>
+  translate('uz', key, args)
+
+const json = (status: number, body: unknown) =>
+  new Response(body === null ? null : JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+
+const me: WebMe = {
+  id: 7,
+  first_name: 'Jasur',
+  username: null,
+  language: 'uz',
+  role: 'talaba',
+  balance: 5000,
+  cashback: 1000,
+  profile: { full_name: 'Karimov Jasur' },
+  profile_fields: ['full_name', 'university'],
+}
+
+const base: WebGeneration = {
+  id: 'deck-1',
+  status: 'running',
+  topic: 'Fotosintez',
+  purpose: 'erkin',
+  language: 'uz',
+  slide_count: 10,
+  slide_max: 14,
+  template: 'halqa',
+  charge: 14000,
+  skeleton: null,
+  progress: { step: 'step_planning', titles: ['Kirish', 'Fotosintez nima'] },
+  error_kind: null,
+  has_file: false,
+  created_at: '2026-11-19T10:00:00Z',
+}
+
+const outline: WebGeneration = {
+  ...base,
+  status: 'outline_ready',
+  progress: { step: 'outline_ready' },
+  skeleton: {
+    topic: 'Fotosintez',
+    slides: ['Titul', 'Kirish', 'Fotosintez nima', 'Xulosa'].map((title) => ({
+      title,
+      point: '',
+      kinds: [],
+      fact_ids: [],
+    })),
+  },
+}
+
+const gallery = {
+  purpose: 'erkin',
+  categories: [
+    { key: 'minimal', templates: ['halqa', 'nur'] },
+    { key: 'ilmiy', templates: ['grafik'] },
+  ],
+  pictures: {
+    halqa: '/api/v1/templates/halqa.jpg?v=1',
+    nur: '/api/v1/templates/nur.jpg?v=1',
+    grafik: '/api/v1/templates/grafik.jpg?v=1',
+  },
+}
+
+const pricing = {
+  per_slide_price: 1000,
+  min_slide_count: 6,
+  max_slide_count: 24,
+  default_slide_count: 12,
+  tiers: [],
+  ai_images_price: 0,
+}
+
+interface Call {
+  path: string
+  method: string
+  body: unknown
+}
+
+const fetchMock = vi.fn<typeof fetch>()
+let calls: Call[] = []
+
+function serve(routes: Record<string, (call: Call) => Response>) {
+  const all: Record<string, (call: Call) => Response> = {
+    'GET /me': () => json(200, me),
+    'GET /pricing': () => json(200, pricing),
+    'GET /templates': () => json(200, gallery),
+    ...routes,
+  }
+  fetchMock.mockImplementation(async (input, init) => {
+    const url = new URL(String(input), 'http://localhost')
+    const path = url.pathname.replace('/api/v1', '')
+    const method = init?.method ?? 'GET'
+    const raw = init?.body
+    const call = { path, method, body: typeof raw === 'string' ? JSON.parse(raw) : raw }
+    calls.push(call)
+    const handler = all[`${method} ${path}`]
+    return handler ? handler(call) : json(404, { detail: 'not_found' })
+  })
+}
+
+const sent = (method: string, path: string) =>
+  calls.filter((call) => call.method === method && call.path === path)
+
+function renderDeck(id = 'deck-1') {
+  const router = createMemoryRouter(
+    [
+      { path: '/taqdimot/:id', element: <DeckPage /> },
+      { path: '/', element: <p>create page</p> },
+    ],
+    { initialEntries: [`/taqdimot/${id}`] },
+  )
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <I18nProvider>
+      <QueryClientProvider client={client}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </I18nProvider>,
+  )
+}
+
+beforeEach(() => {
+  localStorage.clear()
+  localStorage.setItem('taqdimchi.language', 'uz')
+  tokenStore.set({ access_token: 'a', refresh_token: 'r', expires_in: 900 })
+  calls = []
+  fetchMock.mockReset()
+  vi.stubGlobal('fetch', fetchMock)
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+describe('DeckPage', () => {
+  it('shows titles while the plan is written, then the plan, the design and the approval', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    let deck: WebGeneration = base
+    serve({
+      'GET /decks/deck-1': () => json(200, deck),
+      'POST /decks/deck-1/approve': () => {
+        deck = { ...base, status: 'queued', progress: { step: 'queued' } }
+        return json(200, deck)
+      },
+    })
+    renderDeck()
+
+    expect(await screen.findByText('Fotosintez nima')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(uz('step.step_planning'))
+    expect(screen.getByRole('button', { name: uz('deck.chooseDesign') })).toBeDisabled()
+
+    deck = outline
+    await act(() => vi.advanceTimersByTimeAsync(2100))
+    expect(await screen.findByText('Xulosa')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: uz('deck.chooseDesign') }))
+    const choices = await screen.findByRole('radiogroup', { name: uz('deck.designTitle') })
+    // Buyurtmadagi shablon tanlangan holda ochiladi.
+    expect(within(choices).getByRole('radio', { name: 'Halqa' })).toBeChecked()
+    fireEvent.click(within(choices).getByRole('radio', { name: 'Nur' }))
+
+    fireEvent.click(screen.getByRole('button', { name: /Tayyorlash/ }))
+    expect(await screen.findByText(uz('deck.workingTitle'))).toBeInTheDocument()
+    expect(sent('POST', '/decks/deck-1/approve')[0]!.body).toEqual({ template: 'nur' })
+  })
+
+  it('shows what is missing when the approval runs into no_funds', async () => {
+    serve({
+      'GET /decks/deck-1': () => json(200, outline),
+      'POST /decks/deck-1/approve': () => json(402, { detail: 'no_funds' }),
+    })
+    renderDeck()
+
+    fireEvent.click(await screen.findByRole('button', { name: uz('deck.chooseDesign') }))
+    await screen.findByRole('radiogroup', { name: uz('deck.designTitle') })
+    fireEvent.click(screen.getByRole('button', { name: /Tayyorlash/ }))
+
+    const sheet = await screen.findByRole('dialog', { name: uz('deck.noFundsTitle') })
+    // 14 000 narx − (5 000 + 1 000) = 8 000.
+    expect(within(sheet).getByText(/8\s000 soʻm/)).toBeInTheDocument()
+    expect(within(sheet).getByRole('link', { name: uz('create.topUp') })).toHaveAttribute(
+      'href',
+      '/balans',
+    )
+    // Tanlov oʻzgarmagan — tasdiqlash boʻsh tana bilan.
+    expect(sent('POST', '/decks/deck-1/approve')[0]!.body).toEqual({})
+  })
+
+  it('asks before cancelling the plan', async () => {
+    serve({
+      'GET /decks/deck-1': () => json(200, outline),
+      'POST /decks/deck-1/cancel': () => json(200, { ...outline, status: 'cancelled' }),
+    })
+    renderDeck()
+
+    fireEvent.click(await screen.findByRole('button', { name: uz('deck.cancelFree') }))
+    expect(sent('POST', '/decks/deck-1/cancel')).toHaveLength(0)
+
+    const sheet = await screen.findByRole('dialog', { name: uz('deck.cancelTitle') })
+    fireEvent.click(within(sheet).getByRole('button', { name: uz('deck.cancelConfirm') }))
+
+    expect(await screen.findByText('create page')).toBeInTheDocument()
+    expect(sent('POST', '/decks/deck-1/cancel')).toHaveLength(1)
+  })
+
+  it('offers a free retry when the plan was kept', async () => {
+    let deck: WebGeneration = {
+      ...base,
+      status: 'failed',
+      error_kind: 'render',
+      progress: { failed: 'render', outline_kept: true },
+    }
+    serve({
+      'GET /decks/deck-1': () => json(200, deck),
+      'POST /decks/deck-1/retry': () => {
+        deck = { ...base, status: 'queued', progress: { step: 'queued' } }
+        return json(200, deck)
+      },
+    })
+    renderDeck()
+
+    expect(await screen.findByText(uz('deck.failedKept'))).toBeInTheDocument()
+    expect(screen.getByText(uz('deck.notCharged'))).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: uz('deck.retryFree') }))
+
+    expect(await screen.findByText(uz('deck.workingTitle'))).toBeInTheDocument()
+  })
+
+  it('downloads the finished file with the bearer token', async () => {
+    const createObjectURL = vi.fn(() => 'blob:deck')
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }))
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    serve({
+      'GET /decks/deck-1': () => json(200, { ...base, status: 'done', has_file: true }),
+      'GET /library/deck-1/file': () =>
+        new Response(new Blob(['pptx']), {
+          status: 200,
+          headers: { 'Content-Disposition': "attachment; filename*=UTF-8''Fotosintez.pptx" },
+        }),
+    })
+    renderDeck()
+
+    fireEvent.click(await screen.findByRole('button', { name: uz('deck.download') }))
+
+    await waitFor(() => expect(click).toHaveBeenCalled())
+    expect(sent('GET', '/library/deck-1/file')).toHaveLength(1)
+    expect(createObjectURL).toHaveBeenCalled()
+    expect(screen.getByText(/14\s000 soʻm yechildi/)).toBeInTheDocument()
+    click.mockRestore()
+  })
+
+  it('says so when the deck is not this user’s', async () => {
+    serve({})
+    renderDeck('nope')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(uz('deck.notFound'))
+  })
+})
