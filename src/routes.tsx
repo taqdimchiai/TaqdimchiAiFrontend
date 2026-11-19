@@ -4,6 +4,7 @@ import { NotFoundPage } from '@/components/not-found-page'
 import { TodoPage } from '@/components/todo-page'
 import { AuthGuard } from '@/features/auth/auth-guard'
 import { LoginPage } from '@/features/auth/login-page'
+import { ProfilePage } from '@/features/profile/profile-page'
 
 /**
  * Route'lar — `docs/screens.md` jadvali. Har `TodoPage` qurilganda haqiqiy
@@ -128,19 +129,8 @@ export const router = createBrowserRouter([
           {
             // 7. Profil.
             path: 'profil',
-            element: (
-              <TodoPage
-                title="screen.profile"
-                artboards={['Profil', 'M_Profil', 'M_Titul', 'W_Til', 'W_Taklif']}
-                endpoints={[
-                  'GET /me',
-                  'PUT /me/profile',
-                  'PUT /me/language',
-                  'GET /me/referral',
-                  'POST /auth/logout',
-                ]}
-              />
-            ),
+            // Til (W_Til) va referal (W_Taklif) — 8-qadam; M_Titul oynasi — yaratishda (3-qadam).
+            element: <ProfilePage />,
           },
           {
             // 8. Balans.

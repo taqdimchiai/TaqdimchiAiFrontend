@@ -32,7 +32,9 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
 
 0. ✅ Loyiha skeleti (`/boshlash`): Vite, tokenlar, i18n, `api/` qatlami, layout.
 1. ✅ Kirish + sessiya tiklash (`/kirish`, QR kodsiz). ⏳ `M_Rol` — backendda rol endpointi kutilmoqda (Trello #284).
-2. Profil va titul (`M_Titul`) — buyurtmadan oldin kerak.
+2. ✅ Profil (`/profil`): titul maydonlari (avtomatik saqlash), tungi rejim, chiqish (Trello #285).
+   ⏳ Rolni almashtirish — #284; `M_Titul` oynasi — 3-qadamda (`TitleFields` tayyor);
+   "Yordam" — sayt API'sida aloqa manzili yoʻq.
 3. Yaratish: mavzu/fayl, janr, slayd, til → `POST /decks`.
 4. `/taqdimot/:id`: reja → dizayn → tasdiqlash → tayyor, xato holatlari.
 5. Kutubxona + amallar + qayta chizish + PDF + savollar.
