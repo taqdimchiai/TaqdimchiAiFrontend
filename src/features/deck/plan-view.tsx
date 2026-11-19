@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@/api/errors'
 import type { WebGeneration } from '@/api/types'
+import { ConfirmSheet } from '@/components/confirm-sheet'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/i18n'
 import { purposeLabel, slidesLabel } from '@/lib/labels'
-import { ConfirmSheet, FlowHeader, Spark } from './deck-parts'
+import { FlowHeader, Spark } from './deck-parts'
 import { stepText, useCancel } from './use-deck'
 
 /**

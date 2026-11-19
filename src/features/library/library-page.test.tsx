@@ -1,0 +1,263 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
+import { tokenStore } from '@/api/token-store'
+import type { WebDeck, WebGeneration, WebLibrary } from '@/api/types'
+import { I18nProvider, translate } from '@/i18n'
+import { LibraryDeckPage } from './library-deck-page'
+import { LibraryPage } from './library-page'
+import { QuestionsPage } from './questions-page'
+import { RestylePage } from './restyle-page'
+
+const uz = (key: Parameters<typeof translate>[1], args?: Parameters<typeof translate>[2]) =>
+  translate('uz', key, args)
+
+const json = (status: number, body: unknown) =>
+  new Response(body === null ? null : JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+
+const deck: WebDeck = {
+  id: 'deck-1',
+  topic: 'Fotosintez jarayoni',
+  purpose: 'himoya_bmi',
+  language: 'uz',
+  slide_count: 12,
+  template: 'halqa',
+  output_format: 'pptx',
+  hand_edited: true,
+  created_at: '2026-11-18T10:00:00Z',
+}
+
+const generation: WebGeneration = {
+  id: 'deck-1',
+  status: 'done',
+  topic: deck.topic,
+  purpose: deck.purpose,
+  language: 'uz',
+  slide_count: 12,
+  slide_max: null,
+  template: 'halqa',
+  charge: 0,
+  skeleton: null,
+  progress: null,
+  error_kind: null,
+  has_file: true,
+  created_at: deck.created_at,
+}
+
+const shelf = (decks: WebDeck[], page = 0, pages = 1): WebLibrary => ({
+  decks,
+  page,
+  pages,
+  total: decks.length + page * 10,
+})
+
+const gallery = {
+  purpose: 'himoya_bmi',
+  categories: [{ key: 'minimal', templates: ['halqa', 'nur'] }],
+  pictures: {
+    halqa: '/api/v1/templates/halqa.jpg?v=1',
+    nur: '/api/v1/templates/nur.jpg?v=1',
+  },
+}
+
+interface Call {
+  path: string
+  search: URLSearchParams
+  method: string
+  body: unknown
+}
+
+const fetchMock = vi.fn<typeof fetch>()
+let calls: Call[] = []
+
+function serve(routes: Record<string, (call: Call) => Response>) {
+  const all: Record<string, (call: Call) => Response> = {
+    'GET /library': () => json(200, shelf([deck])),
+    'GET /decks/deck-1': () => json(200, generation),
+    'GET /templates': () => json(200, gallery),
+    ...routes,
+  }
+  fetchMock.mockImplementation(async (input, init) => {
+    const url = new URL(String(input), 'http://localhost')
+    const path = url.pathname.replace('/api/v1', '')
+    const method = init?.method ?? 'GET'
+    const raw = init?.body
+    const call = {
+      path,
+      search: url.searchParams,
+      method,
+      body: typeof raw === 'string' ? JSON.parse(raw) : raw,
+    }
+    calls.push(call)
+    const handler = all[`${method} ${path}`]
+    return handler ? handler(call) : json(404, { detail: 'not_found' })
+  })
+}
+
+const sent = (method: string, path: string) =>
+  calls.filter((call) => call.method === method && call.path === path)
+
+function Where() {
+  const location = useLocation()
+  return <p>at {location.pathname}</p>
+}
+
+function renderAt(entry: string) {
+  const router = createMemoryRouter(
+    [
+      { path: '/taqdimotlar', element: <LibraryPage /> },
+      { path: '/taqdimotlar/:id', element: <LibraryDeckPage /> },
+      { path: '/taqdimotlar/:id/dizayn', element: <RestylePage /> },
+      { path: '/taqdimotlar/:id/savollar', element: <QuestionsPage /> },
+      { path: '*', element: <Where /> },
+    ],
+    { initialEntries: [entry] },
+  )
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <I18nProvider>
+      <QueryClientProvider client={client}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </I18nProvider>,
+  )
+  return router
+}
+
+beforeEach(() => {
+  localStorage.clear()
+  localStorage.setItem('taqdimchi.language', 'uz')
+  tokenStore.set({ access_token: 'a', refresh_token: 'r', expires_in: 900 })
+  calls = []
+  fetchMock.mockReset()
+  vi.stubGlobal('fetch', fetchMock)
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+})
+
+describe('LibraryPage', () => {
+  it('lists decks from page 0 with their meta', async () => {
+    serve({})
+    renderAt('/taqdimotlar')
+    expect(await screen.findAllByText('Fotosintez jarayoni')).not.toHaveLength(0)
+    expect(sent('GET', '/library')[0]?.search.get('page')).toBe('0')
+    expect(screen.getByText(uz('library.handEdited'))).toBeInTheDocument()
+  })
+
+  it('maps ?sahifa= (from 1) to the backend page (from 0) and pages on', async () => {
+    serve({
+      'GET /library': (call) => json(200, shelf([deck], Number(call.search.get('page')), 3)),
+    })
+    renderAt('/taqdimotlar?sahifa=2')
+    const pager = await screen.findByRole('navigation', { name: uz('library.pages') })
+    expect(sent('GET', '/library')[0]?.search.get('page')).toBe('1')
+    expect(within(pager).getByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page')
+    fireEvent.click(within(pager).getByRole('button', { name: '3' }))
+    await waitFor(() => expect(sent('GET', '/library').at(-1)?.search.get('page')).toBe('2'))
+  })
+
+  it('shows the empty state with one way forward', async () => {
+    serve({ 'GET /library': () => json(200, { decks: [], page: 0, pages: 1, total: 0 }) })
+    renderAt('/taqdimotlar')
+    expect(await screen.findByText(uz('library.emptyTitle'))).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: uz('library.emptyAction') })).toHaveAttribute(
+      'href',
+      '/',
+    )
+  })
+
+  it('asks before hiding a deck, then reloads the list', async () => {
+    let decks = [deck]
+    serve({
+      'GET /library': () => json(200, shelf(decks)),
+      'DELETE /library/deck-1': () => {
+        decks = []
+        return json(204, null)
+      },
+    })
+    renderAt('/taqdimotlar')
+    fireEvent.click(await screen.findByRole('button', { name: uz('library.remove') }))
+    expect(sent('DELETE', '/library/deck-1')).toHaveLength(0)
+    fireEvent.click(await screen.findByRole('button', { name: uz('library.removeConfirm') }))
+    expect(await screen.findByText(uz('library.emptyTitle'))).toBeInTheDocument()
+    expect(sent('DELETE', '/library/deck-1')).toHaveLength(1)
+  })
+
+  it('shows a retry on a failed load', async () => {
+    serve({ 'GET /library': () => json(503, { detail: 'queue_down' }) })
+    renderAt('/taqdimotlar')
+    expect(await screen.findByText(uz('refusal.queue_down'))).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: uz('action.retry') })).toBeInTheDocument()
+  })
+})
+
+describe('LibraryDeckPage', () => {
+  it('turns a deck into a PDF and follows the new deck', async () => {
+    serve({ 'POST /library/deck-1/pdf': () => json(200, { queued: true, deck_id: 'deck-2' }) })
+    const router = renderAt('/taqdimotlar/deck-1')
+    fireEvent.click(await screen.findByRole('button', { name: uz('library.pdf') }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/taqdimot/deck-2'))
+  })
+
+  it('says so when there is nothing to convert', async () => {
+    serve({ 'POST /library/deck-1/pdf': () => json(200, { queued: false }) })
+    renderAt('/taqdimotlar/deck-1')
+    fireEvent.click(await screen.findByRole('button', { name: uz('library.pdf') }))
+    expect(await screen.findByText(uz('library.pdfSame'))).toBeInTheDocument()
+  })
+
+  it('offers the defence questions only for a defence', async () => {
+    serve({})
+    renderAt('/taqdimotlar/deck-1')
+    expect(await screen.findByRole('link', { name: uz('library.questions') })).toHaveAttribute(
+      'href',
+      '/taqdimotlar/deck-1/savollar',
+    )
+  })
+
+  it('sends a deck still being made to its own page', async () => {
+    serve({ 'GET /decks/deck-1': () => json(200, { ...generation, status: 'running' }) })
+    const router = renderAt('/taqdimotlar/deck-1')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/taqdimot/deck-1'))
+  })
+
+  it('says a missing deck is missing', async () => {
+    serve({ 'GET /decks/deck-1': () => json(404, { detail: 'not_found' }) })
+    renderAt('/taqdimotlar/deck-1')
+    expect(await screen.findByText(uz('deck.notFound'))).toBeInTheDocument()
+  })
+})
+
+describe('RestylePage', () => {
+  it('redraws in the picked template, free', async () => {
+    serve({ 'POST /library/deck-1/restyle': () => json(200, { queued: true, deck_id: 'deck-3' }) })
+    const router = renderAt('/taqdimotlar/deck-1/dizayn')
+    const make = await screen.findByRole('button', { name: new RegExp(uz('restyle.make')) })
+    expect(make).toBeDisabled()
+    fireEvent.click(await screen.findByRole('radio', { name: 'Nur' }))
+    fireEvent.click(make)
+    await waitFor(() => expect(router.state.location.pathname).toBe('/taqdimot/deck-3'))
+    expect(sent('POST', '/library/deck-1/restyle')[0]?.body).toEqual({ template: 'nur' })
+  })
+})
+
+describe('QuestionsPage', () => {
+  it('shows the first answer and opens another on click', async () => {
+    serve({
+      'GET /library/deck-1/questions': () =>
+        json(200, {
+          questions: [
+            { question: 'Nega bu mavzu?', answer: 'Dolzarb.' },
+            { question: 'Natija qanday?', answer: 'Yaxshi.' },
+          ],
+        }),
+    })
+    renderAt('/taqdimotlar/deck-1/savollar')
+    expect(await screen.findByText('Dolzarb.')).toBeInTheDocument()
+    expect(screen.queryByText('Yaxshi.')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Natija qanday/ }))
+    expect(screen.getByText('Yaxshi.')).toBeInTheDocument()
+  })
+})

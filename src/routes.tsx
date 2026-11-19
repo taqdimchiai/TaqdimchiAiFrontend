@@ -6,6 +6,10 @@ import { AuthGuard } from '@/features/auth/auth-guard'
 import { LoginPage } from '@/features/auth/login-page'
 import { CreatePage } from '@/features/create/create-page'
 import { DeckPage } from '@/features/deck/deck-page'
+import { LibraryDeckPage } from '@/features/library/library-deck-page'
+import { LibraryPage } from '@/features/library/library-page'
+import { QuestionsPage } from '@/features/library/questions-page'
+import { RestylePage } from '@/features/library/restyle-page'
 import { ProfilePage } from '@/features/profile/profile-page'
 
 /**
@@ -39,29 +43,22 @@ export const router = createBrowserRouter([
           {
             // 5. Kutubxona.
             path: 'taqdimotlar',
-            element: (
-              <TodoPage
-                title="screen.library"
-                artboards={['Kutubxona', 'M_Taqdimotlar']}
-                endpoints={['GET /library?page=']}
-              />
-            ),
+            element: <LibraryPage />,
           },
           {
-            // 5a. Bitta taqdimot va amallar.
+            // 5a. Bitta taqdimot va amallar (N_Taqdimot, N_Amallar).
             path: 'taqdimotlar/:id',
-            element: (
-              <TodoPage
-                title="screen.libraryDeck"
-                artboards={['N_Taqdimot', 'N_Amallar', 'N_QaytaChizish', 'D_Dizayn', 'W_Savollar']}
-                endpoints={[
-                  'POST /library/{deck_id}/restyle',
-                  'POST /library/{deck_id}/pdf',
-                  'GET /library/{deck_id}/questions',
-                  'DELETE /library/{deck_id}',
-                ]}
-              />
-            ),
+            element: <LibraryDeckPage />,
+          },
+          {
+            // 5a. Boshqa dizayn (N_QaytaChizish / D_Dizayn qayta chizish rejimi).
+            path: 'taqdimotlar/:id/dizayn',
+            element: <RestylePage />,
+          },
+          {
+            // 5a. Komissiya savollari (W_Savollar).
+            path: 'taqdimotlar/:id/savollar',
+            element: <QuestionsPage />,
           },
           {
             // 6. Matn tahriri.

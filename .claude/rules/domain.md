@@ -59,7 +59,7 @@ har qayerdan → failed  (retry → shu qator qayta ishlaydi)
 ## Kutubxona (`/library`)
 
 - `WebDeck`: `topic, purpose, language, slide_count, template, output_format
-  (pptx|pdf), hand_edited, created_at`. Sahifalash `page` (1 dan) / `pages` / `total`.
+  (pptx|pdf), hand_edited, created_at`. Sahifalash `page` (**0 dan** — `library_service.library_page`; oshib ketsa oxirgisiga qisiladi) / `pages` / `total`.
 - Variantlar **bepul**: boshqa dizayn (`restyle`), PDF, matn tahriri
   (`GET/PUT text`, `DeckEdit`), rasm almashtirish (`pictures`, `pictures/upload`).
   Har biri yangi taqdimot — `WebQueued.deck_id`. `queued: false` — "o'zgarish yo'q".

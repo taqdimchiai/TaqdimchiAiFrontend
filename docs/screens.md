@@ -17,7 +17,7 @@ tasdiqlanadi va shu yerda yangilanadi.
 | 3   | `/taqdimot/:id` — dizayn  | `D_Dizayn` (rejim: yaratish) | `N_Dizayn`               | `N_Qoshimcha`, `N_Balans` (`no_funds`)                                                                | `templates`, `approve`                                         |
 | 4   | `/taqdimot/:id` — tayyor  | `Tayyor`                     | `M_Tayyor`               | `W_Fikr` (baho 1–4)                                                                                   | `GET decks/{id}`, `library/{id}/file`, `feedback`              |
 | 5   | `/taqdimotlar`            | `Kutubxona`                  | `M_Taqdimotlar`          | bo'sh holat                                                                                           | `GET library?page=`                                            |
-| 5a  | `/taqdimotlar/:id`        | — (Kutubxona ichida)         | `N_Taqdimot`             | `N_Amallar` (o'chirish), `N_QaytaChizish` / `D_Dizayn` (rejim: qayta chizish), `W_Savollar`           | `restyle`, `pdf`, `questions`, `DELETE`                        |
+| 5a  | `/taqdimotlar/:id` (+ `/dizayn`, `/savollar`)      | — (Kutubxona ichida)         | `N_Taqdimot`             | `N_Amallar` (o'chirish), `N_QaytaChizish` / `D_Dizayn` (rejim: qayta chizish), `W_Savollar`           | `restyle`, `pdf`, `questions`, `DELETE`                        |
 | 6   | `/taqdimotlar/:id/tahrir` | `Tahrir`                     | `N_Tahrir`               | `W_Rasm`                                                                                              | `GET/PUT text`, `pictures`, `pictures/upload`                  |
 | 7   | `/profil`                 | `Profil`                     | `M_Profil`               | `M_Titul`, `W_Til`, `W_Taklif`                                                                        | `me`, `me/profile`, `me/language`, `me/referral`               |
 | 8   | `/balans`                 | `Hisob`                      | `M_Hisob`                | `W_Tarix`, `N_Balans`                                                                                 | `topups/options`, `POST topups`, `me/transactions`             |
@@ -42,7 +42,9 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
    (`no_funds` — N_Balans) → tayyorlanmoqda → tayyor (yuklab olish); xato (qayta urinish), bekor;
    yaratishda "rejasiz, darhol fayl" (`fast`) (Trello #287). ⏳ Baho (W_Fikr) — 8-qadam;
    bepul amallar (tahrir, boshqa dizayn, PDF) — 5–6-qadam.
-5. Kutubxona + amallar + qayta chizish + PDF + savollar.
+5. ✅ `/taqdimotlar` (roʻyxat, sahifalar `?sahifa=`, boʻsh holat), `/taqdimotlar/:id` (yuklab olish, PDF, N_Amallar, oʻchirish),
+   `/taqdimotlar/:id/dizayn` (qayta chizish), `/taqdimotlar/:id/savollar` (W_Savollar) (Trello #288).
+   ⏳ Qidiruv va janr filtri, "Tayyorlanmoqda" banneri — API yoʻq (backend kartasi kerak).
 6. Matn tahriri va rasm almashtirish.
 7. Balans, to'ldirish, to'lovdan qaytish, tarix.
 8. Referal, ilova tili, baho.

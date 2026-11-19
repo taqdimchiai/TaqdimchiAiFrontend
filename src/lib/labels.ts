@@ -1,4 +1,4 @@
-import type { Purpose } from '@/api/types'
+import type { DeckLanguage, Purpose } from '@/api/types'
 import type { TFunction } from '@/i18n'
 
 /** `api-docs.json` dagi `Purpose` enum. */
@@ -28,3 +28,29 @@ export function slidesLabel(slides: { count: number; max: number | null }, t: TF
     ? t('create.slidesRange', { min: slides.count, max: slides.max })
     : t('create.slidesCount', { count: slides.count })
 }
+
+const DECK_LANGUAGES: readonly DeckLanguage[] = [
+  'uz',
+  'uz_cyrl',
+  'uz_new',
+  'kaa',
+  'ru',
+  'en',
+  'tg',
+  'kk',
+  'ky',
+  'tk',
+  'tr',
+  'de',
+  'fr',
+]
+
+/** Taqdimot tili kaliti → matn; notanish kalit — kalitning oʻzi. */
+export function deckLanguageLabel(language: string, t: TFunction): string {
+  return (DECK_LANGUAGES as readonly string[]).includes(language)
+    ? t(`deckLang.${language as DeckLanguage}`)
+    : language
+}
+
+/** Himoya janrlari — komissiya savollari faqat shularda (W_Savollar). */
+export const isDefence = (purpose: string) => purpose.startsWith('himoya_')

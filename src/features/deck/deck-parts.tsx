@@ -1,8 +1,5 @@
 import { ChevronLeft } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
-import { Sheet } from '@/components/ui/sheet'
 import { useT, type MessageKey } from '@/i18n'
 
 const STEPS: readonly MessageKey[] = ['deck.stepTopic', 'deck.stepPlan', 'deck.stepDesign']
@@ -75,54 +72,6 @@ export function FlowHeader({
         ))}
       </div>
     </header>
-  )
-}
-
-/** Qaytarib boʻlmaydigan amaldan oldin soʻrash (security.md "Yozuv amallari"). */
-export function ConfirmSheet({
-  open,
-  onClose,
-  title,
-  text,
-  confirm,
-  pending,
-  onConfirm,
-  error,
-}: {
-  open: boolean
-  onClose: () => void
-  title: string
-  text: string
-  confirm: string
-  pending: boolean
-  onConfirm: () => void
-  error?: ReactNode
-}) {
-  const t = useT()
-  return (
-    <Sheet
-      open={open}
-      onClose={onClose}
-      title={title}
-      footer={
-        <div className="flex flex-col gap-2">
-          {error}
-          <Button
-            variant="secondary"
-            className="min-h-13 text-danger"
-            disabled={pending}
-            onClick={onConfirm}
-          >
-            {confirm}
-          </Button>
-          <Button className="min-h-13" onClick={onClose}>
-            {t('deck.keep')}
-          </Button>
-        </div>
-      }
-    >
-      <p className="px-3 text-body text-ink-muted">{text}</p>
-    </Sheet>
   )
 }
 

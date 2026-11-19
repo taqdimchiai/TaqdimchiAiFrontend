@@ -29,6 +29,8 @@ export const queryKeys = {
   },
   library: {
     all: () => ['library'] as const,
+    lists: () => ['library', 'list'] as const,
+    /** `page` — backendniki kabi 0 dan. */
     list: (page: number) => ['library', 'list', page] as const,
     questions: (deckId: string) => ['library', deckId, 'questions'] as const,
     feedback: (deckId: string) => ['library', deckId, 'feedback'] as const,
