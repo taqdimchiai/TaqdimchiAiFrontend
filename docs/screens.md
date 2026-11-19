@@ -31,7 +31,7 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
 ## Qurish tartibi
 
 0. ✅ Loyiha skeleti (`/boshlash`): Vite, tokenlar, i18n, `api/` qatlami, layout.
-1. Kirish + sessiya tiklash + `M_Rol`.
+1. ✅ Kirish + sessiya tiklash (`/kirish`, QR kodsiz). ⏳ `M_Rol` — backendda rol endpointi kutilmoqda (Trello #284).
 2. Profil va titul (`M_Titul`) — buyurtmadan oldin kerak.
 3. Yaratish: mavzu/fayl, janr, slayd, til → `POST /decks`.
 4. `/taqdimot/:id`: reja → dizayn → tasdiqlash → tayyor, xato holatlari.

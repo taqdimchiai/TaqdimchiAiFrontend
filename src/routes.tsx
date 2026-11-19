@@ -3,6 +3,7 @@ import { AppShell } from '@/components/app-shell'
 import { NotFoundPage } from '@/components/not-found-page'
 import { TodoPage } from '@/components/todo-page'
 import { AuthGuard } from '@/features/auth/auth-guard'
+import { LoginPage } from '@/features/auth/login-page'
 
 /**
  * Route'lar — `docs/screens.md` jadvali. Har `TodoPage` qurilganda haqiqiy
@@ -11,16 +12,9 @@ import { AuthGuard } from '@/features/auth/auth-guard'
 export const router = createBrowserRouter([
   {
     // 0. Kirish — ramkasiz, tokensiz.
+    // M_Rol — rol endpointi kutilmoqda (Trello #284).
     path: '/kirish',
-    element: (
-      <main className="px-4 py-10 md:px-10">
-        <TodoPage
-          title="screen.login"
-          artboards={['Kirish', 'M_Kirish', 'M_Rol']}
-          endpoints={['POST /auth/login', 'GET /auth/login/{login_id}', 'GET /me']}
-        />
-      </main>
-    ),
+    element: <LoginPage />,
   },
   {
     element: <AuthGuard />,

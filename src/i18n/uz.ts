@@ -33,6 +33,27 @@ export const uz = {
 
   'session.restoring': 'Sessiya tiklanmoqda',
 
+  'login.heroTitle': 'Taqdimotni AI bilan tayyorlang',
+  'login.heroLead':
+    'Botdagi hamma narsa endi brauzerda ham: himoya, dars, mustaqil ish — maqsadga moslangan, toʻliq tahrirlanadigan .pptx.',
+  'login.heroLeadShort': 'Himoya, dars, mustaqil ish uchun slaydlar — telefoningizda.',
+  'login.featureSource': 'Ishingizni yuklang — taqdimot uning oʻzidan yoziladi',
+  'login.featurePay': 'Pul faqat fayl tayyor boʻlganda yechiladi',
+  'login.featureFree': 'Qayta chizish, PDF va matnni tuzatish — bepul',
+  'login.title': 'Telegram orqali kiring',
+  'login.lead':
+    'Parol kerak emas. Hisobingiz bot bilan bir xil — balans va taqdimotlar shu yerda ham.',
+  'login.stepOpen': 'Tugmani bosing — bot ochiladi',
+  'login.stepConfirm': 'Botda «Ha, kiraman»ni bosing',
+  'login.stepReturn': 'Saytga qayting — u oʻzi ochiladi',
+  'login.button': 'Telegram orqali kirish',
+  'login.preparing': 'Kirish tayyorlanmoqda',
+  'login.waitingTitle': 'Botda tasdiqlang',
+  'login.waitingText': '«Ha, kiraman»ni bosganingizdan keyin bu sahifa oʻzi yangilanadi.',
+  'login.reopen': 'Bot ochilmadimi? Qayta ochish',
+  'login.expired': 'Kirish muddati tugadi. Qaytadan boshlang.',
+  'login.declined': 'Kirish botda bekor qilindi.',
+
   'money.som': '{amount} soʻm',
 
   'action.retry': 'Qaytadan urinish',

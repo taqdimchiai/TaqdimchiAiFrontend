@@ -3,17 +3,19 @@ import { useT } from '@/i18n'
 /**
  * Logotip (`D:/taqdimchi/design/logo/taqdimchi-logo.svg`): ustma-ust slaydlar brand rangida,
  * yozuv — joriy matn rangida, shuning uchun ikkala mavzuda ham toʻgʻri.
+ * `mono` — teskari panel (`bg-ink`, darkʼda `surface-sunken`) uchun: slaydlar matn rangida, uchqun panel rangida.
  */
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, mono = false }: { className?: string; mono?: boolean }) {
   const t = useT()
+  const slide = mono ? 'fill-current' : 'fill-brand'
   return (
     <svg viewBox="0 0 289.4 64" role="img" aria-label={t('app.name')} className={className}>
-      <rect x="20" y="4" width="40" height="30" rx="8" className="fill-brand" opacity="0.22" />
-      <rect x="12" y="14" width="40" height="30" rx="8" className="fill-brand" opacity="0.5" />
-      <rect x="4" y="24" width="40" height="30" rx="8" className="fill-brand" />
+      <rect x="20" y="4" width="40" height="30" rx="8" className={slide} opacity="0.22" />
+      <rect x="12" y="14" width="40" height="30" rx="8" className={slide} opacity="0.5" />
+      <rect x="4" y="24" width="40" height="30" rx="8" className={slide} />
       <path
         d="M24 31 C24.6 36 27 38.4 32 39 C27 39.6 24.6 42 24 47 C23.4 42 21 39.6 16 39 C21 38.4 23.4 36 24 31Z"
-        className="fill-on-brand"
+        className={mono ? 'fill-ink dark:fill-surface-sunken' : 'fill-on-brand'}
       />
       <g transform="translate(80 47.284) scale(0.04600 -0.04600)" fill="currentColor">
         <path

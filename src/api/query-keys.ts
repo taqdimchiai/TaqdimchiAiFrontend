@@ -5,6 +5,11 @@
 export const queryKeys = {
   /** Ilova ochilganda refresh token bilan sessiyani tiklash. */
   session: () => ['session'] as const,
+  auth: {
+    /** `POST /auth/login` — sahifa ochilganda bitta kirish. */
+    start: () => ['auth', 'login'] as const,
+    poll: (loginId: string) => ['auth', 'login', loginId] as const,
+  },
   me: {
     all: () => ['me'] as const,
     detail: () => ['me', 'detail'] as const,
