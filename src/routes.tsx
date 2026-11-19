@@ -6,6 +6,7 @@ import { AuthGuard } from '@/features/auth/auth-guard'
 import { LoginPage } from '@/features/auth/login-page'
 import { CreatePage } from '@/features/create/create-page'
 import { DeckPage } from '@/features/deck/deck-page'
+import { EditPage } from '@/features/edit/edit-page'
 import { LibraryDeckPage } from '@/features/library/library-deck-page'
 import { LibraryPage } from '@/features/library/library-page'
 import { QuestionsPage } from '@/features/library/questions-page'
@@ -61,19 +62,9 @@ export const router = createBrowserRouter([
             element: <QuestionsPage />,
           },
           {
-            // 6. Matn tahriri.
+            // 6. Matn tahriri va rasm almashtirish (Tahrir, N_Tahrir, W_Rasm).
             path: 'taqdimotlar/:id/tahrir',
-            element: (
-              <TodoPage
-                title="screen.edit"
-                artboards={['Tahrir', 'N_Tahrir', 'W_Rasm']}
-                endpoints={[
-                  'GET|PUT /library/{deck_id}/text',
-                  'POST /library/{deck_id}/pictures',
-                  'POST /library/{deck_id}/pictures/upload?path=',
-                ]}
-              />
-            ),
+            element: <EditPage />,
           },
           {
             // 7. Profil.

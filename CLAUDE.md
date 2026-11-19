@@ -93,7 +93,7 @@ Boshlashda va oxirida `trello-tasks` skilini ishlat.
 
 ## Holat
 
-0–5-qadamlar tayyor (`docs/screens.md`, Trello #282–#288). Bor narsa:
+0–6-qadamlar tayyor (`docs/screens.md`, Trello #282–#289). Bor narsa:
 
 - Sozlama: Vite, TS strict + `noUncheckedIndexedAccess`, ESLint (oʻ/gʻ apostrof
   qoidasi, `dangerouslySetInnerHTML` taqiqi), Prettier, Vitest (jsdom). `.gitattributes` — LF.
@@ -107,7 +107,8 @@ Boshlashda va oxirida `trello-tasks` skilini ishlat.
   `theme`, `format`, `external-url`.
 - Ekranlar: `/kirish` (`features/auth`), `/profil` (`features/profile`),
   `/` yaratish (`features/create`), `/taqdimot/:id` reja → dizayn → tayyor (`features/deck`),
-  `/taqdimotlar`, `/taqdimotlar/:id` (+ `/dizayn`, `/savollar`) — kutubxona va bepul amallar (`features/library`).
+  `/taqdimotlar`, `/taqdimotlar/:id` (+ `/dizayn`, `/savollar`) — kutubxona va bepul amallar (`features/library`),
+  `/taqdimotlar/:id/tahrir` — matn tahriri va rasm almashtirish (`features/edit`).
   Qolgan route'lar — `TodoPage`.
 
 Kutilmoqda: `M_Rol` — backendda rol endpointi yoʻq (🔵 Trello #284).
@@ -115,4 +116,4 @@ Vizual tekshiruvlar soxta API bilan qilingan; haqiqiy backend bilan toʻliq oqim
 Prod backend bilan ishga tushirish:
 `VITE_API_PROXY=https://api.taqdimchi.uz VITE_API_BASE= npx vite --port 3000`.
 
-Keyingi qadam — `docs/screens.md` tartibida: 6. Matn tahriri va rasm almashtirish (`/taqdimotlar/:id/tahrir`).
+Keyingi qadam — `docs/screens.md` tartibida: 7. Balans, toʻldirish, toʻlovdan qaytish, tarix (`/balans`).

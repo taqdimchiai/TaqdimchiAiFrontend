@@ -20,7 +20,7 @@ export type ProfileField = (typeof PROFILE_FIELDS)[number]
 /** Backend `Line` chegarasi. */
 export const PROFILE_FIELD_MAX = 120
 
-const isProfileField = (name: string): name is ProfileField =>
+export const isProfileField = (name: string): name is ProfileField =>
   (PROFILE_FIELDS as readonly string[]).includes(name)
 
 /** `WebMe.profile_fields` — rolga qarab, tartibi bilan; bizga notanish nom tashlanadi. */

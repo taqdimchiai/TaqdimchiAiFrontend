@@ -45,7 +45,9 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
 5. ✅ `/taqdimotlar` (roʻyxat, sahifalar `?sahifa=`, boʻsh holat), `/taqdimotlar/:id` (yuklab olish, PDF, N_Amallar, oʻchirish),
    `/taqdimotlar/:id/dizayn` (qayta chizish), `/taqdimotlar/:id/savollar` (W_Savollar) (Trello #288).
    ⏳ Qidiruv va janr filtri, "Tayyorlanmoqda" banneri — API yoʻq (backend kartasi kerak).
-6. Matn tahriri va rasm almashtirish.
+6. ✅ `/taqdimotlar/:id/tahrir`: slaydlar boʻyicha sarlavha va qatorlar, muqovada mavzu va titul varagʻi (profilga ham yoziladi),
+   rasm almashtirish (W_Rasm: qidiruv, oʻz rasmi), rad etilgan joy (`detail.path`) belgilanadi, saqlash → yangi taqdimot kuzatiladi (Trello #289).
+   ⏳ Qator qoʻshish va diagramma qatori — API tuzilmani oʻzgartirmaydi, diagramma bloki alohida kelmaydi.
 7. Balans, to'ldirish, to'lovdan qaytish, tarix.
 8. Referal, ilova tili, baho.
 
