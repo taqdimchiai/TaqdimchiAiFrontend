@@ -1,0 +1,3394 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Taqdimchi API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "web-auth"
+        ],
+        "summary": "Start Login",
+        "operationId": "start_login_api_v1_auth_login_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebLoginStart"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login/{login_id}": {
+      "get": {
+        "tags": [
+          "web-auth"
+        ],
+        "summary": "Poll Login",
+        "operationId": "poll_login_api_v1_auth_login__login_id__get",
+        "parameters": [
+          {
+            "name": "login_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 48,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Login Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebLoginPoll"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": [
+          "web-auth"
+        ],
+        "summary": "Refresh",
+        "operationId": "refresh_api_v1_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebRefresh"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebTokens"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "web-auth"
+        ],
+        "summary": "Logout",
+        "operationId": "logout_api_v1_auth_logout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebRefresh"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "tags": [
+          "web-account"
+        ],
+        "summary": "Read Me",
+        "operationId": "read_me_api_v1_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebMe"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/profile": {
+      "put": {
+        "tags": [
+          "web-account"
+        ],
+        "summary": "Write Profile",
+        "description": "The whole title page: the role's fields, a cleared one is cleared.",
+        "operationId": "write_profile_api_v1_me_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeckMeta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebMe"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/language": {
+      "put": {
+        "tags": [
+          "web-account"
+        ],
+        "summary": "Write Language",
+        "description": "The interface language — the bot answers in it from now on too.",
+        "operationId": "write_language_api_v1_me_language_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebLanguage"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebMe"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/referral": {
+      "get": {
+        "tags": [
+          "web-account"
+        ],
+        "summary": "Read Referral",
+        "operationId": "read_referral_api_v1_me_referral_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebReferral"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/transactions": {
+      "get": {
+        "tags": [
+          "web-account"
+        ],
+        "summary": "Read Transactions",
+        "description": "Every change of the balance and the cashback, newest first.",
+        "operationId": "read_transactions_api_v1_me_transactions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Page"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebTransactions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purposes": {
+      "get": {
+        "tags": [
+          "web-catalog"
+        ],
+        "summary": "Read Purposes",
+        "operationId": "read_purposes_api_v1_purposes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebPurposes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/templates": {
+      "get": {
+        "tags": [
+          "web-catalog"
+        ],
+        "summary": "Read Templates",
+        "operationId": "read_templates_api_v1_templates_get",
+        "parameters": [
+          {
+            "name": "purpose",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 32
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Purpose"
+            }
+          },
+          {
+            "name": "grade",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 99,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Grade"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebGallery"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/feedback/reasons": {
+      "get": {
+        "tags": [
+          "web-catalog"
+        ],
+        "summary": "Read Feedback Reasons",
+        "description": "What a score of 1–4 may say fell short; the site words each key.",
+        "operationId": "read_feedback_reasons_api_v1_feedback_reasons_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebFeedbackReasons"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pricing": {
+      "get": {
+        "tags": [
+          "web-decks"
+        ],
+        "summary": "Read Pricing",
+        "operationId": "read_pricing_api_v1_pricing_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebPricing"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/decks": {
+      "post": {
+        "tags": [
+          "web-decks"
+        ],
+        "summary": "Order Deck",
+        "operationId": "order_deck_api_v1_decks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebDeckOrder"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebGeneration"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/decks/{deck_id}": {
+      "get": {
+        "tags": [
+          "web-decks"
+        ],
+        "summary": "Read Deck",
+        "operationId": "read_deck_api_v1_decks__deck_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebGeneration"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/decks/{deck_id}/approve": {
+      "post": {
+        "tags": [
+          "web-decks"
+        ],
+        "summary": "Approve Deck",
+        "description": "✅ on the plan, with the design screen's choices (all optional; no body is fine).",
+        "operationId": "approve_deck_api_v1_decks__deck_id__approve_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/WebApprove"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebGeneration"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/decks/{deck_id}/retry": {
+      "post": {
+        "tags": [
+          "web-decks"
+        ],
+        "summary": "Retry Deck",
+        "operationId": "retry_deck_api_v1_decks__deck_id__retry_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebGeneration"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/decks/{deck_id}/cancel": {
+      "post": {
+        "tags": [
+          "web-decks"
+        ],
+        "summary": "Cancel Deck",
+        "operationId": "cancel_deck_api_v1_decks__deck_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebGeneration"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library": {
+      "get": {
+        "tags": [
+          "web-library"
+        ],
+        "summary": "Read Library",
+        "operationId": "read_library_api_v1_library_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Page"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebLibrary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/{deck_id}/file": {
+      "get": {
+        "tags": [
+          "web-library"
+        ],
+        "summary": "Download",
+        "operationId": "download_api_v1_library__deck_id__file_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/{deck_id}": {
+      "delete": {
+        "tags": [
+          "web-library"
+        ],
+        "summary": "Hide",
+        "description": "Off the library; the row, and what it cost, stays.",
+        "operationId": "hide_api_v1_library__deck_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/{deck_id}/restyle": {
+      "post": {
+        "tags": [
+          "web-library"
+        ],
+        "summary": "Restyle",
+        "description": "The same deck in another template, free; it arrives as a new library deck.",
+        "operationId": "restyle_api_v1_library__deck_id__restyle_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebRestyle"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebQueued"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/{deck_id}/pdf": {
+      "post": {
+        "tags": [
+          "web-library"
+        ],
+        "summary": "To Pdf",
+        "description": "The same deck as a PDF, free; it arrives as a new library deck.",
+        "operationId": "to_pdf_api_v1_library__deck_id__pdf_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebQueued"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/{deck_id}/questions": {
+      "get": {
+        "tags": [
+          "web-library"
+        ],
+        "summary": "Read Questions",
+        "description": "A defence's likely questions and short answers; empty for other decks.",
+        "operationId": "read_questions_api_v1_library__deck_id__questions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebQuestions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/{deck_id}/feedback": {
+      "get": {
+        "tags": [
+          "web-library"
+        ],
+        "summary": "Read Feedback",
+        "description": "The user's score of the deck; null when it was never scored.",
+        "operationId": "read_feedback_api_v1_library__deck_id__feedback_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FeedbackView"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Read Feedback Api V1 Library  Deck Id  Feedback Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "web-library"
+        ],
+        "summary": "Write Feedback",
+        "description": "Score it 1–5; for 1–4, what fell short (`/feedback/reasons`) and a comment.",
+        "operationId": "write_feedback_api_v1_library__deck_id__feedback_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebFeedback"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/{deck_id}/text": {
+      "get": {
+        "tags": [
+          "web-library"
+        ],
+        "summary": "Read Text",
+        "description": "What may be corrected by hand: the topic, every heading and line, the pictures.",
+        "operationId": "read_text_api_v1_library__deck_id__text_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeckTextView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "web-library"
+        ],
+        "summary": "Write Text",
+        "description": "Save the corrections and draw them, free. A line the plan cannot hold is\na 422 naming where it was typed (`detail.path`), and nothing is saved.",
+        "operationId": "write_text_api_v1_library__deck_id__text_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeckEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebQueued"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/{deck_id}/pictures": {
+      "post": {
+        "tags": [
+          "web-library"
+        ],
+        "summary": "Find Picture",
+        "description": "Another stock picture for one block of the editor — offered, not saved.\n\nNot finding one is an answer (`found: false`). Choose it by sending its\n`asset_id` in `PUT /text`'s `pictures`.",
+        "operationId": "find_picture_api_v1_library__deck_id__pictures_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PictureSearch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PictureFound"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/{deck_id}/pictures/upload": {
+      "post": {
+        "tags": [
+          "web-library"
+        ],
+        "summary": "Upload Picture",
+        "description": "The user's own picture for one block; the body is the file itself.\n\nPast the cap it is a 413 before it is held whole; no picture is a 415,\na deployment that keeps no pictures a 503.",
+        "operationId": "upload_picture_api_v1_library__deck_id__pictures_upload_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "title": "Path"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PictureFound"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sources": {
+      "post": {
+        "tags": [
+          "web-sources"
+        ],
+        "summary": "Upload Source",
+        "description": "A `.docx` or `.pdf`. Past the size cap it is a 413 before it is held whole;\na file with no text to read (a scan) is a 415.",
+        "operationId": "upload_source_api_v1_sources_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "filename",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "title": "Filename"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebSource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/topics/check": {
+      "post": {
+        "tags": [
+          "web-topics"
+        ],
+        "summary": "Check Topic",
+        "operationId": "check_topic_api_v1_topics_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebTopicText"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicVerdict"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/topups/options": {
+      "get": {
+        "tags": [
+          "web-topups"
+        ],
+        "summary": "Read Options",
+        "operationId": "read_options_api_v1_topups_options_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebTopupOptions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/topups": {
+      "post": {
+        "tags": [
+          "web-topups"
+        ],
+        "summary": "Start Topup",
+        "operationId": "start_topup_api_v1_topups_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebTopupOrder"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebTopup"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/topups/{order_id}": {
+      "get": {
+        "tags": [
+          "web-topups"
+        ],
+        "summary": "Read Topup",
+        "operationId": "read_topup_api_v1_topups__order_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebTopup"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DeckEdit": {
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/DeckMeta"
+          },
+          "texts": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Texts",
+            "default": {}
+          },
+          "pictures": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PictureChoice"
+            },
+            "type": "object",
+            "title": "Pictures",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile"
+        ],
+        "title": "DeckEdit",
+        "description": "What the deck editor saves: the title page, the strings and the pictures that changed."
+      },
+      "DeckMeta": {
+        "properties": {
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
+          },
+          "university": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "University"
+          },
+          "faculty": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faculty"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group"
+          },
+          "supervisor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supervisor"
+          },
+          "school": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "School"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          }
+        },
+        "type": "object",
+        "title": "DeckMeta",
+        "description": "The title-page facts. Every field optional: a referat needs none of them.\n\nWhich of them a user is asked for depends on who they are\n(`core.domain.purpose.profile_fields`): a student has a department and a\nsupervisor, a teacher has a school and a subject. Which of them a cover\n*draws*, and in what order, depends on the genre (`DesignRules.cover`)."
+      },
+      "DeckTextView": {
+        "properties": {
+          "topic": {
+            "$ref": "#/components/schemas/EditableText"
+          },
+          "slides": {
+            "items": {
+              "$ref": "#/components/schemas/EditableSlide"
+            },
+            "type": "array",
+            "title": "Slides"
+          },
+          "pictures": {
+            "items": {
+              "$ref": "#/components/schemas/EditablePicture"
+            },
+            "type": "array",
+            "title": "Pictures",
+            "default": []
+          },
+          "profile": {
+            "$ref": "#/components/schemas/DeckMeta"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic",
+          "slides",
+          "profile",
+          "fields",
+          "language"
+        ],
+        "title": "DeckTextView",
+        "description": "One GET of the deck editor: the plan's text, and the title page beside it.\n\n`fields` is the cover's list for this deck's genre (`purpose.form_fields`);\nthe title page is the user's profile, so correcting it here corrects it\nfor every deck drawn afterwards too. `pictures` is empty when the\ndeployment keeps no pictures (no `S3_*`): a swap needs the store."
+      },
+      "DefenceQuestion": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "answer"
+        ],
+        "title": "DefenceQuestion",
+        "description": "A question the commission is likely to ask, and a short answer to say aloud."
+      },
+      "EditablePicture": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "slide": {
+            "type": "integer",
+            "title": "Slide"
+          },
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "asset_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Id"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "credit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "slide",
+          "query"
+        ],
+        "title": "EditablePicture",
+        "description": "One picture of a plan the user may swap, and where its block sits.\n\n`path` is the block's (`slides.3.blocks.1`). `url` is a short-lived link\nto the kept picture, None when it was never kept (then the slot only\nshows its words); `query` is what it was searched for."
+      },
+      "EditableSlide": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "texts": {
+            "items": {
+              "$ref": "#/components/schemas/EditableText"
+            },
+            "type": "array",
+            "title": "Texts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "texts"
+        ],
+        "title": "EditableSlide",
+        "description": "One slide's correctable strings, its title first."
+      },
+      "EditableText": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "multiline": {
+            "type": "boolean",
+            "title": "Multiline",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "value"
+        ],
+        "title": "EditableText",
+        "description": "One string of a plan the user may correct, and where it sits in the plan.\n\n`path` is the dotted way down the stored JSON (`slides.3.blocks.0.items.2`);\nthe page sends it back unchanged with the new text, and only a path the\nserver itself handed out is ever written."
+      },
+      "FeedbackView": {
+        "properties": {
+          "score": {
+            "type": "integer",
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Score"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          }
+        },
+        "type": "object",
+        "required": [
+          "score"
+        ],
+        "title": "FeedbackView",
+        "description": "One deck's feedback, as stored."
+      },
+      "GalleryCategory": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "templates": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Templates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "templates"
+        ],
+        "title": "GalleryCategory",
+        "description": "One group of the gallery: its key and its templates, in the gallery's order."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "PictureChoice": {
+        "properties": {
+          "asset_id": {
+            "type": "integer",
+            "title": "Asset Id"
+          },
+          "query": {
+            "type": "string",
+            "title": "Query"
+          }
+        },
+        "type": "object",
+        "required": [
+          "asset_id",
+          "query"
+        ],
+        "title": "PictureChoice",
+        "description": "A picture the user picked for a block: the kept row, and the words that found it."
+      },
+      "PictureFound": {
+        "properties": {
+          "found": {
+            "type": "boolean",
+            "title": "Found"
+          },
+          "picture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EditablePicture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "found"
+        ],
+        "title": "PictureFound",
+        "description": "The answer to a `PictureSearch`; `found` is false when nothing new turned up."
+      },
+      "PictureSearch": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query"
+          },
+          "seen": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Seen"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "title": "PictureSearch",
+        "description": "Ask for another picture for one block.\n\n`query` is the user's own words (None: the block's). `seen` holds the kept\npictures this editing session already showed, so each press brings a new one;\nit is capped, since every id in it is read back from the database."
+      },
+      "Skeleton": {
+        "properties": {
+          "topic": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Topic"
+          },
+          "slides": {
+            "items": {
+              "$ref": "#/components/schemas/SkeletonSlide"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Slides"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic",
+          "slides"
+        ],
+        "title": "Skeleton",
+        "description": "The deck's structure — the reply of the skeleton request, and what is stored."
+      },
+      "SkeletonSlide": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 90,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "point": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Point"
+          },
+          "kinds": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "bullets",
+                "steps",
+                "compare",
+                "stats",
+                "timeline",
+                "quote",
+                "chart",
+                "table",
+                "text",
+                "image"
+              ]
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Kinds"
+          },
+          "fact_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Fact Ids"
+          },
+          "section": {
+            "type": "boolean",
+            "title": "Section",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "point",
+          "kinds",
+          "fact_ids"
+        ],
+        "title": "SkeletonSlide",
+        "description": "One slide as it is planned: what it is called, says and is made of."
+      },
+      "TopicVerdict": {
+        "properties": {
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "topic",
+              "trimmed",
+              "refused",
+              "failed"
+            ],
+            "title": "Outcome"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic",
+          "outcome"
+        ],
+        "title": "TopicVerdict",
+        "description": "What the dialog does with the typed text.\n\n`refused` — ask for the topic again; otherwise `topic` is what the deck is\nbuilt on, and `trimmed` says the user typed more than that. `failed` (the\nmodel did not answer in time, or at all) takes the text as typed: the\ncheck never stands between a user and their deck."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WebApprove": {
+        "properties": {
+          "template": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template"
+          },
+          "density": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "qisqa",
+                  "orta",
+                  "batafsil"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Density"
+          },
+          "ai_images": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Images"
+          }
+        },
+        "type": "object",
+        "title": "WebApprove",
+        "description": "The design screen's choices, sent with ✅ on the plan.\n\nEvery field is optional: what is left out stays as the order set it, and\nan empty body approves the plan as it is. `template` must be one the\ngallery offers this genre; `ai_images` is honoured only while drawn\npictures are on sale (`WebPricing.ai_images_price` > 0) and re-quotes the\ndeck — `no_funds` when the new total is more than the wallet holds."
+      },
+      "WebDeck": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "slide_count": {
+            "type": "integer",
+            "title": "Slide Count"
+          },
+          "template": {
+            "type": "string",
+            "title": "Template"
+          },
+          "output_format": {
+            "type": "string",
+            "title": "Output Format"
+          },
+          "hand_edited": {
+            "type": "boolean",
+            "title": "Hand Edited"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "topic",
+          "purpose",
+          "language",
+          "slide_count",
+          "template",
+          "output_format",
+          "hand_edited",
+          "created_at"
+        ],
+        "title": "WebDeck",
+        "description": "One delivered deck in the library."
+      },
+      "WebDeckOrder": {
+        "properties": {
+          "topic": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Topic"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "himoya_bmi",
+              "himoya_magistr",
+              "himoya_kurs",
+              "amaliyot",
+              "topshiriq",
+              "dars_maktab",
+              "dars_oliy",
+              "ochiq_dars",
+              "erkin"
+            ],
+            "title": "Purpose",
+            "default": "erkin"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "uz",
+              "uz_cyrl",
+              "uz_new",
+              "kaa",
+              "ru",
+              "en",
+              "tg",
+              "kk",
+              "ky",
+              "tk",
+              "tr",
+              "de",
+              "fr"
+            ],
+            "title": "Language",
+            "default": "uz"
+          },
+          "slide_count": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 3,
+            "title": "Slide Count"
+          },
+          "density": {
+            "type": "string",
+            "enum": [
+              "qisqa",
+              "orta",
+              "batafsil"
+            ],
+            "title": "Density",
+            "default": "orta"
+          },
+          "template": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template"
+          },
+          "ai_images": {
+            "type": "boolean",
+            "title": "Ai Images",
+            "default": false
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "fast": {
+            "type": "boolean",
+            "title": "Fast",
+            "default": false
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic",
+          "slide_count"
+        ],
+        "title": "WebDeckOrder",
+        "description": "A deck asked for on the site — the bot's card, in one request.\n\nThe title page is the user's profile (`PUT /me/profile`), never a field\nhere. `fast` is ⚡️: no plan to approve, the file comes straight away.\nA defence or a report needs `source_id`."
+      },
+      "WebFeedback": {
+        "properties": {
+          "score": {
+            "type": "integer",
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Score"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "design",
+                "text",
+                "facts",
+                "spelling",
+                "images",
+                "slides",
+                "title",
+                "other"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          }
+        },
+        "type": "object",
+        "required": [
+          "score"
+        ],
+        "title": "WebFeedback",
+        "description": "A score for a delivered deck; for 1–4, what fell short and a comment.\n\nSent whole: the reasons given replace the ones held, and a 5 keeps none."
+      },
+      "WebFeedbackReasons": {
+        "properties": {
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reasons"
+        ],
+        "title": "WebFeedbackReasons"
+      },
+      "WebGallery": {
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/GalleryCategory"
+            },
+            "type": "array",
+            "title": "Categories"
+          },
+          "pictures": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Pictures"
+          }
+        },
+        "type": "object",
+        "required": [
+          "purpose",
+          "categories",
+          "pictures"
+        ],
+        "title": "WebGallery",
+        "description": "The templates a genre is offered, by category, with their pictures."
+      },
+      "WebGeneration": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "slide_count": {
+            "type": "integer",
+            "title": "Slide Count"
+          },
+          "slide_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slide Max"
+          },
+          "template": {
+            "type": "string",
+            "title": "Template"
+          },
+          "charge": {
+            "type": "integer",
+            "title": "Charge"
+          },
+          "skeleton": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Skeleton"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WebJobProgress"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Kind"
+          },
+          "has_file": {
+            "type": "boolean",
+            "title": "Has File"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "topic",
+          "purpose",
+          "language",
+          "slide_count",
+          "slide_max",
+          "template",
+          "charge",
+          "skeleton",
+          "progress",
+          "error_kind",
+          "has_file",
+          "created_at"
+        ],
+        "title": "WebGeneration",
+        "description": "One deck being made, as the page shows it.\n\n`status` is the row's (`queued`, `running`, `outline_ready`, `rendering`,\n`done`, `failed`, `cancelled`). At `outline_ready` the `skeleton` is the\nplan to approve for `charge` soʻm; at `done` the file is in the library\n(and in the user's chat)."
+      },
+      "WebJobProgress": {
+        "properties": {
+          "step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          },
+          "step_args": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Step Args"
+          },
+          "titles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Titles"
+          },
+          "failed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failed"
+          },
+          "outline_kept": {
+            "type": "boolean",
+            "title": "Outline Kept",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "WebJobProgress",
+        "description": "What a site job has said so far — written by the worker, read by the page.\n\n`step` is a key (`step_planning`, `rendering`…) for the site to word;\n`titles` are the slide titles as the plan streams in; `failed` is an\n`error_kind`, with `outline_kept` saying whether a retry is free."
+      },
+      "WebLanguage": {
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "uz",
+              "uz_cyrl",
+              "ru"
+            ],
+            "title": "Language"
+          }
+        },
+        "type": "object",
+        "required": [
+          "language"
+        ],
+        "title": "WebLanguage",
+        "description": "The interface language — the bot's too: the chat answers in it."
+      },
+      "WebLibrary": {
+        "properties": {
+          "decks": {
+            "items": {
+              "$ref": "#/components/schemas/WebDeck"
+            },
+            "type": "array",
+            "title": "Decks"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decks",
+          "page",
+          "pages",
+          "total"
+        ],
+        "title": "WebLibrary",
+        "description": "One page of the library, newest first, clamped to what exists."
+      },
+      "WebLoginPoll": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "done",
+              "declined",
+              "expired"
+            ],
+            "title": "State"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WebTokens"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "title": "WebLoginPoll",
+        "description": "Where a login stands; `tokens` only once, with `done`."
+      },
+      "WebLoginStart": {
+        "properties": {
+          "login_id": {
+            "type": "string",
+            "title": "Login Id",
+            "description": "Poll `GET /api/v1/auth/login/{login_id}` with it."
+          },
+          "bot_url": {
+            "type": "string",
+            "title": "Bot Url",
+            "description": "Open it (or show it as a QR code): the bot asks to confirm."
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "login_id",
+          "bot_url",
+          "expires_at"
+        ],
+        "title": "WebLoginStart",
+        "description": "A login waiting for the user's ✅ in the bot."
+      },
+      "WebMe": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "first_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Name"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "balance": {
+            "type": "integer",
+            "title": "Balance",
+            "description": "Money paid in, soʻm."
+          },
+          "cashback": {
+            "type": "integer",
+            "title": "Cashback",
+            "description": "Bonuses granted, soʻm; spent before the balance."
+          },
+          "profile": {
+            "$ref": "#/components/schemas/DeckMeta"
+          },
+          "profile_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Profile Fields"
+          },
+          "required_channels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Required Channels",
+            "description": "Channels a deck from the second on needs the user to be in (`not_subscribed`); empty when there are none."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "first_name",
+          "username",
+          "language",
+          "role",
+          "balance",
+          "cashback",
+          "profile",
+          "profile_fields"
+        ],
+        "title": "WebMe",
+        "description": "The signed-in user: who, in which interface, what they can spend, their title page.\n\n`profile_fields` is the user's role's list, in order — the form asks those\nand saves only those, as the Mini App does."
+      },
+      "WebPricing": {
+        "properties": {
+          "per_slide_price": {
+            "type": "integer",
+            "title": "Per Slide Price"
+          },
+          "min_slide_count": {
+            "type": "integer",
+            "title": "Min Slide Count"
+          },
+          "max_slide_count": {
+            "type": "integer",
+            "title": "Max Slide Count"
+          },
+          "default_slide_count": {
+            "type": "integer",
+            "title": "Default Slide Count"
+          },
+          "tiers": {
+            "items": {
+              "$ref": "#/components/schemas/WebTier"
+            },
+            "type": "array",
+            "title": "Tiers"
+          },
+          "ai_images_price": {
+            "type": "integer",
+            "title": "Ai Images Price"
+          }
+        },
+        "type": "object",
+        "required": [
+          "per_slide_price",
+          "min_slide_count",
+          "max_slide_count",
+          "default_slide_count",
+          "tiers",
+          "ai_images_price"
+        ],
+        "title": "WebPricing",
+        "description": "What a deck costs, as the slide question shows it.\n\nWith `tiers` a deck is bought as a range and `slide_count` is sent as a\ntier's `min_slides`; without, it is any count in `min_slide_count` …\n`max_slide_count` at `per_slide_price` each. `ai_images_price` 0 means\ndrawn pictures are not on sale."
+      },
+      "WebPurpose": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role",
+            "description": "Whose genre it is: talaba, oqituvchi, or anybody's."
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "role"
+        ],
+        "title": "WebPurpose",
+        "description": "One genre a deck can be made in; its name is the site's to word."
+      },
+      "WebPurposes": {
+        "properties": {
+          "purposes": {
+            "items": {
+              "$ref": "#/components/schemas/WebPurpose"
+            },
+            "type": "array",
+            "title": "Purposes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "purposes"
+        ],
+        "title": "WebPurposes"
+      },
+      "WebQuestions": {
+        "properties": {
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/DefenceQuestion"
+            },
+            "type": "array",
+            "title": "Questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "questions"
+        ],
+        "title": "WebQuestions",
+        "description": "A defence's likely questions, with short answers; empty for any other deck."
+      },
+      "WebQueued": {
+        "properties": {
+          "queued": {
+            "type": "boolean",
+            "title": "Queued"
+          },
+          "deck_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deck Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "queued"
+        ],
+        "title": "WebQueued",
+        "description": "`queued` false: there was nothing to do (the same template, no change).\n\nOtherwise `deck_id` is the new deck being drawn: poll `GET /decks/{deck_id}`."
+      },
+      "WebReferral": {
+        "properties": {
+          "link": {
+            "type": "string",
+            "title": "Link"
+          },
+          "bonus": {
+            "type": "integer",
+            "title": "Bonus"
+          },
+          "invited": {
+            "type": "integer",
+            "title": "Invited"
+          }
+        },
+        "type": "object",
+        "required": [
+          "link",
+          "bonus",
+          "invited"
+        ],
+        "title": "WebReferral",
+        "description": "The user's invite link and what it has brought.\n\n`bonus` soʻm are granted for every friend who joins through `link`."
+      },
+      "WebRefresh": {
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Refresh Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "title": "WebRefresh",
+        "description": "A refresh token, to trade for a new pair or to sign out with."
+      },
+      "WebRestyle": {
+        "properties": {
+          "template": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Template"
+          }
+        },
+        "type": "object",
+        "required": [
+          "template"
+        ],
+        "title": "WebRestyle"
+      },
+      "WebSource": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Source Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_id",
+          "title"
+        ],
+        "title": "WebSource",
+        "description": "An uploaded work, read and stored: order a deck with its `source_id`.\n\n`title` is what the work calls itself, or a stand-in from its filename —\na good first value for the deck's topic."
+      },
+      "WebTier": {
+        "properties": {
+          "min_slides": {
+            "type": "integer",
+            "title": "Min Slides"
+          },
+          "max_slides": {
+            "type": "integer",
+            "title": "Max Slides"
+          },
+          "price": {
+            "type": "integer",
+            "title": "Price"
+          }
+        },
+        "type": "object",
+        "required": [
+          "min_slides",
+          "max_slides",
+          "price"
+        ],
+        "title": "WebTier",
+        "description": "One range a deck is sold in: at least `min_slides`, at most `max_slides`."
+      },
+      "WebTokens": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In",
+            "description": "Seconds the access token lasts."
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "refresh_token",
+          "expires_in"
+        ],
+        "title": "WebTokens",
+        "description": "A signed-in browser: a short access token and a long refresh token."
+      },
+      "WebTopicText": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "WebTopicText"
+      },
+      "WebTopup": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Id"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "checkout_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkout Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "amount",
+          "provider",
+          "status",
+          "checkout_url"
+        ],
+        "title": "WebTopup",
+        "description": "One top-up order: open `checkout_url`, then poll until `status` is `paid`.\n\n`status` is the order's: `created`, `paid`, `cancelled` or `refunded`."
+      },
+      "WebTopupOptions": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "providers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Providers"
+          },
+          "packages": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Packages"
+          },
+          "min_amount": {
+            "type": "integer",
+            "title": "Min Amount"
+          },
+          "max_amount": {
+            "type": "integer",
+            "title": "Max Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "providers",
+          "packages",
+          "min_amount",
+          "max_amount"
+        ],
+        "title": "WebTopupOptions",
+        "description": "What a soʻm top-up may be: a package, or any amount in the range.\n\n`enabled` false means WLCM is off here (no keys, nothing on sale); a\n`max_amount` of 0 means only the packages may be paid."
+      },
+      "WebTopupOrder": {
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "title": "Amount"
+          },
+          "provider": {
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 1,
+            "title": "Provider"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount",
+          "provider"
+        ],
+        "title": "WebTopupOrder"
+      },
+      "WebTransaction": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "account": {
+            "type": "string",
+            "title": "Account"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "balance_after": {
+            "type": "integer",
+            "title": "Balance After"
+          },
+          "generation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generation Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "account",
+          "kind",
+          "amount",
+          "balance_after",
+          "generation_id",
+          "created_at"
+        ],
+        "title": "WebTransaction",
+        "description": "One change of the balance or the cashback; `amount` is negative for spending."
+      },
+      "WebTransactions": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WebTransaction"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "pages",
+          "total"
+        ],
+        "title": "WebTransactions"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

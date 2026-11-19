@@ -1,0 +1,43 @@
+# Ekranlar xaritasi
+
+Manba: Design kanvas **"Taqdimchi — veb-ilova dizayni"** —
+https://claude.ai/artifact/TFG57YW5wPibCW5wVdNab4. Artboard fayli
+`project/<Nom>.dc.html`; o'qish — `design-screen` skili.
+
+Prefikslar: kompyuter (1440, prefikssiz), `M_`/`N_` — telefon (390×844),
+`W_` — 19-noyabr sayt API'si uchun qo'shilgan telefon ekranlari. Telefon
+"sheet"lari kompyuterda modal. Route'lar — **taklif**, birinchi ekranni qurishda
+tasdiqlanadi va shu yerda yangilanadi.
+
+| # | Route | Kompyuter | Telefon | Holatlar / oynalar | Endpointlar |
+|---|---|---|---|---|---|
+| 0 | `/kirish` | `Kirish` | `M_Kirish` | `M_Rol` (birinchi kirish, `role` null) | `auth/login`, `auth/login/{id}`, `me` |
+| 1 | `/` (yangi taqdimot) | `Main` | `N_Yaratish`, `N_Himoya` | `N_Maqsad`, `N_Slayd`, `N_Til`, `N_Dars`, `N_Sinf`, `N_FaylXato`, `W_Mavzu`, `W_Obuna`, `N_TitulBosh` | `purposes`, `pricing`, `sources`, `topics/check`, `POST decks` |
+| 2 | `/taqdimot/:id` — reja | `Reja` | `N_Reja` | jonli `progress.titles`, `N_GenXato` | `GET decks/{id}` (poll), `cancel`, `retry` |
+| 3 | `/taqdimot/:id` — dizayn | `D_Dizayn` (rejim: yaratish) | `N_Dizayn` | `N_Qoshimcha`, `N_Balans` (`no_funds`) | `templates`, `approve` |
+| 4 | `/taqdimot/:id` — tayyor | `Tayyor` | `M_Tayyor` | `W_Fikr` (baho 1–4) | `GET decks/{id}`, `library/{id}/file`, `feedback` |
+| 5 | `/taqdimotlar` | `Kutubxona` | `M_Taqdimotlar` | bo'sh holat | `GET library?page=` |
+| 5a | `/taqdimotlar/:id` | — (Kutubxona ichida) | `N_Taqdimot` | `N_Amallar` (o'chirish), `N_QaytaChizish` / `D_Dizayn` (rejim: qayta chizish), `W_Savollar` | `restyle`, `pdf`, `questions`, `DELETE` |
+| 6 | `/taqdimotlar/:id/tahrir` | `Tahrir` | `N_Tahrir` | `W_Rasm` | `GET/PUT text`, `pictures`, `pictures/upload` |
+| 7 | `/profil` | `Profil` | `M_Profil` | `M_Titul`, `W_Til`, `W_Taklif` | `me`, `me/profile`, `me/language`, `me/referral` |
+| 8 | `/balans` | `Hisob` | `M_Hisob` | `W_Tarix`, `N_Balans` | `topups/options`, `POST topups`, `me/transactions` |
+| 8a | `/balans/tolov` | — | `N_Tolov` | kutilmoqda / to'landi / bekor | `GET topups/{id}` (poll) |
+
+`/taqdimot/:id` bitta sahifa: nima ko'rinishini `WebGeneration.status` hal
+qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
+`rendering|done` → tayyor, `failed` → xato). `D_Dizayn` ning "balans" rejimi —
+`no_funds` holati.
+
+## Qurish tartibi
+
+0. Loyiha skeleti (`/boshlash`): Vite, tokenlar, i18n, `api/` qatlami, layout.
+1. Kirish + sessiya tiklash + `M_Rol`.
+2. Profil va titul (`M_Titul`) — buyurtmadan oldin kerak.
+3. Yaratish: mavzu/fayl, janr, slayd, til → `POST /decks`.
+4. `/taqdimot/:id`: reja → dizayn → tasdiqlash → tayyor, xato holatlari.
+5. Kutubxona + amallar + qayta chizish + PDF + savollar.
+6. Matn tahriri va rasm almashtirish.
+7. Balans, to'ldirish, to'lovdan qaytish, tarix.
+8. Referal, ilova tili, baho.
+
+Har qadam tugagach jadvalga ✅ va haqiqiy route qo'yiladi.
