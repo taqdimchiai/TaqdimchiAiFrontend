@@ -1,0 +1,4 @@
+# Prettier LF talab qiladi; global core.autocrlf=true boʻlsa ham ishchi nusxa LF qolsin.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
