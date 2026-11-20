@@ -1,8 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { catalogApi, decksApi, sourcesApi, topicsApi } from '@/api/endpoints'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { decksApi, sourcesApi, topicsApi } from '@/api/endpoints'
 import { queryKeys } from '@/api/query-keys'
 import type { DeckLanguage, Purpose, WebDeckOrder, WebPricing } from '@/api/types'
-import { isPurpose } from '@/lib/labels'
 
 /**
  * Janrlarning ekranga taʼsiri (backend `core/domain/purpose.py` aksi). Backend baribir
@@ -34,17 +33,6 @@ export const MORE_LANGUAGES: readonly DeckLanguage[] = [
   'de',
   'fr',
 ]
-
-/** `GET /purposes` — `role` boʻyicha: oʻziniki + hammaniki; rol nomaʼlum boʻlsa hammasi. */
-export function usePurposes() {
-  return useQuery({
-    queryKey: queryKeys.catalog.purposes(),
-    queryFn: catalogApi.purposes,
-    staleTime: Infinity,
-    select: (data) =>
-      data.purposes.flatMap(({ key, role }) => (isPurpose(key) ? [{ key, role }] : [])),
-  })
-}
 
 export interface SlideChoice {
   /** `WebDeckOrder.slide_count`: tier boʻlsa uning `min_slides`. */

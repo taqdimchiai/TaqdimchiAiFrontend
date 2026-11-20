@@ -288,11 +288,26 @@ export interface WebDeck {
   created_at: string
 }
 
+/**
+ * Hali tayyorlanayotgan taqdimot — kutubxonadagi «Tayyorlanmoqda» banneri, `GET /decks/{id}` ga olib boradi.
+ * `status`: `queued | running | outline_ready | rendering`; `progress` botda buyurtma qilinganda `null`.
+ */
+export interface WebDeckInProgress {
+  id: string
+  topic: string
+  purpose: string
+  status: string
+  progress: WebJobProgress | null
+  created_at: string
+}
+
+/** `page` 0 dan. `total`/`pages` — `q` va `purpose` qoldirganlar; `in_progress` filtrga bogʻliq emas. */
 export interface WebLibrary {
   decks: WebDeck[]
   page: number
   pages: number
   total: number
+  in_progress: WebDeckInProgress[]
 }
 
 export interface WebRestyle {

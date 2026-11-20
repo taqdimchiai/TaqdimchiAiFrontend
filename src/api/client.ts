@@ -8,7 +8,10 @@ const BASE_URL = `${(import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '')}/ap
 /** Access tugashiga shuncha qolganda oldindan yangilanadi. */
 const REFRESH_MARGIN_MS = 60_000
 
-export type QueryParams = Record<string, string | number | boolean | null | undefined>
+export type QueryParams = Record<
+  string,
+  string | number | boolean | readonly string[] | null | undefined
+>
 
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
@@ -36,7 +39,9 @@ export function buildUrl(path: string, params?: QueryParams): string {
   const search = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
     if (value === undefined || value === null || value === '') continue
-    search.set(key, String(value))
+    // Roʻyxat — takroriy parametr (`purpose=a&purpose=b`): FastAPI `list[str]` shunday oʻqiydi.
+    if (typeof value === 'object') value.forEach((item) => search.append(key, item))
+    else search.set(key, String(value))
   }
   const query = search.toString()
   return query ? `${url}?${query}` : url

@@ -34,7 +34,9 @@ export const queryKeys = {
     all: () => ['library'] as const,
     lists: () => ['library', 'list'] as const,
     /** `page` — backendniki kabi 0 dan. */
-    list: (page: number) => ['library', 'list', page] as const,
+    list: (query: { page: number; q?: string; purposes?: readonly string[] }) =>
+      ['library', 'list', query] as const,
+    deck: (deckId: string) => ['library', deckId, 'deck'] as const,
     questions: (deckId: string) => ['library', deckId, 'questions'] as const,
     feedback: (deckId: string) => ['library', deckId, 'feedback'] as const,
     text: (deckId: string) => ['library', deckId, 'text'] as const,

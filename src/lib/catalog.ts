@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { assetUrl } from '@/api/client'
 import { catalogApi } from '@/api/endpoints'
 import { queryKeys } from '@/api/query-keys'
+import { isPurpose } from '@/lib/labels'
 
 export interface GalleryTemplate {
   key: string
@@ -48,5 +49,16 @@ export function usePricing() {
     queryKey: queryKeys.catalog.pricing(),
     queryFn: catalogApi.pricing,
     staleTime: 5 * 60_000,
+  })
+}
+
+/** `GET /purposes` — `role` boʻyicha: oʻziniki + hammaniki; rol nomaʼlum boʻlsa hammasi. */
+export function usePurposes() {
+  return useQuery({
+    queryKey: queryKeys.catalog.purposes(),
+    queryFn: catalogApi.purposes,
+    staleTime: Infinity,
+    select: (data) =>
+      data.purposes.flatMap(({ key, role }) => (isPurpose(key) ? [{ key, role }] : [])),
   })
 }

@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { decksApi } from '@/api/endpoints'
 import { queryKeys } from '@/api/query-keys'
 import type { WebApprove, WebGeneration } from '@/api/types'
-import type { MessageKey, TFunction } from '@/i18n'
 
 /**
  * Poll toʻxtaydigan holatlar (api.md "Kuzatiladigan"). `failed` yakuniy emas,
@@ -78,18 +77,3 @@ export function stageOf(deck: WebGeneration, approved: boolean): DeckStage {
   }
 }
 
-/** `progress.step` kaliti → matn; notanish kalit xom chiqmaydi (domain.md). */
-export function stepText(step: string | null | undefined, t: TFunction): string {
-  const known: Record<string, MessageKey> = {
-    queued: 'step.queued',
-    step_analysing: 'step.step_analysing',
-    step_reading: 'step.step_reading',
-    step_planning: 'step.step_planning',
-    step_writing: 'step.step_writing',
-    step_reviewing: 'step.step_reviewing',
-    step_drawing: 'step.step_drawing',
-    rendering: 'step.rendering',
-  }
-  const key = step ? known[step] : undefined
-  return t(key ?? 'step.unknown')
-}

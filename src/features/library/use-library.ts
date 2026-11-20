@@ -1,58 +1,35 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { decksApi, libraryApi } from '@/api/endpoints'
+import { libraryApi, type LibraryQuery } from '@/api/endpoints'
 import { queryKeys } from '@/api/query-keys'
-import type { WebLibrary, WebQueued } from '@/api/types'
+import type { WebDeck, WebQueued } from '@/api/types'
 
-/** `GET /library?page=` — `page` backendda 0 dan (`library_service.library_page`). */
-export function useLibrary(page: number) {
-  return useQuery({
-    queryKey: queryKeys.library.list(page),
-    queryFn: () => libraryApi.list(page),
-    // Sahifa almashganda eski roʻyxat turadi — skeleton miltillamasin.
-    placeholderData: keepPreviousData,
-  })
-}
+/** Roʻyxatda hali tayyorlanayotgan taqdimot boʻlsa — banner jonli turishi uchun. */
+const IN_PROGRESS_POLL_MS = 5000
 
 /**
- * Bitta taqdimot. Alohida `GET /library/{id}` yoʻq: asosi — `GET /decks/{id}`
- * (mavzu, janr, til, slayd, shablon, sana); `hand_edited` va `output_format`
- * faqat roʻyxatdan keladi — keshda boʻlsa olinadi, boʻlmasa `null`.
+ * `GET /library` — `page` backendda 0 dan, `q` va `purposes` boʻyicha filtr.
+ * `in_progress` boʻsh boʻlmasa roʻyxat 5 s da bir yangilanadi (tayyor boʻlgani pastga tushadi).
  */
-export interface LibraryDeck {
-  id: string
-  topic: string
-  purpose: string
-  language: string
-  slide_count: number
-  template: string
-  created_at: string
-  hand_edited: boolean
-  output_format: string | null
+export function useLibrary(query: LibraryQuery) {
+  return useQuery({
+    queryKey: queryKeys.library.list(query),
+    queryFn: () => libraryApi.list(query),
+    // Sahifa yoki filtr almashganda eski roʻyxat turadi — skeleton miltillamasin.
+    placeholderData: keepPreviousData,
+    refetchInterval: (q) => (q.state.data?.in_progress.length ? IN_PROGRESS_POLL_MS : false),
+  })
 }
 
+/** Kutubxonadagi bitta taqdimot — roʻyxatdagi bilan bir xil shakl. */
+export type LibraryDeck = WebDeck
+
+/** `GET /library/{id}` — yashirilgan, hali tugamagan yoki begona boʻlsa 404. */
 export function useLibraryDeck(deckId: string) {
-  const queryClient = useQueryClient()
   const query = useQuery({
-    queryKey: queryKeys.decks.detail(deckId),
-    queryFn: () => decksApi.get(deckId),
+    queryKey: queryKeys.library.deck(deckId),
+    queryFn: () => libraryApi.deck(deckId),
   })
-  const listed = queryClient
-    .getQueriesData<WebLibrary>({ queryKey: queryKeys.library.lists() })
-    .flatMap(([, data]) => data?.decks ?? [])
-    .find((deck) => deck.id === deckId)
-  const generation = query.data
-  const deck: LibraryDeck | undefined = generation && {
-    id: generation.id,
-    topic: generation.topic,
-    purpose: generation.purpose,
-    language: generation.language,
-    slide_count: generation.slide_count,
-    template: generation.template,
-    created_at: generation.created_at,
-    hand_edited: listed?.hand_edited ?? false,
-    output_format: listed?.output_format ?? null,
-  }
-  return { query, deck, status: generation?.status }
+  return { query, deck: query.data }
 }
 
 /** `DELETE /library/{id}` — saytdan yashirish; roʻyxat qayta oʻqiladi. */
@@ -60,7 +37,11 @@ export function useRemoveDeck(deckId: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: () => libraryApi.remove(deckId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.library.all() }),
+    onSuccess: () => {
+      // Endi 404 — ochiq sahifa uni qayta soʻrab "Topilmadi" koʻrsatmasin.
+      queryClient.removeQueries({ queryKey: queryKeys.library.deck(deckId) })
+      return queryClient.invalidateQueries({ queryKey: queryKeys.library.lists() })
+    },
   })
 }
 

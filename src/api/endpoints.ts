@@ -9,6 +9,7 @@ import type {
   PictureSearch,
   TopicVerdict,
   WebApprove,
+  WebDeck,
   WebDeckOrder,
   WebFeedback,
   WebFeedbackReasons,
@@ -96,8 +97,18 @@ export const topicsApi = {
     request<TopicVerdict>('/topics/check', { method: 'POST', body: { text } }),
 }
 
+/** `GET /library`: `page` 0 dan, `q` — mavzudan parcha, `purposes` — qoldiriladigan janrlar. */
+export interface LibraryQuery {
+  page: number
+  q?: string
+  purposes?: readonly string[]
+}
+
 export const libraryApi = {
-  list: (page: number) => request<WebLibrary>('/library', { params: { page } }),
+  list: ({ page, q, purposes }: LibraryQuery) =>
+    request<WebLibrary>('/library', { params: { page, q, purpose: purposes } }),
+  /** Bitta yetkazilgan taqdimot; yashirilgan, tugamagan yoki begona — 404. */
+  deck: (deckId: string) => request<WebDeck>(`/library/${id(deckId)}`),
   file: (deckId: string) => requestFile(`/library/${id(deckId)}/file`),
   remove: (deckId: string) => request<null>(`/library/${id(deckId)}`, { method: 'DELETE' }),
   restyle: (deckId: string, template: string) =>

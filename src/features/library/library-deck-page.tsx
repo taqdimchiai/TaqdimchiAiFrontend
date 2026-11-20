@@ -8,7 +8,7 @@ import {
   PencilLine,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError, errorMessage } from '@/api/errors'
 import { PageSkeleton } from '@/components/page-skeleton'
 import { Button } from '@/components/ui/button'
@@ -61,14 +61,12 @@ export function BackToLibrary({ to = '/taqdimotlar' }: { to?: string }) {
 export function LibraryDeckPage() {
   const { id = '' } = useParams()
   const t = useT()
-  const { query, deck, status } = useLibraryDeck(id)
+  const { query, deck } = useLibraryDeck(id)
 
   if (query.isPending) return <PageSkeleton label={t('screen.libraryDeck')} />
   if (query.isError || !deck) {
     return <DeckMissing error={query.error} onRetry={() => void query.refetch()} />
   }
-  // Hali tayyorlanayotgan (yoki xato) taqdimot — oʻz sahifasida kuzatiladi.
-  if (status !== 'done') return <Navigate to={`/taqdimot/${id}`} replace />
   return <DeckDetail deck={deck} />
 }
 

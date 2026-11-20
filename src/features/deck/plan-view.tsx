@@ -5,9 +5,9 @@ import type { WebGeneration } from '@/api/types'
 import { ConfirmSheet } from '@/components/confirm-sheet'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/i18n'
-import { purposeLabel, slidesLabel } from '@/lib/labels'
+import { purposeLabel, slidesLabel, stepText } from '@/lib/labels'
 import { FlowHeader, Spark } from './deck-parts'
-import { stepText, useCancel } from './use-deck'
+import { useCancel } from './use-deck'
 
 /**
  * Reja va N_Reja: yozilayotganda (`planning`) — jonli sarlavhalar, tugma oʻchiq;

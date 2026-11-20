@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
 import { tokenStore } from '@/api/token-store'
-import type { WebDeck, WebGeneration, WebLibrary } from '@/api/types'
+import type { WebDeck, WebLibrary, WebMe } from '@/api/types'
 import { I18nProvider, translate } from '@/i18n'
 import { LibraryDeckPage } from './library-deck-page'
 import { LibraryPage } from './library-page'
@@ -30,29 +30,35 @@ const deck: WebDeck = {
   created_at: '2026-11-18T10:00:00Z',
 }
 
-const generation: WebGeneration = {
-  id: 'deck-1',
-  status: 'done',
-  topic: deck.topic,
-  purpose: deck.purpose,
-  language: 'uz',
-  slide_count: 12,
-  slide_max: null,
-  template: 'halqa',
-  charge: 0,
-  skeleton: null,
-  progress: null,
-  error_kind: null,
-  has_file: true,
-  created_at: deck.created_at,
-}
-
 const shelf = (decks: WebDeck[], page = 0, pages = 1): WebLibrary => ({
   decks,
   page,
   pages,
   total: decks.length + page * 10,
+  in_progress: [],
 })
+
+const me: WebMe = {
+  id: 7,
+  first_name: 'Jasur',
+  username: null,
+  language: 'uz',
+  role: 'talaba',
+  balance: 0,
+  cashback: 0,
+  profile: {},
+  profile_fields: [],
+}
+
+const purposes = {
+  purposes: [
+    ['himoya_bmi', 'talaba'],
+    ['himoya_kurs', 'talaba'],
+    ['topshiriq', 'talaba'],
+    ['dars_maktab', 'oqituvchi'],
+    ['erkin', null],
+  ].map(([key, role]) => ({ key, role })),
+}
 
 const gallery = {
   purpose: 'himoya_bmi',
@@ -76,7 +82,9 @@ let calls: Call[] = []
 function serve(routes: Record<string, (call: Call) => Response>) {
   const all: Record<string, (call: Call) => Response> = {
     'GET /library': () => json(200, shelf([deck])),
-    'GET /decks/deck-1': () => json(200, generation),
+    'GET /library/deck-1': () => json(200, deck),
+    'GET /me': () => json(200, me),
+    'GET /purposes': () => json(200, purposes),
     'GET /templates': () => json(200, gallery),
     ...routes,
   }
@@ -159,13 +167,83 @@ describe('LibraryPage', () => {
   })
 
   it('shows the empty state with one way forward', async () => {
-    serve({ 'GET /library': () => json(200, { decks: [], page: 0, pages: 1, total: 0 }) })
+    serve({ 'GET /library': () => json(200, shelf([])) })
     renderAt('/taqdimotlar')
     expect(await screen.findByText(uz('library.emptyTitle'))).toBeInTheDocument()
     expect(screen.getByRole('link', { name: uz('library.emptyAction') })).toHaveAttribute(
       'href',
       '/',
     )
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+  })
+
+  it('searches by topic once typing stops, from the first page', async () => {
+    serve({})
+    renderAt('/taqdimotlar?sahifa=2')
+    const box = await screen.findByRole('searchbox', { name: uz('library.search') })
+    fireEvent.change(box, { target: { value: 'foto' } })
+    fireEvent.change(box, { target: { value: 'fotosin' } })
+    await waitFor(() => expect(sent('GET', '/library').at(-1)?.search.get('q')).toBe('fotosin'))
+    expect(sent('GET', '/library').at(-1)?.search.get('page')).toBe('0')
+    // Oraliq "foto" soʻrovga aylanmadi.
+    expect(sent('GET', '/library').some((call) => call.search.get('q') === 'foto')).toBe(false)
+  })
+
+  it('filters by the role’s genres, defences as one chip', async () => {
+    serve({})
+    renderAt('/taqdimotlar')
+    const chips = await screen.findByRole('group', { name: uz('library.filter') })
+    expect(within(chips).getByRole('button', { name: 'Hammasi · 1' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    // Oʻqituvchi janri talabaga koʻrsatilmaydi.
+    await within(chips).findByRole('button', { name: uz('purpose.topshiriq') })
+    expect(within(chips).queryByRole('button', { name: uz('purpose.dars_maktab') })).toBeNull()
+
+    fireEvent.click(within(chips).getByRole('button', { name: uz('library.defences') }))
+    await waitFor(() =>
+      expect(sent('GET', '/library').at(-1)?.search.getAll('purpose')).toEqual([
+        'himoya_bmi',
+        'himoya_kurs',
+        'himoya_magistr',
+      ]),
+    )
+  })
+
+  it('offers to clear the filters when nothing is left', async () => {
+    serve({
+      'GET /library': (call) => json(200, shelf(call.search.get('q') ? [] : [deck])),
+    })
+    renderAt('/taqdimotlar?q=yoq')
+    fireEvent.click(await screen.findByRole('button', { name: uz('library.clearFilters') }))
+    expect(await screen.findAllByText('Fotosintez jarayoni')).not.toHaveLength(0)
+    expect(screen.getByRole('searchbox')).toHaveValue('')
+  })
+
+  it('leads each deck in progress to its own page', async () => {
+    serve({
+      'GET /library': () =>
+        json(200, {
+          ...shelf([deck]),
+          in_progress: [
+            {
+              id: 'deck-9',
+              topic: 'Raqamli marketing',
+              purpose: 'erkin',
+              status: 'running',
+              progress: { step: 'step_writing' },
+              created_at: '2026-11-20T10:00:00Z',
+            },
+          ],
+        }),
+    })
+    renderAt('/taqdimotlar')
+    const banner = await screen.findByRole('link', {
+      name: new RegExp(uz('library.inProgress', { topic: 'Raqamli marketing' })),
+    })
+    expect(banner).toHaveAttribute('href', '/taqdimot/deck-9')
+    expect(banner).toHaveTextContent(uz('step.step_writing'))
   })
 
   it('asks before hiding a deck, then reloads the list', async () => {
@@ -217,14 +295,8 @@ describe('LibraryDeckPage', () => {
     )
   })
 
-  it('sends a deck still being made to its own page', async () => {
-    serve({ 'GET /decks/deck-1': () => json(200, { ...generation, status: 'running' }) })
-    const router = renderAt('/taqdimotlar/deck-1')
-    await waitFor(() => expect(router.state.location.pathname).toBe('/taqdimot/deck-1'))
-  })
-
   it('says a missing deck is missing', async () => {
-    serve({ 'GET /decks/deck-1': () => json(404, { detail: 'not_found' }) })
+    serve({ 'GET /library/deck-1': () => json(404, { detail: 'not_found' }) })
     renderAt('/taqdimotlar/deck-1')
     expect(await screen.findByText(uz('deck.notFound'))).toBeInTheDocument()
   })

@@ -9,9 +9,9 @@ import { Button } from '@/components/ui/button'
 import { useT, type MessageKey } from '@/i18n'
 import { downloadDeck } from '@/lib/download'
 import { formatSom } from '@/lib/format'
-import { purposeLabel, slidesLabel } from '@/lib/labels'
+import { purposeLabel, slidesLabel, stepText } from '@/lib/labels'
 import { Spark } from './deck-parts'
-import { stepText, useCancel, useRetry } from './use-deck'
+import { useCancel, useRetry } from './use-deck'
 
 /** Tayyorlanish bosqichlari (Tayyor "ishlanmoqda"): `progress.step` qaysi bosqichda ekanini aytadi. */
 const PHASES: readonly { label: MessageKey; steps: readonly string[] }[] = [

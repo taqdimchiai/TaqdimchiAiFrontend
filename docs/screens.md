@@ -9,19 +9,19 @@ Prefikslar: kompyuter (1440, prefikssiz), `M_`/`N_` — telefon (390×844),
 "sheet"lari kompyuterda modal. Route'lar — **taklif**, birinchi ekranni qurishda
 tasdiqlanadi va shu yerda yangilanadi.
 
-| #   | Route                     | Kompyuter                    | Telefon                  | Holatlar / oynalar                                                                                    | Endpointlar                                                    |
-| --- | ------------------------- | ---------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| 0   | `/kirish`                 | `Kirish`                     | `M_Kirish`               | `M_Rol` (birinchi kirish, `role` null)                                                                | `auth/login`, `auth/login/{id}`, `me`                          |
-| 1   | `/` (yangi taqdimot)      | `Main`                       | `N_Yaratish`, `N_Himoya` | `N_Maqsad`, `N_Slayd`, `N_Til`, `N_Dars`, `N_Sinf`, `N_FaylXato`, `W_Mavzu`, `W_Obuna`, `N_TitulBosh` | `purposes`, `pricing`, `sources`, `topics/check`, `POST decks` |
-| 2   | `/taqdimot/:id` — reja    | `Reja`                       | `N_Reja`                 | jonli `progress.titles`, `N_GenXato`                                                                  | `GET decks/{id}` (poll), `cancel`, `retry`                     |
-| 3   | `/taqdimot/:id` — dizayn  | `D_Dizayn` (rejim: yaratish) | `N_Dizayn`               | `N_Qoshimcha`, `N_Balans` (`no_funds`)                                                                | `templates`, `approve`                                         |
-| 4   | `/taqdimot/:id` — tayyor  | `Tayyor`                     | `M_Tayyor`               | `W_Fikr` (baho 1–4)                                                                                   | `GET decks/{id}`, `library/{id}/file`, `feedback`              |
-| 5   | `/taqdimotlar`            | `Kutubxona`                  | `M_Taqdimotlar`          | bo'sh holat                                                                                           | `GET library?page=`                                            |
-| 5a  | `/taqdimotlar/:id` (+ `/dizayn`, `/savollar`)      | — (Kutubxona ichida)         | `N_Taqdimot`             | `N_Amallar` (o'chirish), `N_QaytaChizish` / `D_Dizayn` (rejim: qayta chizish), `W_Savollar`           | `restyle`, `pdf`, `questions`, `DELETE`                        |
-| 6   | `/taqdimotlar/:id/tahrir` | `Tahrir`                     | `N_Tahrir`               | `W_Rasm`                                                                                              | `GET/PUT text`, `pictures`, `pictures/upload`                  |
-| 7   | `/profil`                 | `Profil`                     | `M_Profil`               | `M_Titul`, `W_Til`, `W_Taklif`                                                                        | `me`, `me/profile`, `me/language`, `me/referral`               |
-| 8   | `/balans`                 | `Hisob`                      | `M_Hisob`                | `W_Tarix`, `N_Balans`                                                                                 | `topups/options`, `POST topups`, `me/transactions`             |
-| 8a  | `/balans/tolov`           | —                            | `N_Tolov`                | kutilmoqda / to'landi / bekor                                                                         | `GET topups/{id}` (poll)                                       |
+| #   | Route                                         | Kompyuter                    | Telefon                  | Holatlar / oynalar                                                                                    | Endpointlar                                                    |
+| --- | --------------------------------------------- | ---------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| 0   | `/kirish`                                     | `Kirish`                     | `M_Kirish`               | `M_Rol` (birinchi kirish, `role` null)                                                                | `auth/login`, `auth/login/{id}`, `me`                          |
+| 1   | `/` (yangi taqdimot)                          | `Main`                       | `N_Yaratish`, `N_Himoya` | `N_Maqsad`, `N_Slayd`, `N_Til`, `N_Dars`, `N_Sinf`, `N_FaylXato`, `W_Mavzu`, `W_Obuna`, `N_TitulBosh` | `purposes`, `pricing`, `sources`, `topics/check`, `POST decks` |
+| 2   | `/taqdimot/:id` — reja                        | `Reja`                       | `N_Reja`                 | jonli `progress.titles`, `N_GenXato`                                                                  | `GET decks/{id}` (poll), `cancel`, `retry`                     |
+| 3   | `/taqdimot/:id` — dizayn                      | `D_Dizayn` (rejim: yaratish) | `N_Dizayn`               | `N_Qoshimcha`, `N_Balans` (`no_funds`)                                                                | `templates`, `approve`                                         |
+| 4   | `/taqdimot/:id` — tayyor                      | `Tayyor`                     | `M_Tayyor`               | `W_Fikr` (baho 1–4)                                                                                   | `GET decks/{id}`, `library/{id}/file`, `feedback`              |
+| 5   | `/taqdimotlar`                                | `Kutubxona`                  | `M_Taqdimotlar`          | bo'sh holat                                                                                           | `GET library?page=`                                            |
+| 5a  | `/taqdimotlar/:id` (+ `/dizayn`, `/savollar`) | — (Kutubxona ichida)         | `N_Taqdimot`             | `N_Amallar` (o'chirish), `N_QaytaChizish` / `D_Dizayn` (rejim: qayta chizish), `W_Savollar`           | `restyle`, `pdf`, `questions`, `DELETE`                        |
+| 6   | `/taqdimotlar/:id/tahrir`                     | `Tahrir`                     | `N_Tahrir`               | `W_Rasm`                                                                                              | `GET/PUT text`, `pictures`, `pictures/upload`                  |
+| 7   | `/profil`                                     | `Profil`                     | `M_Profil`               | `M_Titul`, `W_Til`, `W_Taklif`                                                                        | `me`, `me/profile`, `me/language`, `me/referral`               |
+| 8   | `/balans`                                     | `Hisob`                      | `M_Hisob`                | `W_Tarix`, `N_Balans`                                                                                 | `topups/options`, `POST topups`, `me/transactions`             |
+| 8a  | `/balans/tolov`                               | —                            | `N_Tolov`                | kutilmoqda / to'landi / bekor                                                                         | `GET topups/{id}` (poll)                                       |
 
 `/taqdimot/:id` bitta sahifa: nima ko'rinishini `WebGeneration.status` hal
 qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
@@ -44,7 +44,9 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
    bepul amallar (tahrir, boshqa dizayn, PDF) — 5–6-qadam.
 5. ✅ `/taqdimotlar` (roʻyxat, sahifalar `?sahifa=`, boʻsh holat), `/taqdimotlar/:id` (yuklab olish, PDF, N_Amallar, oʻchirish),
    `/taqdimotlar/:id/dizayn` (qayta chizish), `/taqdimotlar/:id/savollar` (W_Savollar) (Trello #288).
-   ⏳ Qidiruv va janr filtri, "Tayyorlanmoqda" banneri — API yoʻq (backend kartasi kerak).
+   ✅ Qidiruv (`?q=`), janr filtri (`?janr=`, himoyalar bitta chipda), «Tayyorlanmoqda» banneri (`in_progress`),
+   `/taqdimotlar/:id` — `GET /library/{id}` (Trello #296, backend #295).
+   ⏳ Bannerda "7-slayd / 12" — API nechanchi slayd ekanini aytmaydi, oʻrniga qadam matni.
 6. ✅ `/taqdimotlar/:id/tahrir`: slaydlar boʻyicha sarlavha va qatorlar, muqovada mavzu va titul varagʻi (profilga ham yoziladi),
    rasm almashtirish (W_Rasm: qidiruv, oʻz rasmi), rad etilgan joy (`detail.path`) belgilanadi, saqlash → yangi taqdimot kuzatiladi (Trello #289).
    ⏳ Qator qoʻshish va diagramma qatori — API tuzilmani oʻzgartirmaydi, diagramma bloki alohida kelmaydi.

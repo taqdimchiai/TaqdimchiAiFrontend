@@ -737,6 +737,7 @@
           "web-library"
         ],
         "summary": "Read Library",
+        "description": "One page of delivered decks, newest first, and the ones still being made.\n\n`page` counts from **0** and is clamped to the last page. `total` and\n`pages` count what `q` and `purpose` leave. `in_progress` — the\n«Tayyorlanmoqda» banner, each leading to `GET /decks/{id}` — ignores the\nfilters and the page.",
         "operationId": "read_library_api_v1_library_get",
         "security": [
           {
@@ -752,9 +753,52 @@
               "type": "integer",
               "maximum": 10000,
               "minimum": 0,
+              "description": "Counts from 0.",
               "default": 0,
               "title": "Page"
-            }
+            },
+            "description": "Counts from 0."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A piece of the topic, any case.",
+              "title": "Q"
+            },
+            "description": "A piece of the topic, any case."
+          },
+          {
+            "name": "purpose",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 20
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Genres to keep (`/purposes`); repeat for several.",
+              "title": "Purpose"
+            },
+            "description": "Genres to keep (`/purposes`); repeat for several."
           }
         ],
         "responses": {
@@ -767,6 +811,95 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/{deck_id}": {
+      "get": {
+        "tags": [
+          "web-library"
+        ],
+        "summary": "Read Deck",
+        "description": "One delivered deck as the library lists it; hidden, unfinished or not yours is 404.",
+        "operationId": "read_deck_api_v1_library__deck_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebDeck"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "web-library"
+        ],
+        "summary": "Hide",
+        "description": "Off the library; the row, and what it cost, stays.",
+        "operationId": "hide_api_v1_library__deck_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -813,48 +946,6 @@
                 "schema": {}
               }
             }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/library/{deck_id}": {
-      "delete": {
-        "tags": [
-          "web-library"
-        ],
-        "summary": "Hide",
-        "description": "Off the library; the row, and what it cost, stays.",
-        "operationId": "hide_api_v1_library__deck_id__delete",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "deck_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Deck Id"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -2347,6 +2438,53 @@
         "title": "WebDeck",
         "description": "One delivered deck in the library."
       },
+      "WebDeckInProgress": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WebJobProgress"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "topic",
+          "purpose",
+          "status",
+          "progress",
+          "created_at"
+        ],
+        "title": "WebDeckInProgress",
+        "description": "A deck still being made — the library's «Tayyorlanmoqda» banner.\n\nIt leads to the deck's own page, `GET /decks/{id}`. `status` is the row's\n(`queued`, `running`, `outline_ready` — waiting for ✅ — or `rendering`);\n`progress` is what the worker has said so far, null for a deck ordered in\nthe bot, whose progress goes into the chat."
+      },
       "WebDeckOrder": {
         "properties": {
           "topic": {
@@ -2767,6 +2905,13 @@
           "total": {
             "type": "integer",
             "title": "Total"
+          },
+          "in_progress": {
+            "items": {
+              "$ref": "#/components/schemas/WebDeckInProgress"
+            },
+            "type": "array",
+            "title": "In Progress"
           }
         },
         "type": "object",
@@ -2777,7 +2922,7 @@
           "total"
         ],
         "title": "WebLibrary",
-        "description": "One page of the library, newest first, clamped to what exists."
+        "description": "One page of the library, newest first, clamped to what exists.\n\n`page` counts from 0. `total` and `pages` are of the decks the filters\n(`q`, `purpose`) leave; `in_progress` ignores them and is the same on\nevery page."
       },
       "WebLoginPoll": {
         "properties": {

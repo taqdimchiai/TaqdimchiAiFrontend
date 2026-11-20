@@ -1,5 +1,5 @@
 import type { DeckLanguage, Purpose } from '@/api/types'
-import type { TFunction } from '@/i18n'
+import type { MessageKey, TFunction } from '@/i18n'
 
 /** `api-docs.json` dagi `Purpose` enum. */
 export const PURPOSES: readonly Purpose[] = [
@@ -54,3 +54,19 @@ export function deckLanguageLabel(language: string, t: TFunction): string {
 
 /** Himoya janrlari — komissiya savollari faqat shularda (W_Savollar). */
 export const isDefence = (purpose: string) => purpose.startsWith('himoya_')
+
+/** `progress.step` kaliti → matn; notanish kalit xom chiqmaydi (domain.md). */
+export function stepText(step: string | null | undefined, t: TFunction): string {
+  const known: Record<string, MessageKey> = {
+    queued: 'step.queued',
+    step_analysing: 'step.step_analysing',
+    step_reading: 'step.step_reading',
+    step_planning: 'step.step_planning',
+    step_writing: 'step.step_writing',
+    step_reviewing: 'step.step_reviewing',
+    step_drawing: 'step.step_drawing',
+    rendering: 'step.rendering',
+  }
+  const key = step ? known[step] : undefined
+  return t(key ?? 'step.unknown')
+}

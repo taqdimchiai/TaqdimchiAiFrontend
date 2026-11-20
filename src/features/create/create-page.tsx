@@ -10,7 +10,7 @@ import { TitleSheet } from '@/components/title-sheet'
 import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
 import { useLanguage, useT } from '@/i18n'
-import { usePricing } from '@/lib/catalog'
+import { usePricing, usePurposes } from '@/lib/catalog'
 import { formatSom } from '@/lib/format'
 import { slidesLabel } from '@/lib/labels'
 import { isTitleEmpty, useMe } from '@/lib/me'
@@ -32,7 +32,6 @@ import {
   GRADED,
   useCheckTopic,
   useCreateDeck,
-  usePurposes,
   useUploadSource,
 } from './use-create'
 
