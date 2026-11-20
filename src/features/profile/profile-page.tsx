@@ -10,7 +10,16 @@ import { useLogout } from '@/features/auth/use-logout'
 import { LANGUAGE_NAMES, useLanguage, useT, type MessageKey } from '@/i18n'
 import { formatSom } from '@/lib/format'
 import { getTheme, setTheme, THEMES, type Theme } from '@/lib/theme'
-import { formFields, metaOf, useMe, useReferral, useSaveProfile, valuesOf } from '@/lib/me'
+import {
+  displayName,
+  formFields,
+  initialOf,
+  metaOf,
+  useMe,
+  useReferral,
+  useSaveProfile,
+  valuesOf,
+} from '@/lib/me'
 import { LanguageSheet } from './language-sheet'
 
 /** `/profil` — Profil (kompyuter) va M_Profil (telefon). */
@@ -35,7 +44,7 @@ export function ProfilePage() {
 
 function Profile({ me }: { me: WebMe }) {
   const t = useT()
-  const name = me.first_name || (me.username ? `@${me.username}` : t('app.name'))
+  const name = displayName(me, t)
   const balance = formatSom(me.balance, t)
 
   return (
@@ -47,7 +56,7 @@ function Profile({ me }: { me: WebMe }) {
           aria-hidden="true"
           className="flex size-13 shrink-0 items-center justify-center rounded-pill bg-ink text-h3 text-surface md:size-16 md:text-h2"
         >
-          {name.replace('@', '').charAt(0).toUpperCase()}
+          {initialOf(name)}
         </span>
         <div className="flex min-w-0 flex-col">
           <p className="truncate text-body-strong font-bold md:text-h1">{name}</p>

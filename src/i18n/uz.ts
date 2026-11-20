@@ -11,6 +11,9 @@ export const uz = {
   'nav.library': 'Taqdimotlar',
   'nav.balance': 'Balans',
   'nav.profile': 'Profil',
+  'nav.account': 'Hisob',
+  'nav.roleTalaba': 'Talaba',
+  'nav.roleOqituvchi': 'Oʻqituvchi',
 
   'screen.login': 'Kirish',
   'screen.create': 'Yangi taqdimot',

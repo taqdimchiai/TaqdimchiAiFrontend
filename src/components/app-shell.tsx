@@ -3,17 +3,20 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { useT, type MessageKey } from '@/i18n'
 import { useServerLanguage } from '@/lib/me'
 import { Logo } from './logo'
+import { SidebarAccount } from './sidebar-account'
 
 interface NavItem {
   to: string
   label: MessageKey
   icon: LucideIcon
+  /** Kompyuterda yon paneldagi balans kartasi oʻrnini bosadi — faqat telefon menyusida. */
+  phoneOnly?: boolean
 }
 
 const NAV: readonly NavItem[] = [
   { to: '/', label: 'nav.create', icon: FilePlus2 },
   { to: '/taqdimotlar', label: 'nav.library', icon: Layers },
-  { to: '/balans', label: 'nav.balance', icon: Wallet },
+  { to: '/balans', label: 'nav.balance', icon: Wallet, phoneOnly: true },
   { to: '/profil', label: 'nav.profile', icon: UserRound },
 ]
 
@@ -33,7 +36,7 @@ export function AppShell() {
         </NavLink>
         <nav aria-label={t('nav.label')}>
           <ul className="flex flex-col gap-1">
-            {NAV.map(({ to, label, icon: Icon }) => (
+            {NAV.filter((item) => !item.phoneOnly).map(({ to, label, icon: Icon }) => (
               <li key={to}>
                 <NavLink
                   to={to}
@@ -53,6 +56,7 @@ export function AppShell() {
             ))}
           </ul>
         </nav>
+        <SidebarAccount />
       </aside>
 
       <main className="min-w-0 flex-1 px-4 pt-6 pb-28 md:px-10 md:pt-10 md:pb-10">

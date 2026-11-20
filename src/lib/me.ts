@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { meApi } from '@/api/endpoints'
 import { queryKeys } from '@/api/query-keys'
 import type { DeckMeta, WebMe } from '@/api/types'
-import { isLanguage, useLanguage, type Language } from '@/i18n'
+import { isLanguage, useLanguage, type Language, type TFunction } from '@/i18n'
 
 /** Titul varagʻining foydalanuvchi yozadigan maydonlari (`year`, `grade`, `day` — backendniki). */
 export const PROFILE_FIELDS = [
@@ -49,6 +49,16 @@ export function metaOf(fields: readonly ProfileField[], values: TitleValues): De
 /** Titulga qoʻyiladigan hech narsa yoʻq (N_TitulBosh). */
 export function isTitleEmpty(me: WebMe): boolean {
   return formFields(me).every((field) => !me.profile[field]?.trim())
+}
+
+/** Koʻrsatiladigan ism: Telegram ismi, boʻlmasa `@username`, boʻlmasa mahsulot nomi. */
+export function displayName(me: WebMe, t: TFunction): string {
+  return me.first_name || (me.username ? `@${me.username}` : t('app.name'))
+}
+
+/** Avatar harfi. */
+export function initialOf(name: string): string {
+  return name.replace('@', '').charAt(0).toUpperCase()
 }
 
 export function useMe() {

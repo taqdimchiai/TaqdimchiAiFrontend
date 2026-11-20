@@ -8,6 +8,9 @@ export const ru = {
   'nav.library': 'Презентации',
   'nav.balance': 'Баланс',
   'nav.profile': 'Профиль',
+  'nav.account': 'Аккаунт',
+  'nav.roleTalaba': 'Студент',
+  'nav.roleOqituvchi': 'Преподаватель',
 
   'screen.login': 'Вход',
   'screen.create': 'Новая презентация',
