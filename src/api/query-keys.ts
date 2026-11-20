@@ -14,7 +14,10 @@ export const queryKeys = {
     all: () => ['me'] as const,
     detail: () => ['me', 'detail'] as const,
     referral: () => ['me', 'referral'] as const,
+    transactionsAll: () => ['me', 'transactions'] as const,
     transactions: (page: number) => ['me', 'transactions', page] as const,
+    /** W_Tarix: "Yana yuklash" bilan sahifalar ketma-ket (`useInfiniteQuery`). */
+    history: () => ['me', 'transactions', 'history'] as const,
   },
   catalog: {
     purposes: () => ['catalog', 'purposes'] as const,

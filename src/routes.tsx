@@ -1,8 +1,10 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { AppShell } from '@/components/app-shell'
 import { NotFoundPage } from '@/components/not-found-page'
-import { TodoPage } from '@/components/todo-page'
 import { AuthGuard } from '@/features/auth/auth-guard'
+import { BalancePage } from '@/features/balance/balance-page'
+import { HistoryPage } from '@/features/balance/history-page'
+import { PaymentPage } from '@/features/balance/payment-page'
 import { LoginPage } from '@/features/auth/login-page'
 import { CreatePage } from '@/features/create/create-page'
 import { DeckPage } from '@/features/deck/deck-page'
@@ -73,26 +75,19 @@ export const router = createBrowserRouter([
             element: <ProfilePage />,
           },
           {
-            // 8. Balans.
+            // 8. Balans, toʻldirish, soʻnggi yozuvlar (Hisob, M_Hisob).
             path: 'balans',
-            element: (
-              <TodoPage
-                title="screen.balance"
-                artboards={['Hisob', 'M_Hisob', 'W_Tarix', 'N_Balans']}
-                endpoints={['GET /topups/options', 'POST /topups', 'GET /me/transactions?page=']}
-              />
-            ),
+            element: <BalancePage />,
           },
           {
-            // 8a. Toʻlovdan qaytish (`WLCM_WEB_RETURN_URL`).
+            // 8. Hisob tarixi (W_Tarix).
+            path: 'balans/tarix',
+            element: <HistoryPage />,
+          },
+          {
+            // 8a. Toʻlovdan qaytish (N_Tolov) — `WLCM_WEB_RETURN_URL` shu manzil.
             path: 'balans/tolov',
-            element: (
-              <TodoPage
-                title="screen.payment"
-                artboards={['N_Tolov']}
-                endpoints={['GET /topups/{order_id} (poll 3 s)']}
-              />
-            ),
+            element: <PaymentPage />,
           },
         ],
       },

@@ -1,10 +1,10 @@
 import { ChevronRight } from 'lucide-react'
 import { useId, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { ApiError, errorMessage } from '@/api/errors'
 import type { Density, WebApprove, WebGeneration, WebMe, WebPricing } from '@/api/types'
 import { TemplateGallery } from '@/components/template-gallery'
 import { TitleSheet } from '@/components/title-sheet'
+import { TopupForm } from '@/components/topup-form'
 import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
 import { useT } from '@/i18n'
@@ -221,22 +221,28 @@ export function DesignView({
         onClose={() => setSheet(null)}
         charge={deck.charge}
         wallet={wallet}
+        deckId={deck.id}
       />
     </div>
   )
 }
 
-/** N_Balans: narx, hisob, farq va toʻldirishga yoʻl. Reja `outline_ready` da kutib turadi. */
+/**
+ * N_Balans: narx, hisob, farq va shu yerning oʻzida toʻldirish. Reja `outline_ready` da
+ * kutib turadi; toʻlovdan keyin N_Tolov shu taqdimotga qaytaradi.
+ */
 function NoFundsSheet({
   open,
   onClose,
   charge,
   wallet,
+  deckId,
 }: {
   open: boolean
   onClose: () => void
   charge: number
   wallet: number
+  deckId: string
 }) {
   const t = useT()
   const rows: [string, number, string?][] = [
@@ -250,14 +256,6 @@ function NoFundsSheet({
       onClose={onClose}
       title={t('deck.noFundsTitle')}
       description={t('deck.noFundsText')}
-      footer={
-        <Link
-          to="/balans"
-          className="flex min-h-13 items-center justify-center rounded-md bg-brand text-body-strong text-on-brand hover:bg-brand-strong"
-        >
-          {t('create.topUp')}
-        </Link>
-      }
     >
       <dl className="mx-2 divide-y divide-surface-sunken rounded-md border border-line">
         {rows.map(([label, amount, tone]) => (
@@ -267,6 +265,13 @@ function NoFundsSheet({
           </div>
         ))}
       </dl>
+      <div className="px-2 pt-4">
+        <TopupForm
+          variant="sheet"
+          need={Math.max(charge - wallet, 1)}
+          returnTo={`/taqdimot/${deckId}`}
+        />
+      </div>
     </Sheet>
   )
 }

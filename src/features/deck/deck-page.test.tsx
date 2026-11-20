@@ -180,6 +180,14 @@ describe('DeckPage', () => {
     serve({
       'GET /decks/deck-1': () => json(200, outline),
       'POST /decks/deck-1/approve': () => json(402, { detail: 'no_funds' }),
+      'GET /topups/options': () =>
+        json(200, {
+          enabled: true,
+          providers: ['payme', 'click'],
+          packages: [20000, 5000, 10000],
+          min_amount: 5000,
+          max_amount: 500000,
+        }),
     })
     renderDeck()
 
@@ -190,10 +198,12 @@ describe('DeckPage', () => {
     const sheet = await screen.findByRole('dialog', { name: uz('deck.noFundsTitle') })
     // 14 000 narx − (5 000 + 1 000) = 8 000.
     expect(within(sheet).getByText(/8\s000 soʻm/)).toBeInTheDocument()
-    expect(within(sheet).getByRole('link', { name: uz('create.topUp') })).toHaveAttribute(
-      'href',
-      '/balans',
-    )
+    // Shu yerning oʻzida toʻldirish: farqqa yetadigan eng kichik paket belgilangan.
+    expect(await within(sheet).findByRole('radio', { name: /10\s000 soʻm/ })).toBeChecked()
+    expect(within(sheet).getByText(uz('topup.enough'))).toBeInTheDocument()
+    expect(
+      within(sheet).getByRole('button', { name: uz('topup.payWith', { provider: 'Payme' }) }),
+    ).toBeEnabled()
     // Tanlov oʻzgarmagan — tasdiqlash boʻsh tana bilan.
     expect(sent('POST', '/decks/deck-1/approve')[0]!.body).toEqual({})
   })

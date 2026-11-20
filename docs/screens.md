@@ -48,7 +48,10 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
 6. ✅ `/taqdimotlar/:id/tahrir`: slaydlar boʻyicha sarlavha va qatorlar, muqovada mavzu va titul varagʻi (profilga ham yoziladi),
    rasm almashtirish (W_Rasm: qidiruv, oʻz rasmi), rad etilgan joy (`detail.path`) belgilanadi, saqlash → yangi taqdimot kuzatiladi (Trello #289).
    ⏳ Qator qoʻshish va diagramma qatori — API tuzilmani oʻzgartirmaydi, diagramma bloki alohida kelmaydi.
-7. Balans, to'ldirish, to'lovdan qaytish, tarix.
+7. ✅ `/balans` (balans va bonus alohida, paket / oʻz summasi, toʻlov tizimi, soʻnggi amallar), `/balans/tarix` (W_Tarix:
+   Kirim/Sarf, "Yana yuklash"), `/balans/tolov` (N_Tolov: kutilmoqda / toʻlandi / oʻtmadi, taqdimotga qaytish);
+   N_Balans oynasida shu yerning oʻzida toʻldirish (Trello #290).
+   ⏳ Hisobdagi "yetmaydi" banneri — N_Balans oynasi oʻrnini bosadi; tarixda provayder va taqdimot nomi — API bermaydi.
 8. Referal, ilova tili, baho.
 
 Har qadam tugagach jadvalga ✅ va haqiqiy route qo'yiladi.

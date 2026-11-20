@@ -11,3 +11,8 @@ export function safeExternalUrl(url: string | null | undefined): string | null {
     return null
   }
 }
+
+/** Sahifani tashqi manzilga olib ketish (toʻlov sahifasi); testda `vi.spyOn(leave, 'to')`. */
+export const leave = {
+  to: (url: string) => window.location.assign(url),
+}
