@@ -93,7 +93,7 @@ Boshlashda va oxirida `trello-tasks` skilini ishlat.
 
 ## Holat
 
-0–7-qadamlar tayyor (`docs/screens.md`, Trello #282–#290). Bor narsa:
+0–8-qadamlar tayyor (`docs/screens.md`, Trello #282–#291). Bor narsa:
 
 - Sozlama: Vite, TS strict + `noUncheckedIndexedAccess`, ESLint (oʻ/gʻ apostrof
   qoidasi, `dangerouslySetInnerHTML` taqiqi), Prettier, Vitest (jsdom). `.gitattributes` — LF.
@@ -102,10 +102,10 @@ Boshlashda va oxirida `trello-tasks` skilini ishlat.
 - `src/i18n/` — `uz`, `ru`, `uz_cyrl` (backend `to_cyrillic` aksi).
 - `src/api/` — barcha endpointlar, tiplar, query kalitlari; `client.ts` refresh bilan, `assetUrl`.
 - Umumiy: `components/ui/sheet.tsx` (`<dialog>`: telefonda pastdan, kompyuterda modal),
-  `confirm-sheet`, `template-gallery`, `title-fields`, `title-sheet`, `slides-motif`, `logo`;
-  `lib/`: `me` (useMe, profil), `catalog` (galereya, narx), `labels`, `download`,
+  `confirm-sheet`, `deck-rating` (baho, W_Fikr), `template-gallery`, `title-fields`, `title-sheet`, `slides-motif`, `logo`;
+  `lib/`: `me` (useMe, profil, til, referal), `feedback`, `catalog` (galereya, narx), `labels`, `download`,
   `theme`, `format`, `external-url`.
-- Ekranlar: `/kirish` (`features/auth`), `/profil` (`features/profile`),
+- Ekranlar: `/kirish` (`features/auth`), `/profil` (+ til oynasi), `/profil/taklif` (`features/profile`),
   `/` yaratish (`features/create`), `/taqdimot/:id` reja → dizayn → tayyor (`features/deck`),
   `/taqdimotlar`, `/taqdimotlar/:id` (+ `/dizayn`, `/savollar`) — kutubxona va bepul amallar (`features/library`),
   `/taqdimotlar/:id/tahrir` — matn tahriri va rasm almashtirish (`features/edit`),
@@ -117,4 +117,4 @@ Vizual tekshiruvlar soxta API bilan qilingan; haqiqiy backend bilan toʻliq oqim
 Prod backend bilan ishga tushirish:
 `VITE_API_PROXY=https://api.taqdimchi.uz VITE_API_BASE= npx vite --port 3000`.
 
-Keyingi qadam — `docs/screens.md` tartibida: 8. Referal, ilova tili, baho.
+Keyingi qadam — Trello doskasidan (`docs/screens.md` dagi ⏳ bandlar backendni kutadi).

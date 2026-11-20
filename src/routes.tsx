@@ -13,6 +13,7 @@ import { LibraryDeckPage } from '@/features/library/library-deck-page'
 import { LibraryPage } from '@/features/library/library-page'
 import { QuestionsPage } from '@/features/library/questions-page'
 import { RestylePage } from '@/features/library/restyle-page'
+import { InvitePage } from '@/features/profile/invite-page'
 import { ProfilePage } from '@/features/profile/profile-page'
 
 /**
@@ -40,7 +41,6 @@ export const router = createBrowserRouter([
           {
             // 2–4. Reja → dizayn → tayyor: koʻrinishni `WebGeneration.status` hal qiladi.
             path: 'taqdimot/:id',
-            // Baho (W_Fikr) — 8-qadam.
             element: <DeckPage />,
           },
           {
@@ -71,8 +71,13 @@ export const router = createBrowserRouter([
           {
             // 7. Profil.
             path: 'profil',
-            // Til (W_Til) va referal (W_Taklif) — 8-qadam; M_Titul oynasi — yaratishda (3-qadam).
+            // Til (W_Til) — profildagi oyna; M_Titul oynasi — yaratishda (3-qadam).
             element: <ProfilePage />,
+          },
+          {
+            // 7. Doʻstlarni taklif qilish (W_Taklif, D_W_Taklif).
+            path: 'profil/taklif',
+            element: <InvitePage />,
           },
           {
             // 8. Balans, toʻldirish, soʻnggi yozuvlar (Hisob, M_Hisob).

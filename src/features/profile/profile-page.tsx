@@ -7,10 +7,11 @@ import { PageSkeleton } from '@/components/page-skeleton'
 import { TitleFields } from '@/components/title-fields'
 import { Button } from '@/components/ui/button'
 import { useLogout } from '@/features/auth/use-logout'
-import { useT, type MessageKey } from '@/i18n'
+import { LANGUAGE_NAMES, useLanguage, useT, type MessageKey } from '@/i18n'
 import { formatSom } from '@/lib/format'
 import { getTheme, setTheme, THEMES, type Theme } from '@/lib/theme'
-import { formFields, metaOf, useMe, useSaveProfile, valuesOf } from '@/lib/me'
+import { formFields, metaOf, useMe, useReferral, useSaveProfile, valuesOf } from '@/lib/me'
+import { LanguageSheet } from './language-sheet'
 
 /** `/profil` — Profil (kompyuter) va M_Profil (telefon). */
 export function ProfilePage() {
@@ -203,8 +204,12 @@ const THEME_LABEL: Record<Theme, MessageKey> = {
 function Settings({ balance }: { balance: string }) {
   const t = useT()
   const logout = useLogout()
+  const referral = useReferral()
+  const { language } = useLanguage()
   const [theme, pickTheme] = useState(getTheme)
+  const [choosingLanguage, setChoosingLanguage] = useState(false)
   const row = 'flex min-h-14 items-center justify-between gap-3 px-4 md:min-h-15 md:px-5'
+  const chevron = <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-ink-muted" />
 
   return (
     <section
@@ -216,8 +221,34 @@ function Settings({ balance }: { balance: string }) {
           <span className="text-body-strong">{t('profile.balance')}</span>
           <span className="text-caption text-ink-muted">{balance}</span>
         </span>
-        <ChevronRight aria-hidden="true" size={18} className="text-ink-muted" />
+        {chevron}
       </Link>
+      <Link to="/balans/tarix" className={`${row} hover:bg-surface-sunken`}>
+        <span className="text-body-strong">{t('profile.history')}</span>
+        {chevron}
+      </Link>
+      <Link to="/profil/taklif" className={`${row} hover:bg-surface-sunken`}>
+        <span className="text-body-strong">{t('profile.invite')}</span>
+        <span className="flex items-center gap-3">
+          {referral.data && referral.data.bonus > 0 && (
+            <span className="text-body-strong text-success">
+              {t('profile.inviteBonus', { bonus: formatSom(referral.data.bonus, t) })}
+            </span>
+          )}
+          {chevron}
+        </span>
+      </Link>
+      <button
+        type="button"
+        onClick={() => setChoosingLanguage(true)}
+        className={`${row} w-full text-left hover:bg-surface-sunken`}
+      >
+        <span className="text-body-strong">{t('profile.language')}</span>
+        <span className="flex items-center gap-3 text-body text-ink-muted">
+          {LANGUAGE_NAMES[language].name}
+          {chevron}
+        </span>
+      </button>
       <label className={row}>
         <span className="text-body-strong">{t('profile.theme')}</span>
         <select
@@ -245,6 +276,7 @@ function Settings({ balance }: { balance: string }) {
         {t('profile.logout')}
         <LogOut aria-hidden="true" size={18} />
       </button>
+      <LanguageSheet open={choosingLanguage} onClose={() => setChoosingLanguage(false)} />
     </section>
   )
 }

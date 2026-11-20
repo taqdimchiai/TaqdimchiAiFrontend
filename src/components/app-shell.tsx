@@ -1,6 +1,7 @@
 import { FilePlus2, Layers, UserRound, Wallet, type LucideIcon } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useT, type MessageKey } from '@/i18n'
+import { useServerLanguage } from '@/lib/me'
 import { Logo } from './logo'
 
 interface NavItem {
@@ -22,6 +23,7 @@ const NAV: readonly NavItem[] = [
  */
 export function AppShell() {
   const t = useT()
+  useServerLanguage()
 
   return (
     <div className="min-h-dvh md:flex">

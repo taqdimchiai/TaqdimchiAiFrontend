@@ -277,4 +277,71 @@ describe('DeckPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(uz('deck.notFound'))
   })
+
+  it('saves a score at once and asks what fell short for 1–4 (W_Fikr)', async () => {
+    let held: unknown = null
+    serve({
+      'GET /decks/deck-1': () => json(200, { ...base, status: 'done', has_file: true }),
+      'GET /library/deck-1/feedback': () => json(200, held),
+      'GET /feedback/reasons': () => json(200, { reasons: ['design', 'facts', 'mystery'] }),
+      'PUT /library/deck-1/feedback': (call) => {
+        held = call.body
+        return json(200, held)
+      },
+    })
+    renderDeck()
+
+    fireEvent.click(await screen.findByRole('radio', { name: uz('feedback.score', { score: 3 }) }))
+
+    const dialog = await screen.findByRole('dialog', { name: uz('feedback.disliked') })
+    expect(sent('PUT', '/library/deck-1/feedback')[0]?.body).toEqual({
+      score: 3,
+      reasons: [],
+      comment: null,
+    })
+    expect(within(dialog).getByText(uz('feedback.yourScore', { score: 3 }))).toBeInTheDocument()
+    // Notanish sabab kaliti xom chiqmaydi.
+    expect(within(dialog).queryByText('mystery')).toBeNull()
+
+    const send = within(dialog).getByRole('button', { name: uz('feedback.send') })
+    expect(send).toBeDisabled()
+    fireEvent.click(
+      await within(dialog).findByRole('button', { name: uz('feedback.reason.facts') }),
+    )
+    fireEvent.change(within(dialog).getByLabelText(uz('feedback.comment')), {
+      target: { value: ' 4-slayd ' },
+    })
+    fireEvent.click(send)
+
+    expect(await within(dialog).findByText(uz('feedback.thanksText'))).toBeInTheDocument()
+    expect(sent('PUT', '/library/deck-1/feedback')[1]?.body).toEqual({
+      score: 3,
+      reasons: ['facts'],
+      comment: '4-slayd',
+    })
+    expect(screen.getByRole('radio', { name: uz('feedback.score', { score: 3 }) })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
+  })
+
+  it('keeps no reasons for a 5', async () => {
+    serve({
+      'GET /decks/deck-1': () => json(200, { ...base, status: 'done', has_file: true }),
+      'GET /library/deck-1/feedback': () =>
+        json(200, { score: 2, reasons: ['design'], comment: 'eski' }),
+      'PUT /library/deck-1/feedback': (call) => json(200, call.body),
+    })
+    renderDeck()
+
+    fireEvent.click(await screen.findByRole('radio', { name: uz('feedback.score', { score: 5 }) }))
+
+    expect(await screen.findByText(uz('feedback.thanksShort'))).toBeInTheDocument()
+    expect(sent('PUT', '/library/deck-1/feedback')[0]?.body).toEqual({
+      score: 5,
+      reasons: [],
+      comment: 'eski',
+    })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
 })

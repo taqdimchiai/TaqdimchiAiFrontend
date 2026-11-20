@@ -19,7 +19,7 @@ tasdiqlanadi va shu yerda yangilanadi.
 | 5   | `/taqdimotlar`                                | `Kutubxona`                  | `M_Taqdimotlar`          | bo'sh holat                                                                                           | `GET library?page=`                                            |
 | 5a  | `/taqdimotlar/:id` (+ `/dizayn`, `/savollar`) | — (Kutubxona ichida)         | `N_Taqdimot`             | `N_Amallar` (o'chirish), `N_QaytaChizish` / `D_Dizayn` (rejim: qayta chizish), `W_Savollar`           | `restyle`, `pdf`, `questions`, `DELETE`                        |
 | 6   | `/taqdimotlar/:id/tahrir`                     | `Tahrir`                     | `N_Tahrir`               | `W_Rasm`                                                                                              | `GET/PUT text`, `pictures`, `pictures/upload`                  |
-| 7   | `/profil`                                     | `Profil`                     | `M_Profil`               | `M_Titul`, `W_Til`, `W_Taklif`                                                                        | `me`, `me/profile`, `me/language`, `me/referral`               |
+| 7   | `/profil` (+ `/taklif`)                       | `Profil`                     | `M_Profil`               | `M_Titul`, `W_Til`, `W_Taklif`                                                                        | `me`, `me/profile`, `me/language`, `me/referral`               |
 | 8   | `/balans`                                     | `Hisob`                      | `M_Hisob`                | `W_Tarix`, `N_Balans`                                                                                 | `topups/options`, `POST topups`, `me/transactions`             |
 | 8a  | `/balans/tolov`                               | —                            | `N_Tolov`                | kutilmoqda / to'landi / bekor                                                                         | `GET topups/{id}` (poll)                                       |
 
@@ -54,6 +54,9 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
    Kirim/Sarf, "Yana yuklash"), `/balans/tolov` (N_Tolov: kutilmoqda / toʻlandi / oʻtmadi, taqdimotga qaytish);
    N_Balans oynasida shu yerning oʻzida toʻldirish (Trello #290).
    ⏳ Hisobdagi "yetmaydi" banneri — N_Balans oynasi oʻrnini bosadi; tarixda provayder va taqdimot nomi — API bermaydi.
-8. Referal, ilova tili, baho.
+8. ✅ `/profil/taklif` (W_Taklif, D_W_Taklif: bonus, havola — nusxalash va Telegram ulashish, taklif qilinganlar), ilova tili
+   (W_Til oynasi, `PUT /me/language`; kirgach interfeys `WebMe.language` ga oʻtadi), baho (W_Fikr: Tayyor va
+   `/taqdimotlar/:id` da 1–5, 1–4 da sabablar va izoh), Profilda «Hisob tarixi» qatori (Trello #291).
+   ⏳ «Topilgan bonus» — API bermaydi (`WebReferral` da faqat `bonus` va `invited`).
 
 Har qadam tugagach jadvalga ✅ va haqiqiy route qo'yiladi.

@@ -115,7 +115,8 @@ export const libraryApi = {
     request<WebQueued>(`/library/${id(deckId)}/restyle`, { method: 'POST', body: { template } }),
   pdf: (deckId: string) => request<WebQueued>(`/library/${id(deckId)}/pdf`, { method: 'POST' }),
   questions: (deckId: string) => request<WebQuestions>(`/library/${id(deckId)}/questions`),
-  feedback: (deckId: string) => request<FeedbackView>(`/library/${id(deckId)}/feedback`),
+  /** Hali baholanmagan — `null`. */
+  feedback: (deckId: string) => request<FeedbackView | null>(`/library/${id(deckId)}/feedback`),
   saveFeedback: (deckId: string, feedback: WebFeedback) =>
     request<FeedbackView>(`/library/${id(deckId)}/feedback`, { method: 'PUT', body: feedback }),
   text: (deckId: string) => request<DeckTextView>(`/library/${id(deckId)}/text`),

@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import { meApi } from '@/api/endpoints'
 import { queryKeys } from '@/api/query-keys'
 import type { DeckMeta, WebMe } from '@/api/types'
+import { isLanguage, useLanguage, type Language } from '@/i18n'
 
 /** Titul varagʻining foydalanuvchi yozadigan maydonlari (`year`, `grade`, `day` — backendniki). */
 export const PROFILE_FIELDS = [
@@ -65,4 +67,38 @@ export function useSaveProfile() {
     scope: { id: 'me-profile' },
     onSuccess: (me) => queryClient.setQueryData(queryKeys.me.detail(), me),
   })
+}
+
+/**
+ * `PUT /me/language` — javob toʻliq `WebMe`; interfeys tili ham shu zahoti almashadi.
+ * Bot ham shu tilda javob beradi (backend).
+ */
+export function useSaveLanguage() {
+  const queryClient = useQueryClient()
+  const { setLanguage } = useLanguage()
+  return useMutation({
+    mutationFn: (language: Language) => meApi.updateLanguage(language),
+    onSuccess: (me) => {
+      queryClient.setQueryData(queryKeys.me.detail(), me)
+      if (isLanguage(me.language)) setLanguage(me.language)
+    },
+  })
+}
+
+/**
+ * Kirgandan keyin interfeys tili — `WebMe.language` (bot bilan bitta). Kirishdan oldingi
+ * tanlov (brauzer / `localStorage`) server javobi kelguncha turadi.
+ */
+export function useServerLanguage() {
+  const me = useMe()
+  const { language, setLanguage } = useLanguage()
+  const server = me.data?.language
+  useEffect(() => {
+    if (isLanguage(server) && server !== language) setLanguage(server)
+  }, [server, language, setLanguage])
+}
+
+/** `GET /me/referral` — taklif havolasi (botga), bitta doʻst uchun bonus, kelganlar soni. */
+export function useReferral() {
+  return useQuery({ queryKey: queryKeys.me.referral(), queryFn: meApi.referral })
 }

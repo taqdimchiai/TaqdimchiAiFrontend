@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { errorMessage } from '@/api/errors'
 import type { WebGeneration, WebMe } from '@/api/types'
+import { DeckRating } from '@/components/deck-rating'
 import { SlidesMotif } from '@/components/slides-motif'
 import { ConfirmSheet } from '@/components/confirm-sheet'
 import { Button } from '@/components/ui/button'
@@ -187,6 +188,8 @@ export function ReadyView({ deck, me }: { deck: WebGeneration; me: WebMe | undef
           {t('deck.openInLibrary')}
         </Link>
       </section>
+
+      <DeckRating deckId={deck.id} />
     </div>
   )
 }

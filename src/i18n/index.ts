@@ -9,6 +9,16 @@ export type { MessageKey } from './uz'
 export type Language = 'uz' | 'uz_cyrl' | 'ru'
 export const LANGUAGES: readonly Language[] = ['uz', 'uz_cyrl', 'ru']
 
+/**
+ * Til nomi oʻz tilida (W_Til) — interfeys qaysi tilda boʻlmasin bir xil turadi,
+ * shuning uchun lugʻatda emas: `uz_cyrl` transliteratsiyasi uni buzmasin.
+ */
+export const LANGUAGE_NAMES: Record<Language, { name: string; script: string }> = {
+  uz: { name: 'Oʻzbekcha', script: 'Lotin yozuvi' },
+  uz_cyrl: { name: 'Ўзбекча', script: 'Кирилл ёзуви' },
+  ru: { name: 'Русский', script: 'Русский язык' },
+}
+
 export type TArgs = Record<string, string | number>
 export type TFunction = (key: MessageKey, args?: TArgs) => string
 

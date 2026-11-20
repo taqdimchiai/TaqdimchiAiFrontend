@@ -10,6 +10,7 @@ import {
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError, errorMessage } from '@/api/errors'
+import { DeckRating } from '@/components/deck-rating'
 import { PageSkeleton } from '@/components/page-skeleton'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/i18n'
@@ -139,6 +140,8 @@ function DeckDetail({ deck }: { deck: LibraryDeck }) {
           {t('library.questions')}
         </Link>
       )}
+
+      <DeckRating deckId={deck.id} />
 
       <DeckActionsSheet deck={deck} actions={actions} open={menu} onClose={() => setMenu(false)} />
       {actions.removeSheet}

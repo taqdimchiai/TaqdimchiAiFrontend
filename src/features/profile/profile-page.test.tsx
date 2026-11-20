@@ -141,4 +141,28 @@ describe('ProfilePage', () => {
     await waitFor(() => expect(tokenStore.getStatus()).toBe('signed-out'))
     expect(tokenStore.getRefresh()).toBeNull()
   })
+
+  it('switches the interface language through PUT /me/language', async () => {
+    const bodies: unknown[] = []
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = String(input)
+      if (url.endsWith('/me/language')) {
+        bodies.push(JSON.parse(String(init?.body)))
+        return json(200, { ...student, language: 'ru' })
+      }
+      if (url.endsWith('/me/referral')) return json(200, { link: '', bonus: 3000, invited: 2 })
+      return json(200, student)
+    })
+
+    renderProfile()
+
+    expect(await screen.findByText('+3 000 soʻm')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(uz('profile.language')) }))
+    fireEvent.click(screen.getByRole('radio', { name: /Русский/ }))
+    fireEvent.click(screen.getByRole('button', { name: uz('action.save') }))
+
+    expect(await screen.findByText(translate('ru', 'profile.logout'))).toBeInTheDocument()
+    expect(bodies).toEqual([{ language: 'ru' }])
+    expect(localStorage.getItem('taqdimchi.language')).toBe('ru')
+  })
 })
