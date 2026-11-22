@@ -1,23 +1,20 @@
 import { ChevronLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useT, type MessageKey } from '@/i18n'
-
-const STEPS: readonly MessageKey[] = ['deck.stepTopic', 'deck.stepPlan', 'deck.stepDesign']
+import { FlowSteps, type FlowStep } from '@/components/flow-steps'
 
 /**
- * Yaratish oqimi sarlavhasi: orqaga + 3 qadam. Kompyuterda yorliqlar,
- * telefonda chiziqchalar (N_Reja / N_Dizayn).
+ * Yaratish oqimi sarlavhasi: orqaga + 4 bosqich (Reja, D_Dizayn / N_Reja, N_Dizayn).
+ * Telefonda orqaga — faqat ikonka, bosqichlar qolgan joyni egallaydi.
  */
 export function FlowHeader({
   step,
   back,
 }: {
-  step: 2 | 3
+  step: FlowStep
   back: { label: string } & ({ to: string } | { onClick: () => void })
 }) {
-  const t = useT()
   const backClass =
-    'inline-flex min-h-11 items-center gap-1.5 rounded-sm text-body-strong text-brand-strong'
+    'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-sm text-body-strong text-brand-strong max-md:size-11 max-md:justify-center max-md:text-ink'
   const backContent = (
     <>
       <ChevronLeft aria-hidden="true" size={20} strokeWidth={2} />
@@ -25,56 +22,20 @@ export function FlowHeader({
     </>
   )
   return (
-    <header className="flex items-center justify-between gap-4">
+    <header className="flex items-center gap-2 md:flex-wrap md:justify-between md:gap-4">
       {'to' in back ? (
-        <Link to={back.to} className={`${backClass} max-md:size-12 max-md:justify-center`}>
+        <Link to={back.to} className={backClass}>
           {backContent}
         </Link>
       ) : (
-        <button
-          type="button"
-          onClick={back.onClick}
-          className={`${backClass} max-md:size-12 max-md:justify-center`}
-        >
+        <button type="button" onClick={back.onClick} className={backClass}>
           {backContent}
         </button>
       )}
-      <ol aria-label={t('deck.steps')} className="hidden gap-2 text-caption md:flex">
-        {STEPS.map((key, index) => {
-          const n = index + 1
-          return (
-            <li
-              key={key}
-              aria-current={n === step ? 'step' : undefined}
-              className={`rounded-pill px-3 py-1.5 ${
-                n === step
-                  ? 'bg-brand text-on-brand'
-                  : n < step
-                    ? 'bg-brand-soft text-brand-strong'
-                    : 'bg-surface-sunken text-ink-muted'
-              }`}
-            >
-              {t(key)}
-            </li>
-          )
-        })}
-      </ol>
-      <div
-        role="img"
-        aria-label={t('deck.stepOf', { step })}
-        className="flex flex-1 gap-1.5 pr-12 md:hidden"
-      >
-        {[1, 2, 3].map((n) => (
-          <span
-            key={n}
-            className={`h-1 flex-1 rounded-pill ${n <= step ? 'bg-brand' : 'bg-line'}`}
-          />
-        ))}
-      </div>
+      <FlowSteps step={step} className="flex-1 md:flex-none" />
     </header>
   )
 }
-
 /** Uchqun belgisi — "jarayon ketmoqda" (ui.md: spark faqat kichik belgi). */
 export function Spark({ className = '' }: { className?: string }) {
   return (

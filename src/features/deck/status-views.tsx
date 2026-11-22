@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { errorMessage } from '@/api/errors'
 import type { WebGeneration, WebMe } from '@/api/types'
 import { DeckRating } from '@/components/deck-rating'
+import { FlowSteps } from '@/components/flow-steps'
 import { SlidesMotif } from '@/components/slides-motif'
 import { ConfirmSheet } from '@/components/confirm-sheet'
 import { Button } from '@/components/ui/button'
@@ -47,6 +48,8 @@ export function WorkingView({ deck }: { deck: WebGeneration }) {
 
   return (
     <div className="mx-auto flex w-full max-w-170 flex-col gap-6 md:mt-6">
+      {/* Tayyor (kompyuter) da bosqichlar yoʻq — faqat M_Tayyor da. */}
+      <FlowSteps step={4} className="px-1 md:hidden" />
       <div className="flex flex-col gap-2 px-1 md:px-0">
         <h1 className="text-h2 md:text-h1">{t('deck.workingTitle')}</h1>
         <Meta deck={deck} />

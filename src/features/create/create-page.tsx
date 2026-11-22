@@ -3,6 +3,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, errorMessage } from '@/api/errors'
 import type { DeckLanguage, Purpose, TopicVerdict, WebMe, WebPricing } from '@/api/types'
+import { FlowSteps } from '@/components/flow-steps'
 import { Logo } from '@/components/logo'
 import { PageSkeleton } from '@/components/page-skeleton'
 import { TemplateGallery } from '@/components/template-gallery'
@@ -254,6 +255,8 @@ function CreateForm({
           {formatSom(me.balance, t)}
         </Link>
       </header>
+
+      <FlowSteps step={1} className="px-1 md:px-0" />
 
       <div className="flex flex-col gap-2 px-1 md:px-0">
         <h1 className="text-h2 md:text-h1">{heading}</h1>
