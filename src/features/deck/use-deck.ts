@@ -76,4 +76,3 @@ export function stageOf(deck: WebGeneration, approved: boolean): DeckStage {
     }
   }
 }
-

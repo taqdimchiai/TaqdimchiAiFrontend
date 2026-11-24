@@ -78,6 +78,7 @@ function Deck({ deckId }: { deckId: string }) {
             pricing={pricing.data}
             onBack={() => setDesigning(false)}
             onApproved={() => setApproved(true)}
+            ordered={location.state}
           />
         )
       }

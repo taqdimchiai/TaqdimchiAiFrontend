@@ -1,8 +1,10 @@
 import { FilePlus2, Layers, UserRound, Wallet, type LucideIcon } from 'lucide-react'
+import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useT, type MessageKey } from '@/i18n'
 import { useServerLanguage } from '@/lib/me'
 import { Logo } from './logo'
+import { PhoneNavContext } from './phone-nav'
 import { SidebarAccount } from './sidebar-account'
 
 interface NavItem {
@@ -27,6 +29,8 @@ const NAV: readonly NavItem[] = [
 export function AppShell() {
   const t = useT()
   useServerLanguage()
+  // Yaratish ustasi 2-savoldan boshlab pastki menyuni yashiradi (N_Yaratish).
+  const [navHidden, setNavHidden] = useState(false)
 
   return (
     <div className="min-h-dvh md:flex">
@@ -59,12 +63,21 @@ export function AppShell() {
         <SidebarAccount />
       </aside>
 
-      <main className="min-w-0 flex-1 px-4 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-10 md:pt-10 md:pb-10">
-        <Outlet />
+      <main
+        className={`min-w-0 flex-1 px-4 pt-6 md:px-10 md:pt-10 md:pb-10 ${
+          navHidden
+            ? 'pb-[calc(3rem+env(safe-area-inset-bottom))]'
+            : 'pb-[calc(7rem+env(safe-area-inset-bottom))]'
+        }`}
+      >
+        <PhoneNavContext value={setNavHidden}>
+          <Outlet />
+        </PhoneNavContext>
       </main>
 
       <nav
         aria-label={t('nav.label')}
+        hidden={navHidden}
         className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface-raised pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <ul className="grid grid-cols-4">

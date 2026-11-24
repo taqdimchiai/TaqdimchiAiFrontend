@@ -16,6 +16,14 @@ import { useApprove } from './use-deck'
 
 const DENSITIES: readonly Density[] = ['qisqa', 'orta', 'batafsil']
 
+function orderedChoice(state: unknown): { density: Density | null; aiImages: boolean | null } {
+  const data = (state ?? {}) as { density?: unknown; aiImages?: unknown }
+  return {
+    density: DENSITIES.find((it) => it === data.density) ?? null,
+    aiImages: data.aiImages === true ? true : null,
+  }
+}
+
 /**
  * D_Dizayn (yaratish rejimi) va N_Dizayn: shablon, "Qoʻshimcha" (matn hajmi, AI rasm, titul),
  * narx va "Tayyorlash" (`approve`). Tanlanmagan narsa yuborilmaydi — buyurtmadagisi qoladi.
@@ -26,19 +34,23 @@ export function DesignView({
   pricing,
   onBack,
   onApproved,
+  ordered,
 }: {
   deck: WebGeneration
   me: WebMe
   pricing: WebPricing
   onBack: () => void
   onApproved: () => void
+  /** Yaratish sahifasidan `navigate` holati: buyurtmada tanlangan matn zichligi va AI rasm. */
+  ordered?: unknown
 }) {
   const t = useT()
   const approve = useApprove(deck.id)
   const [template, setTemplate] = useState<string>(deck.template)
-  // `WebGeneration` matn hajmini qaytarmaydi; buyurtmada berilmagan — backend standarti.
-  const [density, setDensity] = useState<Density | null>(null)
-  const [aiImages, setAiImages] = useState<boolean | null>(null)
+  // `WebGeneration` matn hajmi va AI rasmni qaytarmaydi: yaratishda tanlangani `navigate` holatida
+  // keladi (sahifa yangilansa yoʻqoladi — unda backend standarti koʻrsatiladi, buyurtmadagisi qoladi).
+  const [density, setDensity] = useState<Density | null>(() => orderedChoice(ordered).density)
+  const [aiImages, setAiImages] = useState<boolean | null>(() => orderedChoice(ordered).aiImages)
   const [sheet, setSheet] = useState<'extra' | 'title' | 'noFunds' | null>(null)
 
   const aiOnSale = pricing.ai_images_price > 0

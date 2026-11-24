@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { tokenStore } from '@/api/token-store'
 import type { WebMe } from '@/api/types'
@@ -107,15 +107,27 @@ function renderCreate() {
   )
 }
 
-/** Chip va "Reja tuzish" ikki nusxada (telefon / kompyuter) — birinchisi yetadi. */
+/** «Davom etish» (kompyuter) va «Keyingi savol» (telefon) ikkalasi DOM da — birinchisi yetadi. */
 const first = (role: string, name: string | RegExp) => screen.getAllByRole(role, { name })[0]!
 
 async function pickPurpose(label: string) {
-  await screen.findByRole('textbox', { name: uz('create.topicLabel') })
-  fireEvent.click(first('button', uz('purpose.erkin')))
-  const dialog = await screen.findByRole('dialog', { name: uz('create.purposeTitle') })
-  fireEvent.click(within(dialog).getByRole('radio', { name: new RegExp(label) }))
+  const radio = await screen.findByRole('radio', { name: new RegExp(label) })
+  fireEvent.click(radio)
 }
+
+async function writeTopic(text: string) {
+  const topic = await screen.findByRole('textbox', { name: uz('create.topicLabel') })
+  fireEvent.change(topic, { target: { value: text } })
+  fireEvent.click(first('button', uz('create.next')))
+}
+
+async function pickSize(name: RegExp) {
+  fireEvent.click(await screen.findByRole('radio', { name }))
+  await screen.findByRole('heading', { name: uz('create.summaryTitle') })
+}
+
+const orderSent = () => sent('POST /api/v1/decks')[0]!.body as Record<string, unknown>
+const total = () => screen.getByText(uz('create.total')).nextSibling
 
 beforeEach(() => {
   localStorage.clear()
@@ -131,29 +143,65 @@ afterEach(() => {
 })
 
 describe('CreatePage', () => {
-  it('checks the topic on leaving the field and orders the deck', async () => {
+  it('asks purpose, topic and size, then orders the deck from the summary', async () => {
     serve()
     renderCreate()
 
-    const topic = await screen.findByRole('textbox', { name: uz('create.topicLabel') })
-    expect(first('button', /10–14 slayd · 14\s000 soʻm/)).toBeInTheDocument()
+    expect(
+      (await screen.findAllByText(uz('create.question', { n: 1, total: 3 })))[0],
+    ).toBeInTheDocument()
+    await pickPurpose(uz('purpose.erkin'))
+    await writeTopic(' Fotosintez jarayoni ')
 
-    fireEvent.change(topic, { target: { value: ' Fotosintez jarayoni ' } })
-    fireEvent.blur(topic)
-    await waitFor(() => expect(sent('POST /api/v1/topics/check')).toHaveLength(1))
+    expect(
+      (await screen.findAllByText(uz('create.question', { n: 3, total: 3 })))[0],
+    ).toBeInTheDocument()
+    expect(sent('POST /api/v1/topics/check')).toHaveLength(1)
+    // Oldingi javoblar pillʼ boʻlib turadi.
+    expect(screen.getByRole('button', { name: 'Fotosintez jarayoni' })).toBeInTheDocument()
+    await pickSize(/10–14 slayd.*14\s000 soʻm/)
 
-    fireEvent.click(first('button', uz('create.submit')))
+    expect(screen.getByText(uz('create.answerTopic'))).toBeInTheDocument()
+    expect(total()).toHaveTextContent(/14\s000 soʻm/)
 
+    fireEvent.click(screen.getByRole('button', { name: uz('create.submit') }))
     expect(await screen.findByText('deck page')).toBeInTheDocument()
     // Bir xil matn ikkinchi marta tekshirilmaydi.
     expect(sent('POST /api/v1/topics/check')).toHaveLength(1)
-    expect(sent('POST /api/v1/decks')[0]!.body).toEqual({
+    expect(orderSent()).toEqual({
       topic: 'Fotosintez jarayoni',
       purpose: 'erkin',
       grade: null,
       language: 'uz',
       slide_count: 10,
       source_id: null,
+    })
+    expect(localStorage.getItem('taqdimchi.createDraft.7')).toBeNull()
+  })
+
+  it('sends the extra settings chosen on the summary', async () => {
+    serve({ 'GET /pricing': () => json(200, { ...pricing, ai_images_price: 3000 }) })
+    renderCreate()
+
+    await pickPurpose(uz('purpose.erkin'))
+    await writeTopic('Quyosh tizimi')
+    await pickSize(/6–9 slayd/)
+
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(uz('create.extra')) }))
+    fireEvent.change(screen.getByRole('combobox', { name: uz('create.languageTitle') }), {
+      target: { value: 'en' },
+    })
+    fireEvent.click(screen.getByRole('radio', { name: uz('density.batafsil') }))
+    fireEvent.click(screen.getByRole('switch', { name: uz('deck.aiImages') }))
+    expect(total()).toHaveTextContent(/12\s000 soʻm/)
+
+    fireEvent.click(screen.getByRole('button', { name: uz('create.submit') }))
+    expect(await screen.findByText('deck page')).toBeInTheDocument()
+    expect(orderSent()).toMatchObject({
+      language: 'en',
+      density: 'batafsil',
+      ai_images: true,
+      slide_count: 6,
     })
   })
 
@@ -163,16 +211,16 @@ describe('CreatePage', () => {
     })
     renderCreate()
 
-    const topic = await screen.findByRole('textbox', { name: uz('create.topicLabel') })
-    fireEvent.change(topic, { target: { value: 'salom, qalaysan' } })
-    fireEvent.click(first('button', uz('create.submit')))
-
+    await pickPurpose(uz('purpose.erkin'))
+    await writeTopic('salom, qalaysan')
     expect(await screen.findByText(uz('create.topicRefused'))).toBeInTheDocument()
-    expect(sent('POST /api/v1/decks')).toHaveLength(0)
 
-    fireEvent.click(first('button', uz('create.submit')))
+    fireEvent.click(first('button', uz('create.next')))
+    await pickSize(/6–9 slayd/)
+    fireEvent.click(screen.getByRole('button', { name: uz('create.submit') }))
     expect(await screen.findByText('deck page')).toBeInTheDocument()
-    expect((sent('POST /api/v1/decks')[0]!.body as { topic: string }).topic).toBe('salom, qalaysan')
+    expect(orderSent().topic).toBe('salom, qalaysan')
+    expect(sent('POST /api/v1/topics/check')).toHaveLength(1)
   })
 
   it('orders the trimmed topic the check answers', async () => {
@@ -181,16 +229,14 @@ describe('CreatePage', () => {
     })
     renderCreate()
 
-    const topic = await screen.findByRole('textbox', { name: uz('create.topicLabel') })
-    fireEvent.change(topic, { target: { value: 'Yashil energetika, 15 ta slayd' } })
-    fireEvent.blur(topic)
-    expect(await screen.findByText(uz('create.topicTrimmed'))).toBeInTheDocument()
+    await pickPurpose(uz('purpose.erkin'))
+    await writeTopic('Yashil energetika, 15 ta slayd')
+    await pickSize(/6–9 slayd/)
+    expect(screen.getByText(uz('create.topicTrimmed'))).toBeInTheDocument()
 
-    fireEvent.click(first('button', uz('create.submit')))
+    fireEvent.click(screen.getByRole('button', { name: uz('create.submit') }))
     expect(await screen.findByText('deck page')).toBeInTheDocument()
-    expect((sent('POST /api/v1/decks')[0]!.body as { topic: string }).topic).toBe(
-      'Yashil energetika',
-    )
+    expect(orderSent().topic).toBe('Yashil energetika')
   })
 
   it('writes a defence from an uploaded work, asking about the empty title page first', async () => {
@@ -204,7 +250,7 @@ describe('CreatePage', () => {
     expect(
       await screen.findByRole('heading', { name: uz('create.headingWork') }),
     ).toBeInTheDocument()
-    expect(first('button', uz('create.submit'))).toBeDisabled()
+    expect(first('button', uz('create.nextQuestion'))).toBeDisabled()
 
     const input = document.querySelector<HTMLInputElement>('input[type=file]')!
     const file = new File(['%PDF'], 'BMI ish.pdf', { type: 'application/pdf' })
@@ -218,14 +264,19 @@ describe('CreatePage', () => {
       'Raqamli marketing samaradorligi',
     )
 
-    fireEvent.click(first('button', uz('create.submit')))
+    fireEvent.click(first('button', uz('create.next')))
+    await pickSize(/6–9 slayd/)
+    expect(screen.getByText(uz('create.answerFile'))).toBeInTheDocument()
+    expect(screen.getByText('BMI ish.pdf')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: uz('create.submit') }))
     const sheet = await screen.findByRole('dialog', { name: uz('create.titleEmpty') })
     // Fayl sarlavhasi mavzu tekshiruvidan oʻtmaydi.
     expect(sent('POST /api/v1/topics/check')).toHaveLength(0)
 
     fireEvent.click(within(sheet).getByRole('button', { name: uz('create.titleSkip') }))
     expect(await screen.findByText('deck page')).toBeInTheDocument()
-    expect(sent('POST /api/v1/decks')[0]!.body).toMatchObject({
+    expect(orderSent()).toMatchObject({
       purpose: 'himoya_bmi',
       source_id: 'src-1',
       topic: 'Raqamli marketing samaradorligi',
@@ -237,6 +288,7 @@ describe('CreatePage', () => {
     renderCreate()
 
     await pickPurpose(uz('purpose.himoya_bmi'))
+    await screen.findByRole('heading', { name: uz('create.headingWork') })
     const input = document.querySelector<HTMLInputElement>('input[type=file]')!
     fireEvent.change(input, { target: { files: [new File(['x'], 'slaydlar.pptx')] } })
 
@@ -254,9 +306,10 @@ describe('CreatePage', () => {
     })
     renderCreate()
 
-    const topic = await screen.findByRole('textbox', { name: uz('create.topicLabel') })
-    fireEvent.change(topic, { target: { value: 'Quyosh tizimi' } })
-    fireEvent.click(first('button', uz('create.submit')))
+    await pickPurpose(uz('purpose.erkin'))
+    await writeTopic('Quyosh tizimi')
+    await pickSize(/6–9 slayd/)
+    fireEvent.click(screen.getByRole('button', { name: uz('create.submit') }))
 
     const sheet = await screen.findByRole('dialog', { name: uz('create.subscribeTitle') })
     expect(within(sheet).getByRole('link', { name: uz('create.subscribeOpen') })).toHaveAttribute(
@@ -275,9 +328,10 @@ describe('CreatePage', () => {
     serve({ 'POST /decks': () => json(402, { detail: 'no_funds' }) })
     renderCreate()
 
-    const topic = await screen.findByRole('textbox', { name: uz('create.topicLabel') })
-    fireEvent.change(topic, { target: { value: 'Quyosh tizimi' } })
-    fireEvent.click(first('button', uz('create.submit')))
+    await pickPurpose(uz('purpose.erkin'))
+    await writeTopic('Quyosh tizimi')
+    await pickSize(/6–9 slayd/)
+    fireEvent.click(screen.getByRole('button', { name: uz('create.submit') }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(uz('refusal.no_funds'))
     expect(screen.getByRole('link', { name: uz('create.topUp') })).toHaveAttribute(
@@ -290,19 +344,81 @@ describe('CreatePage', () => {
     serve()
     renderCreate()
 
-    await screen.findByRole('textbox', { name: uz('create.topicLabel') })
-    expect(screen.queryByRole('button', { name: uz('create.gradePick') })).toBeNull()
-
-    fireEvent.click(first('button', uz('purpose.erkin')))
-    const dialog = await screen.findByRole('dialog', { name: uz('create.purposeTitle') })
     // Talabaga oʻqituvchi janrlari yashirin, havola ularni ochadi.
-    expect(within(dialog).queryByRole('radio', { name: /Maktab darsi/ })).toBeNull()
-    fireEvent.click(within(dialog).getByRole('button', { name: uz('create.otherRoleTeacher') }))
-    fireEvent.click(within(dialog).getByRole('radio', { name: /Maktab darsi/ }))
+    await screen.findByRole('radio', { name: new RegExp(uz('purpose.erkin')) })
+    expect(screen.queryByRole('radio', { name: /Maktab darsi/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: uz('create.otherRoleTeacher') }))
+    await pickPurpose('Maktab darsi')
+    await writeTopic('Kasrlar')
 
-    fireEvent.click(first('button', uz('create.gradePick')))
-    const grades = await screen.findByRole('dialog', { name: uz('create.gradeTitle') })
-    fireEvent.click(within(grades).getByRole('radio', { name: uz('create.grade', { grade: 6 }) }))
-    expect(first('button', uz('create.grade', { grade: 6 }))).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: uz('create.gradeTitle') }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByText(uz('create.question', { n: 3, total: 4 }))[0]).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: uz('create.grade', { grade: 6 }) }))
+    await pickSize(/6–9 slayd/)
+
+    fireEvent.click(screen.getByRole('button', { name: uz('create.submit') }))
+    expect(await screen.findByText('deck page')).toBeInTheDocument()
+    expect(orderSent()).toMatchObject({ purpose: 'dars_maktab', grade: 6 })
+  })
+
+  it('goes back to an answer from the summary and returns to the summary', async () => {
+    serve()
+    renderCreate()
+
+    await pickPurpose(uz('purpose.erkin'))
+    await writeTopic('Quyosh tizimi')
+    await pickSize(/6–9 slayd/)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: `${uz('deck.change')}: ${uz('create.answerSize')}` }),
+    )
+    await pickSize(/10–14 slayd/)
+    expect(total()).toHaveTextContent(/14\s000 soʻm/)
+
+    fireEvent.click(first('button', uz('create.prevQuestion')))
+    expect(await screen.findByRole('heading', { name: uz('create.sizeTitle') })).toBeInTheDocument()
+  })
+
+  it('keeps the answers of an unfinished order', async () => {
+    serve()
+    renderCreate()
+    await pickPurpose(uz('purpose.erkin'))
+    await writeTopic('Quyosh tizimi')
+    await screen.findByRole('heading', { name: uz('create.sizeTitle') })
+    expect(JSON.parse(localStorage.getItem('taqdimchi.createDraft.7')!)).toMatchObject({
+      purpose: 'erkin',
+      topic: 'Quyosh tizimi',
+    })
+  })
+
+  it('resumes a saved draft at the first unanswered question', async () => {
+    localStorage.setItem(
+      'taqdimchi.createDraft.7',
+      JSON.stringify({ purpose: 'erkin', topic: 'Quyosh tizimi', slideCount: null }),
+    )
+    serve()
+    renderCreate()
+
+    expect(await screen.findByText(uz('create.draftTitle'))).toBeInTheDocument()
+    expect(
+      screen.getByText(uz('create.draftAnswered', { label: 'Quyosh tizimi', n: 2, total: 3 })),
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: uz('create.draftResume') }))
+    expect(await screen.findByRole('heading', { name: uz('create.sizeTitle') })).toBeInTheDocument()
+  })
+
+  it('starts over when the draft is dismissed', async () => {
+    localStorage.setItem(
+      'taqdimchi.createDraft.7',
+      JSON.stringify({ purpose: 'erkin', topic: 'Quyosh tizimi' }),
+    )
+    serve()
+    renderCreate()
+
+    fireEvent.click(await screen.findByRole('button', { name: uz('create.draftDismiss') }))
+    expect(screen.queryByText(uz('create.draftTitle'))).toBeNull()
+    expect(localStorage.getItem('taqdimchi.createDraft.7')).toBeNull()
   })
 })

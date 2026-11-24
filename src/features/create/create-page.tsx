@@ -1,11 +1,18 @@
-import { ChevronDown, Paperclip, Sparkle, Wallet } from 'lucide-react'
-import { useRef, useState, type ReactNode } from 'react'
+import { Sparkle } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, errorMessage } from '@/api/errors'
-import type { DeckLanguage, Purpose, TopicVerdict, WebMe, WebPricing } from '@/api/types'
-import { FlowSteps } from '@/components/flow-steps'
-import { Logo } from '@/components/logo'
+import type {
+  DeckLanguage,
+  Density,
+  Purpose,
+  TopicVerdict,
+  WebDeckOrder,
+  WebMe,
+  WebPricing,
+} from '@/api/types'
 import { PageSkeleton } from '@/components/page-skeleton'
+import { useHidePhoneNav } from '@/components/phone-nav'
 import { TemplateGallery } from '@/components/template-gallery'
 import { TitleSheet } from '@/components/title-sheet'
 import { Button } from '@/components/ui/button'
@@ -15,15 +22,21 @@ import { usePricing, usePurposes } from '@/lib/catalog'
 import { formatSom } from '@/lib/format'
 import { slidesLabel } from '@/lib/labels'
 import { isTitleEmpty, useMe } from '@/lib/me'
+import { BusySheet, SubscribeSheet, TitleEmptySheet } from './create-sheets'
 import {
-  BusySheet,
-  GradeSheet,
-  LanguageSheet,
-  PurposeSheet,
-  SlidesSheet,
-  SubscribeSheet,
-  TitleEmptySheet,
-} from './create-sheets'
+  AnswerPills,
+  DraftBanner,
+  GradeStep,
+  NextButton,
+  PurposeStep,
+  SizeStep,
+  StepHeading,
+  TopicCard,
+  TopicNote,
+  WizardHeader,
+} from './create-steps'
+import { PriceList, SummaryCard } from './create-summary'
+import { clearDraft, loadDraft, saveDraft, type CreateDraft } from './draft'
 import { isAcceptedFile, problemOf, type Source, type SourceProblem } from './source'
 import { FileInput, SourceDrop, SourceRow } from './source-field'
 import {
@@ -39,7 +52,7 @@ import {
 const TOPIC_MIN = 3
 const TOPIC_MAX = 300
 
-/** `/` — Main (kompyuter), N_Yaratish / N_Himoya / N_Dars (telefon) va ularning oynalari. */
+/** `/` — Main (kompyuter), N_Yaratish / N_Himoya (telefon): savollar ustasi va uning oynalari. */
 export function CreatePage() {
   const t = useT()
   const me = useMe()
@@ -69,24 +82,27 @@ export function CreatePage() {
       </div>
     )
   }
-  return <CreateForm me={me.data} purposes={purposes.data} pricing={pricing.data} />
+  return <CreateWizard me={me.data} purposes={purposes.data} pricing={pricing.data} />
 }
 
-type SheetName =
-  | 'purpose'
-  | 'slides'
-  | 'language'
-  | 'grade'
-  | 'titleEmpty'
-  | 'title'
-  | 'subscribe'
-  | 'busy'
-  | 'fast'
+type StepKey = 'purpose' | 'topic' | 'grade' | 'size' | 'summary'
+type SheetName = 'titleEmpty' | 'title' | 'subscribe' | 'busy' | 'fast'
+
+/** Janrga qarab savollar: sinf faqat maktab darsi / ochiq darsda. */
+function stepsFor(purpose: Purpose | null): StepKey[] {
+  return [
+    'purpose',
+    'topic',
+    ...(purpose && GRADED.has(purpose) ? (['grade'] as const) : []),
+    'size',
+    'summary',
+  ]
+}
 
 /** Interfeys tilidan taqdimot tili uchun boshlangʻich qiymat. */
 const DECK_LANGUAGE_OF = { uz: 'uz', uz_cyrl: 'uz_cyrl', ru: 'ru' } as const
 
-function CreateForm({
+function CreateWizard({
   me,
   purposes,
   pricing,
@@ -99,16 +115,21 @@ function CreateForm({
   const navigate = useNavigate()
   const { language: interfaceLanguage } = useLanguage()
 
-  const [purpose, setPurpose] = useState<Purpose>('erkin')
+  const [step, setStep] = useState<StepKey>('purpose')
+  const [purpose, setPurpose] = useState<Purpose | null>(null)
   const [topic, setTopic] = useState('')
   const [source, setSource] = useState<Source | null>(null)
   const [pending, setPending] = useState<string | null>(null)
   const [problem, setProblem] = useState<SourceProblem | null>(null)
-  const [slideCount, setSlideCount] = useState(pricing.default_slide_count)
-  const [language, setLanguage] = useState<DeckLanguage>(DECK_LANGUAGE_OF[interfaceLanguage])
   const [grade, setGrade] = useState<number | null>(null)
+  const [slideCount, setSlideCount] = useState<number | null>(null)
+  const [language, setLanguage] = useState<DeckLanguage>(DECK_LANGUAGE_OF[interfaceLanguage])
+  const [density, setDensity] = useState<Density | null>(null)
+  const [aiImages, setAiImages] = useState(false)
   const [sheet, setSheet] = useState<SheetName | null>(null)
   const [subscribeMissing, setSubscribeMissing] = useState(false)
+  // Ochilganda saqlangan qoralama — taklif qilinadi; javob berilguncha ustiga yozilmaydi.
+  const [draftOffer, setDraftOffer] = useState(() => loadDraft(me.id))
 
   const upload = useUploadSource()
   const check = useCheckTopic()
@@ -117,15 +138,80 @@ function CreateForm({
   // Mavzu tekshiruvi natijalari matn boʻyicha: bir matn bir marta soʻraladi.
   const verdicts = useRef(new Map<string, TopicVerdict>())
   const refusedOnce = useRef<string | null>(null)
-  // "Rejasiz, darhol fayl": tanlangan dizayn bilan `fast` buyurtma (titul/obuna oynalaridan keyin ham).
+  // "Rejasiz, darhol dizaynga": tanlangan dizayn bilan `fast` buyurtma (titul/obuna oynalaridan keyin ham).
   const fastChoice = useRef<{ fast: true; template: string | null } | null>(null)
   const [fastTemplate, setFastTemplate] = useState<string | null>(null)
   const [shown, setShown] = useState<TopicVerdict & { text: string }>()
 
-  const fromDocument = FROM_DOCUMENT.has(purpose)
-  const choice = choiceFor(pricing, slideCount)
+  const keys = stepsFor(purpose)
+  const index = Math.max(keys.indexOf(step), 0)
+  const current = keys[index] ?? 'purpose'
+  const questions = keys.length - 1
+
+  const fromDocument = purpose !== null && FROM_DOCUMENT.has(purpose)
+  const aiOnSale = pricing.ai_images_price > 0
   const typed = topic.trim()
-  const visibleVerdict = shown?.text === typed ? shown : undefined
+  const topicReady = typed.length >= TOPIC_MIN && (!fromDocument || Boolean(source))
+  const choice = slideCount === null ? null : choiceFor(pricing, slideCount)
+  const verdict = shown?.text === typed ? shown : undefined
+  const finalTopic =
+    verdict && verdict.outcome !== 'failed' && verdict.outcome !== 'refused' && verdict.topic.trim()
+      ? verdict.topic.trim()
+      : typed
+
+  const answered: Record<StepKey, boolean> = {
+    purpose: purpose !== null,
+    topic: topicReady,
+    grade: grade !== null,
+    size: choice !== null,
+    summary: false,
+  }
+
+  useHidePhoneNav(current !== 'purpose')
+
+  // Har javob qoralamaga; taklif qilingan qoralama hal boʻlguncha emas.
+  useEffect(() => {
+    if (draftOffer) return
+    saveDraft(me.id, {
+      purpose,
+      topic,
+      grade,
+      slideCount,
+      language,
+      density,
+      aiImages,
+    })
+  }, [draftOffer, me.id, purpose, topic, grade, slideCount, language, density, aiImages])
+
+  // Savol almashganda fokus sarlavhaga (ekran oʻquvchi va klaviatura uchun);
+  // mavzu savolida — darhol yozish uchun matn maydoniga.
+  const heading = useRef<HTMLHeadingElement>(null)
+  const wizard = useRef<HTMLDivElement>(null)
+  const firstRender = useRef(true)
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
+    const field = wizard.current?.querySelector<HTMLElement>('textarea[name=topic]')
+    const target = current === 'topic' && field ? field : heading.current
+    target?.focus()
+  }, [current])
+
+  /** Joriy savoldan keyingi javobsiz savolga; hammasi javobli boʻlsa — xulosaga. */
+  const advance = (from: StepKey, purposeNow: Purpose | null = purpose) => {
+    const list = stepsFor(purposeNow)
+    const rest = list.slice(list.indexOf(from) + 1)
+    const done = { ...answered }
+    if (purposeNow !== purpose) {
+      done.topic =
+        typed.length >= TOPIC_MIN &&
+        (!(purposeNow !== null && FROM_DOCUMENT.has(purposeNow)) || Boolean(source))
+    }
+    setStep(rest.find((key) => key !== 'summary' && !done[key]) ?? 'summary')
+  }
+
+  const goBack = () => setStep(keys[Math.max(index - 1, 0)] ?? 'purpose')
 
   const fileInput = useRef<HTMLInputElement>(null)
   const openFile = () => fileInput.current?.click()
@@ -159,76 +245,86 @@ function CreateForm({
   /** `POST /topics/check`; tekshiruv ishlamasa — matn yozilganidek (`failed`). */
   const verdictFor = async (text: string): Promise<TopicVerdict> => {
     const known = verdicts.current.get(text)
-    if (known) return known
-    const verdict = await check
+    if (known) {
+      setShown({ ...known, text })
+      return known
+    }
+    const result = await check
       .mutateAsync(text)
       .catch((): TopicVerdict => ({ topic: text, outcome: 'failed' }))
-    verdicts.current.set(text, verdict)
-    setShown({ ...verdict, text })
-    return verdict
+    verdicts.current.set(text, result)
+    setShown({ ...result, text })
+    return result
   }
 
-  const checkOnLeave = () => {
+  /** Mavzu savolidan chiqish: tekshiruv; rad etilsa bir marta toʻxtaydi (W_Mavzu). */
+  const leaveTopic = async () => {
+    if (!topicReady) return
     // Fayldan olingan sarlavha tekshirilmaydi — u mavzu emas, ish nomi.
-    if (typed.length >= TOPIC_MIN && typed !== source?.title) void verdictFor(typed)
+    if (typed !== source?.title) {
+      const result = await verdictFor(typed)
+      if (result.outcome === 'refused' && refusedOnce.current !== typed) {
+        refusedOnce.current = typed
+        return
+      }
+    }
+    advance('topic')
   }
 
   const submit = async ({ skipTitle = false } = {}) => {
-    if (typed.length < TOPIC_MIN || (fromDocument && !source)) return
-    let finalTopic = typed
+    if (!purpose || !topicReady || !choice) return
+    let topicToSend = finalTopic
     if (typed !== source?.title) {
-      const verdict = await verdictFor(typed)
-      if (verdict.outcome === 'refused') {
-        // W_Mavzu: birinchi marta toʻxtatamiz; aynan shu matn yana yuborilsa — oʻtadi.
+      const result = await verdictFor(typed)
+      if (result.outcome === 'refused') {
         if (refusedOnce.current !== typed) {
           refusedOnce.current = typed
+          setStep('topic')
           return
         }
-      } else if (verdict.outcome !== 'failed' && verdict.topic.trim()) {
-        finalTopic = verdict.topic.trim()
+        topicToSend = typed
+      } else if (result.outcome !== 'failed' && result.topic.trim()) {
+        topicToSend = result.topic.trim()
       }
     }
     if (!skipTitle && DEFENCES.has(purpose) && isTitleEmpty(me)) {
       setSheet('titleEmpty')
       return
     }
-    create.mutate(
-      {
-        topic: finalTopic.slice(0, TOPIC_MAX),
-        purpose,
-        grade: GRADED.has(purpose) ? grade : null,
-        language,
-        slide_count: choice.count,
-        source_id: source?.id ?? null,
-        ...fastChoice.current,
+    const order: WebDeckOrder = {
+      topic: topicToSend.slice(0, TOPIC_MAX),
+      purpose,
+      grade: GRADED.has(purpose) ? grade : null,
+      language,
+      slide_count: choice.count,
+      source_id: source?.id ?? null,
+      ...fastChoice.current,
+    }
+    if (density) order.density = density
+    if (aiOnSale && aiImages) order.ai_images = true
+    create.mutate(order, {
+      onSuccess: (deck) => {
+        clearDraft(me.id)
+        navigate(`/taqdimot/${deck.id}`, {
+          state: { fast: Boolean(fastChoice.current), density, aiImages: aiOnSale && aiImages },
+        })
       },
-      {
-        onSuccess: (deck) =>
-          navigate(`/taqdimot/${deck.id}`, { state: { fast: Boolean(fastChoice.current) } }),
-        onError: (error) => {
-          if (!(error instanceof ApiError)) return
-          if (error.refusal === 'not_subscribed') {
-            setSubscribeMissing(sheet === 'subscribe')
-            setSheet('subscribe')
-          } else if (error.refusal === 'busy') {
-            setSheet('busy')
-          }
-        },
+      onError: (error) => {
+        if (!(error instanceof ApiError)) return
+        if (error.refusal === 'not_subscribed') {
+          setSubscribeMissing(sheet === 'subscribe')
+          setSheet('subscribe')
+        } else if (error.refusal === 'busy') {
+          setSheet('busy')
+        }
       },
-    )
+    })
   }
 
   const sheetError =
     create.error instanceof ApiError &&
     (create.error.refusal === 'not_subscribed' || create.error.refusal === 'busy')
   const busy = create.isPending || check.isPending || upload.isPending
-  const canSubmit = typed.length >= TOPIC_MIN && (!fromDocument || Boolean(source)) && !busy
-
-  const heading = fromDocument
-    ? t('create.headingWork')
-    : me.role === 'oqituvchi'
-      ? t('create.headingLesson')
-      : t('create.headingTopic')
 
   const fileName = pending ?? source?.name ?? problem?.name
   const fileRow = fileName ? (
@@ -241,183 +337,256 @@ function CreateForm({
     />
   ) : null
 
+  const answerOf: Record<Exclude<StepKey, 'summary'>, string> = {
+    purpose: purpose ? t(`purpose.${purpose}`) : '',
+    topic: fromDocument ? (source?.name ?? '') : finalTopic,
+    grade: grade ? t('create.grade', { grade }) : '',
+    size: choice ? slidesLabel(choice, t) : '',
+  }
+  const questionOf: Record<Exclude<StepKey, 'summary'>, string> = {
+    purpose: t('create.answerPurpose'),
+    topic: fromDocument ? t('create.answerFile') : t('create.answerTopic'),
+    grade: t('create.answerGrade'),
+    size: t('create.answerSize'),
+  }
+  const asked = keys.filter((key): key is Exclude<StepKey, 'summary'> => key !== 'summary')
+  const pills = asked
+    .slice(0, index)
+    .filter((key) => answerOf[key])
+    .map((key) => ({ label: answerOf[key], go: () => setStep(key) }))
+
+  const resume = (draft: CreateDraft) => {
+    setDraftOffer(null)
+    setPurpose(draft.purpose)
+    setTopic(draft.topic)
+    setGrade(draft.grade)
+    setSlideCount(draft.slideCount)
+    if (draft.language) setLanguage(draft.language)
+    setDensity(draft.density)
+    setAiImages(draft.aiImages)
+    const list = stepsFor(draft.purpose)
+    const done: Record<StepKey, boolean> = {
+      purpose: draft.purpose !== null,
+      topic:
+        draft.topic.trim().length >= TOPIC_MIN &&
+        !(draft.purpose && FROM_DOCUMENT.has(draft.purpose)),
+      grade: draft.grade !== null,
+      size: draft.slideCount !== null,
+      summary: false,
+    }
+    setStep(list.find((key) => !done[key]) ?? 'summary')
+  }
+
+  const draftSummary = (draft: CreateDraft) => {
+    const list = stepsFor(draft.purpose).filter((key) => key !== 'summary')
+    const count = [
+      draft.purpose !== null,
+      draft.topic.trim().length >= TOPIC_MIN,
+      ...(list.includes('grade') ? [draft.grade !== null] : []),
+      draft.slideCount !== null,
+    ].filter(Boolean).length
+    const label = draft.topic.trim() || (draft.purpose ? t(`purpose.${draft.purpose}`) : '')
+    return t('create.draftAnswered', { label, n: count, total: list.length })
+  }
+
+  const label =
+    current === 'summary'
+      ? t('create.review')
+      : t('create.question', { n: index + 1, total: questions })
+  const progress = current === 'summary' ? 100 : Math.max(8, Math.round((index / questions) * 100))
+
   return (
-    <div className="mx-auto flex w-full max-w-200 flex-col gap-5 md:mt-10 md:gap-6">
+    <div
+      ref={wizard}
+      className={`mx-auto flex w-full max-w-190 flex-col gap-5 md:mt-[4vh] md:gap-6 ${
+        current === 'summary' ? 'pb-36 md:pb-0' : ''
+      }`}
+    >
       <FileInput ref={fileInput} onFile={onFile} />
 
-      <header className="flex h-12 items-center justify-between px-1 md:hidden">
-        <Logo className="h-7 w-auto text-ink" />
-        <Link
-          to="/balans"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-line bg-surface-raised px-3.5 text-caption text-ink"
-        >
-          <Wallet aria-hidden="true" size={16} className="text-brand" />
-          {formatSom(me.balance, t)}
-        </Link>
-      </header>
+      <WizardHeader onBack={index > 0 ? goBack : null} label={label} progress={progress} />
 
-      <FlowSteps step={1} className="px-1 md:px-0" />
+      {current !== 'summary' && <AnswerPills answers={pills} />}
 
-      <div className="flex flex-col gap-2 px-1 md:px-0">
-        <h1 className="text-h2 md:text-h1">{heading}</h1>
-        <p className="hidden text-body text-ink-muted md:block">{t('create.lead')}</p>
-      </div>
+      {current === 'purpose' && draftOffer && (
+        <DraftBanner
+          summary={draftSummary(draftOffer)}
+          onResume={() => resume(draftOffer)}
+          onDismiss={() => {
+            clearDraft(me.id)
+            setDraftOffer(null)
+          }}
+        />
+      )}
 
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          fastChoice.current = null
-          void submit()
-        }}
-        className="flex flex-col gap-5"
-      >
-        <div
-          className={`flex flex-col rounded-lg bg-surface-raised ring-brand-soft transition-shadow has-[textarea:focus-visible]:ring-4 ${
-            visibleVerdict?.outcome === 'refused'
-              ? 'border-2 border-danger'
-              : 'border-2 border-brand'
-          }`}
-        >
-          {fromDocument && !source ? (
-            <div className="p-3 md:p-5">
-              {fileRow ?? <SourceDrop onPick={openFile} />}
-              {!fileRow && (
-                <p className="mt-2 px-1 text-caption text-ink-muted">{t('create.workLead')}</p>
-              )}
-            </div>
-          ) : (
-            <>
-              {fromDocument && <div className="px-3 pt-3 md:px-5 md:pt-5">{fileRow}</div>}
-              <label className="flex flex-col">
-                <span
-                  className={
-                    fromDocument ? 'px-4 pt-3 text-caption text-ink-muted md:px-6' : 'sr-only'
-                  }
-                >
-                  {fromDocument ? t('create.topicFromFile') : t('create.topicLabel')}
-                </span>
-                <textarea
+      {current === 'purpose' && (
+        <>
+          <StepHeading
+            ref={heading}
+            title={t('create.purposeTitle')}
+            lead={t('create.purposeLead')}
+          />
+          <PurposeStep
+            purposes={purposes}
+            role={me.role}
+            value={purpose}
+            onPick={(key) => {
+              setDraftOffer(null)
+              setPurpose(key)
+              advance('purpose', key)
+            }}
+          />
+        </>
+      )}
+
+      {current === 'topic' && !fromDocument && (
+        <>
+          <StepHeading
+            ref={heading}
+            title={me.role === 'oqituvchi' ? t('create.headingLesson') : t('create.headingTopic')}
+          />
+          <TopicCard
+            topic={topic}
+            onTopic={setTopic}
+            refused={verdict?.outcome === 'refused'}
+            fileRow={fileRow}
+            onAddFile={openFile}
+            next={<NextButton disabled={!topicReady || busy} onClick={() => void leaveTopic()} />}
+          />
+          <TopicNote verdict={verdict} checking={check.isPending} />
+          <NextButton phone disabled={!topicReady || busy} onClick={() => void leaveTopic()} />
+        </>
+      )}
+
+      {current === 'topic' && fromDocument && (
+        <>
+          <StepHeading ref={heading} title={t('create.headingWork')} lead={t('create.workLead')} />
+          {source ? (
+            <div className="flex flex-col gap-3 rounded-lg border-2 border-brand bg-surface-raised p-3 md:p-5">
+              {fileRow}
+              <label className="flex flex-col gap-1 px-1">
+                <span className="text-caption text-ink-muted">{t('create.topicFromFile')}</span>
+                <input
+                  type="text"
                   name="topic"
-                  rows={fromDocument ? 2 : 4}
                   maxLength={TOPIC_MAX}
                   value={topic}
-                  placeholder={t('create.topicPlaceholder')}
                   onChange={(event) => setTopic(event.target.value)}
-                  onBlur={checkOnLeave}
-                  aria-invalid={visibleVerdict?.outcome === 'refused' || undefined}
-                  className={`resize-none bg-transparent px-4 pb-2 focus-visible:outline-none text-ink placeholder:text-ink-muted md:px-6 ${
-                    fromDocument
-                      ? 'pt-1 text-body'
-                      : 'pt-4 text-body md:pt-6 md:text-h3 md:font-normal'
-                  }`}
+                  className="min-h-11 border-b border-line bg-transparent text-body text-ink focus-visible:border-brand md:text-h3 md:font-normal"
                 />
               </label>
-              {!fromDocument && (
-                <div className="flex flex-col gap-2 px-2 pb-2 md:px-6">
-                  {fileRow}
-                  {!fileName && (
-                    <div className="flex items-center justify-between">
-                      <button
-                        type="button"
-                        onClick={openFile}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-sm bg-surface px-3 text-caption text-ink"
-                      >
-                        <Paperclip aria-hidden="true" size={18} strokeWidth={1.75} />
-                        {t('create.addMaterial')}
-                      </button>
-                      <span className="pr-2 text-caption text-ink-muted">
-                        {t('create.optional')}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              )}
-            </>
+              <span className="hidden self-end md:block">
+                <NextButton disabled={!topicReady || busy} onClick={() => void leaveTopic()} />
+              </span>
+            </div>
+          ) : (
+            (fileRow ?? <SourceDrop onPick={openFile} />)
           )}
+          <NextButton phone disabled={!topicReady || busy} onClick={() => void leaveTopic()} />
+        </>
+      )}
 
-          <div className="hidden flex-wrap items-center gap-2 border-t border-surface-sunken py-3 pr-4 pl-6 md:flex">
-            <Chips
-              purpose={purpose}
-              grade={grade}
-              slides={`${slidesLabel(choice, t)} · ${formatSom(choice.price, t)}`}
-              language={language}
-              open={setSheet}
-            />
-            <SubmitButton disabled={!canSubmit} className="ml-auto" />
-          </div>
-        </div>
-
-        <TopicNote verdict={visibleVerdict} checking={check.isPending} />
-
-        <div className="flex flex-wrap gap-2 md:hidden">
-          <Chips
-            purpose={purpose}
-            grade={grade}
-            slides={slidesLabel(choice, t)}
-            language={language}
-            open={setSheet}
+      {current === 'grade' && (
+        <>
+          <StepHeading ref={heading} title={t('create.gradeTitle')} lead={t('create.gradeLead')} />
+          <GradeStep
+            value={grade}
+            onPick={(value) => {
+              setGrade(value)
+              advance('grade')
+            }}
           />
-        </div>
+        </>
+      )}
 
-        {create.isError && !sheetError && (
-          <div
-            role="alert"
-            className="flex flex-wrap items-center gap-x-3 px-1 text-body text-danger"
-          >
-            {errorMessage(create.error, t)}
-            {create.error instanceof ApiError && create.error.refusal === 'no_funds' && (
-              <Link
-                to="/balans"
-                className="min-h-11 content-center text-body-strong text-brand-strong"
+      {current === 'size' && (
+        <>
+          <StepHeading ref={heading} title={t('create.sizeTitle')} lead={t('create.sizeLead')} />
+          <SizeStep
+            pricing={pricing}
+            value={choice}
+            onPick={(count, next) => {
+              setSlideCount(choiceFor(pricing, count).count)
+              if (next) advance('size')
+            }}
+            onNext={() => advance('size')}
+          />
+        </>
+      )}
+
+      {current === 'summary' && choice && purpose && (
+        <>
+          <StepHeading
+            ref={heading}
+            title={t('create.summaryTitle')}
+            lead={t('create.summaryLead')}
+          />
+          <SummaryCard
+            answers={asked.map((key) => ({
+              question: questionOf[key],
+              answer: answerOf[key] || '—',
+              edit: () => setStep(key),
+            }))}
+            me={me}
+            pricing={pricing}
+            language={language}
+            onLanguage={setLanguage}
+            density={density}
+            onDensity={setDensity}
+            aiImages={aiImages}
+            onAiImages={setAiImages}
+            onEditTitle={() => setSheet('title')}
+          />
+          {verdict?.outcome === 'trimmed' && <TopicNote verdict={verdict} checking={false} />}
+          <PriceList
+            sizeLabel={slidesLabel(choice, t)}
+            sizePrice={choice.price}
+            aiPrice={aiOnSale && aiImages ? pricing.ai_images_price : null}
+          />
+          <p className="-mt-1 px-1 text-caption text-ink-muted">
+            {t('deck.payNote', { balance: formatSom(me.balance + me.cashback, t) })}
+          </p>
+
+          <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col gap-2 border-t border-line bg-surface-raised px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:flex-row md:flex-wrap md:items-center md:gap-4 md:border-0 md:bg-transparent md:p-0">
+            {create.isError && !sheetError && (
+              <div
+                role="alert"
+                className="flex w-full flex-wrap items-center gap-x-3 text-body text-danger"
               >
-                {t('create.topUp')}
-              </Link>
+                {errorMessage(create.error, t)}
+                {create.error instanceof ApiError && create.error.refusal === 'no_funds' && (
+                  <Link
+                    to="/balans"
+                    className="min-h-11 content-center text-body-strong text-brand-strong"
+                  >
+                    {t('create.topUp')}
+                  </Link>
+                )}
+              </div>
             )}
+            <Button
+              disabled={busy}
+              onClick={() => {
+                fastChoice.current = null
+                void submit()
+              }}
+              className="min-h-14 px-6.5 md:min-h-13"
+            >
+              <Sparkle aria-hidden="true" size={18} fill="currentColor" strokeWidth={0} />
+              {t('create.submit')}
+            </Button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setSheet('fast')}
+              className="min-h-11 px-2 text-body-strong text-brand-strong disabled:text-ink-muted"
+            >
+              {t('create.fast')}
+            </button>
           </div>
-        )}
+        </>
+      )}
 
-        <div className="md:hidden">
-          <SubmitButton disabled={!canSubmit} className="w-full" />
-        </div>
-      </form>
-
-      <button
-        type="button"
-        disabled={!canSubmit}
-        onClick={() => setSheet('fast')}
-        className="-mt-3 min-h-11 self-center px-2 text-body-strong text-brand-strong disabled:text-ink-muted md:mt-0"
-      >
-        {t('create.fast')}
-      </button>
-
-      <PurposeSheet
-        open={sheet === 'purpose'}
-        onClose={() => setSheet(null)}
-        purposes={purposes}
-        role={me.role}
-        value={purpose}
-        onPick={setPurpose}
-      />
-      <SlidesSheet
-        open={sheet === 'slides'}
-        onClose={() => setSheet(null)}
-        pricing={pricing}
-        value={choice}
-        onPick={setSlideCount}
-      />
-      <LanguageSheet
-        open={sheet === 'language'}
-        onClose={() => setSheet(null)}
-        value={language}
-        onPick={setLanguage}
-      />
-      <GradeSheet
-        open={sheet === 'grade'}
-        onClose={() => setSheet(null)}
-        value={grade}
-        onPick={setGrade}
-      />
       <TitleEmptySheet
         open={sheet === 'titleEmpty'}
         onClose={() => setSheet(null)}
@@ -431,10 +600,7 @@ function CreateForm({
         open={sheet === 'title'}
         onClose={() => setSheet(null)}
         me={me}
-        onSaved={() => {
-          setSheet(null)
-          void submit({ skipTitle: true })
-        }}
+        onSaved={() => setSheet(null)}
       />
       <SubscribeSheet
         open={sheet === 'subscribe'}
@@ -460,124 +626,23 @@ function CreateForm({
               void submit()
             }}
           >
-            {t('deck.make')} · {formatSom(choice.price, t)}
+            {t('deck.make')}
+            {choice &&
+              ` · ${formatSom(choice.price + (aiOnSale && aiImages ? pricing.ai_images_price : 0), t)}`}
           </Button>
         }
       >
         <div className="px-2">
-          <TemplateGallery
-            purpose={purpose}
-            value={fastTemplate}
-            onPick={setFastTemplate}
-            preview={false}
-          />
+          {purpose && (
+            <TemplateGallery
+              purpose={purpose}
+              value={fastTemplate}
+              onPick={setFastTemplate}
+              preview={false}
+            />
+          )}
         </div>
       </Sheet>
     </div>
   )
-}
-
-function SubmitButton({ disabled, className }: { disabled: boolean; className: string }) {
-  const t = useT()
-  return (
-    <Button type="submit" disabled={disabled} className={`min-h-14 md:min-h-12 ${className}`}>
-      <Sparkle aria-hidden="true" size={18} fill="currentColor" strokeWidth={0} />
-      {t('create.submit')}
-    </Button>
-  )
-}
-
-function Chip({
-  children,
-  onClick,
-  accent = false,
-}: {
-  children: ReactNode
-  onClick: () => void
-  accent?: boolean
-}) {
-  return (
-    <button
-      type="button"
-      aria-haspopup="dialog"
-      onClick={onClick}
-      className={`inline-flex min-h-11 items-center gap-1.5 rounded-pill px-3.5 text-body-strong md:text-caption ${
-        accent ? 'bg-brand-soft text-brand-strong' : 'border border-line bg-surface-raised text-ink'
-      }`}
-    >
-      {children}
-      <ChevronDown
-        aria-hidden="true"
-        size={16}
-        strokeWidth={2}
-        className={accent ? '' : 'text-ink-muted'}
-      />
-    </button>
-  )
-}
-
-function Chips({
-  purpose,
-  grade,
-  slides,
-  language,
-  open,
-}: {
-  purpose: Purpose
-  grade: number | null
-  slides: string
-  language: DeckLanguage
-  open: (sheet: SheetName) => void
-}) {
-  const t = useT()
-  return (
-    <>
-      <Chip accent onClick={() => open('purpose')}>
-        {t(`purpose.${purpose}`)}
-      </Chip>
-      {GRADED.has(purpose) && (
-        <Chip onClick={() => open('grade')}>
-          {grade ? t('create.grade', { grade }) : t('create.gradePick')}
-        </Chip>
-      )}
-      <Chip onClick={() => open('slides')}>{slides}</Chip>
-      <Chip onClick={() => open('language')}>{t(`deckLang.${language}`)}</Chip>
-    </>
-  )
-}
-
-/** W_Mavzu: tekshirilmoqda / rad etildi / qisqartirildi. */
-function TopicNote({
-  verdict,
-  checking,
-}: {
-  verdict: (TopicVerdict & { text: string }) | undefined
-  checking: boolean
-}) {
-  const t = useT()
-  if (checking) {
-    return (
-      <p role="status" className="-mt-2 px-1 text-caption text-ink-muted">
-        {t('create.checking')}
-      </p>
-    )
-  }
-  if (verdict?.outcome === 'refused') {
-    return (
-      <div role="alert" className="-mt-2 flex flex-col gap-0.5 px-1">
-        <p className="text-body-strong text-danger">{t('create.topicRefused')}</p>
-        <p className="text-caption text-ink-muted">{t('create.topicRefusedHelp')}</p>
-      </div>
-    )
-  }
-  if (verdict?.outcome === 'trimmed') {
-    return (
-      <div role="status" className="-mt-2 flex flex-col gap-1 rounded-md bg-brand-soft px-4 py-3">
-        <p className="text-caption text-brand-strong">{t('create.topicTrimmed')}</p>
-        <p className="text-body-strong text-ink">{verdict.topic}</p>
-        <p className="text-caption text-ink-muted">{t('create.topicTrimmedHelp')}</p>
-      </div>
-    )
-  }
-  return null
 }
