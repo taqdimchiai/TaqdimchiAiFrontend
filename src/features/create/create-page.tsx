@@ -249,7 +249,7 @@ function CreateForm({
         <Logo className="h-7 w-auto text-ink" />
         <Link
           to="/balans"
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-pill border border-line bg-surface-raised px-3.5 text-caption text-ink"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-line bg-surface-raised px-3.5 text-caption text-ink"
         >
           <Wallet aria-hidden="true" size={16} className="text-brand" />
           {formatSom(me.balance, t)}
@@ -501,7 +501,7 @@ function Chip({
       type="button"
       aria-haspopup="dialog"
       onClick={onClick}
-      className={`inline-flex min-h-11 items-center gap-1.5 rounded-pill px-3.5 text-body-strong md:min-h-10 md:text-caption ${
+      className={`inline-flex min-h-11 items-center gap-1.5 rounded-pill px-3.5 text-body-strong md:text-caption ${
         accent ? 'bg-brand-soft text-brand-strong' : 'border border-line bg-surface-raised text-ink'
       }`}
     >

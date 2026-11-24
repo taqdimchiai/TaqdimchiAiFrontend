@@ -161,11 +161,16 @@ describe('BalancePage', () => {
     serve({ 'POST /topups': () => json(201, topup('created')) })
     renderAt('/balans')
 
-    const own = await screen.findByPlaceholderText(uz('topup.ownPlaceholder'))
+    const own = await screen.findByLabelText(uz('topup.own'))
     const pay = screen.getByRole('button', { name: uz('topup.payWith', { provider: 'Payme' }) })
     fireEvent.change(own, { target: { value: '4 000' } })
     expect(own).toHaveValue('4000')
     expect(pay).toBeDisabled()
+    expect(own).toHaveAccessibleDescription(/^Kamida /)
+
+    fireEvent.change(own, { target: { value: '999999999' } })
+    expect(pay).toBeDisabled()
+    expect(own).toHaveAccessibleDescription(/^Koʻpi bilan /)
 
     fireEvent.change(own, { target: { value: '70000' } })
     expect(pay).toBeEnabled()

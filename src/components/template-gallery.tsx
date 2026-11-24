@@ -99,7 +99,7 @@ export function TemplateGallery({
                 role="tab"
                 aria-selected={on}
                 onClick={() => setTab(category.key)}
-                className={`min-h-10 shrink-0 rounded-pill border px-4 text-caption ${
+                className={`min-h-11 shrink-0 rounded-pill border px-4 text-caption ${
                   on
                     ? 'border-ink bg-ink text-surface'
                     : 'border-line bg-surface-raised text-ink hover:bg-surface-sunken'

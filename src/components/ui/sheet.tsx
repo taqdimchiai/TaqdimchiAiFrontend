@@ -75,8 +75,19 @@ export function Sheet({
               <X aria-hidden="true" size={22} strokeWidth={2} />
             </button>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-4">{children}</div>
-          {footer && <div className="border-t border-line px-4 pt-3 pb-7 md:pb-4">{footer}</div>}
+          {/* Telefonda pastki chet iPhone uy chizigʻidan baland: footer boʻlsa — unda, boʻlmasa — mazmunda. */}
+          <div
+            className={`min-h-0 flex-1 overflow-y-auto px-2 pt-2 ${
+              footer ? 'pb-4' : 'pb-[max(1rem,env(safe-area-inset-bottom))] md:pb-4'
+            }`}
+          >
+            {children}
+          </div>
+          {footer && (
+            <div className="border-t border-line px-4 pt-3 pb-[max(1.75rem,env(safe-area-inset-bottom))] md:pb-4">
+              {footer}
+            </div>
+          )}
         </div>
       )}
     </dialog>

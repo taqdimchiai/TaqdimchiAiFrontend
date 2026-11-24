@@ -88,7 +88,7 @@ export function PlanView({
           </ol>
         </section>
 
-        <aside className="fixed inset-x-0 bottom-16 z-10 flex flex-col gap-1 bg-surface px-4 pt-3 pb-3 md:static md:w-80 md:shrink-0 md:gap-3.5 md:rounded-lg md:border md:border-line md:bg-surface-raised md:p-6">
+        <aside className="fixed inset-x-0 bottom-above-nav z-10 flex flex-col gap-1 bg-surface px-4 pt-3 pb-3 md:static md:w-80 md:shrink-0 md:gap-3.5 md:rounded-lg md:border md:border-line md:bg-surface-raised md:p-6">
           <h2 className="hidden text-h3 md:block">{t('deck.planReadyTitle')}</h2>
           <p className="hidden text-body text-ink-muted md:block">{t('deck.planReadyText')}</p>
           <Button className="min-h-14 md:min-h-13" disabled={writing} onClick={onDesign}>

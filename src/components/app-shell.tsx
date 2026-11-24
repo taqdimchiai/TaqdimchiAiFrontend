@@ -59,7 +59,7 @@ export function AppShell() {
         <SidebarAccount />
       </aside>
 
-      <main className="min-w-0 flex-1 px-4 pt-6 pb-28 md:px-10 md:pt-10 md:pb-10">
+      <main className="min-w-0 flex-1 px-4 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-10 md:pt-10 md:pb-10">
         <Outlet />
       </main>
 

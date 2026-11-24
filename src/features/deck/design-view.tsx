@@ -167,7 +167,7 @@ export function DesignView({
             <div className="px-4 pt-1 pb-4">{sheet !== 'extra' && extra()}</div>
           </details>
 
-          <div className="fixed inset-x-0 bottom-16 z-10 flex flex-col gap-2 border-t border-line bg-surface-raised px-4 pt-3 pb-3 md:static md:gap-3 md:rounded-lg md:border-0 md:bg-ink md:p-5 md:text-surface dark:md:bg-surface-sunken dark:md:text-ink">
+          <div className="fixed inset-x-0 bottom-above-nav z-10 flex flex-col gap-2 border-t border-line bg-surface-raised px-4 pt-3 pb-3 md:static md:gap-3 md:rounded-lg md:border-0 md:bg-ink md:p-5 md:text-surface dark:md:bg-surface-sunken dark:md:text-ink">
             <div className="hidden items-baseline justify-between gap-3 md:flex">
               <span className="text-caption text-surface/70 dark:text-ink-muted">
                 {purposeLabel(deck.purpose, t)} ·{' '}

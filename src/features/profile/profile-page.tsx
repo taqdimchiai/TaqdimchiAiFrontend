@@ -267,7 +267,7 @@ function Settings({ balance }: { balance: string }) {
             setTheme(next)
             pickTheme(next)
           }}
-          className="h-10 rounded-sm border border-line bg-surface-raised px-3 text-body text-ink"
+          className="h-11 rounded-sm border border-line-strong bg-surface-raised px-3 text-body text-ink"
         >
           {THEMES.map((value) => (
             <option key={value} value={value}>

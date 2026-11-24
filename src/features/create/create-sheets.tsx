@@ -43,7 +43,7 @@ function Option({
       <span
         aria-hidden="true"
         className={`size-5.5 shrink-0 rounded-pill ${
-          on ? 'border-7 border-brand bg-surface-raised' : 'border-2 border-line'
+          on ? 'border-7 border-brand bg-surface-raised' : 'border-2 border-line-strong'
         }`}
       />
     </button>
@@ -272,7 +272,7 @@ export function GradeSheet({
               className={`h-14 rounded-md text-h3 ${
                 on
                   ? 'border-2 border-brand bg-brand-soft text-brand-strong'
-                  : 'border border-line bg-surface-raised text-ink hover:bg-surface-sunken'
+                  : 'border border-line-strong bg-surface-raised text-ink hover:bg-surface-sunken'
               }`}
             >
               {grade}

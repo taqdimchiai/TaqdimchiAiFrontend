@@ -1,3 +1,4 @@
+import { ChevronLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { errorMessage } from '@/api/errors'
 import { TopupForm } from '@/components/topup-form'
@@ -18,7 +19,17 @@ export function BalancePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-220 flex-col gap-4 pb-32 md:gap-7 md:pb-0">
-      <h1 className="px-1 text-h2 md:px-0 md:text-h1">{t('balance.title')}</h1>
+      <header className="flex items-center gap-1">
+        {/* M_Hisob: telefonda profildan ochiladi; kompyuterda yon panel bor. */}
+        <Link
+          to="/profil"
+          aria-label={t('balance.back')}
+          className="-ml-2 flex size-12 items-center justify-center rounded-pill text-ink hover:bg-surface-sunken md:hidden"
+        >
+          <ChevronLeft aria-hidden="true" size={22} strokeWidth={2} />
+        </Link>
+        <h1 className="text-h3 md:text-h1">{t('balance.title')}</h1>
+      </header>
 
       {me.isPending ? (
         <div aria-hidden="true" className="h-32 animate-pulse rounded-lg bg-surface-sunken" />

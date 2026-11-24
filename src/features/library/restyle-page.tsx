@@ -69,7 +69,7 @@ function Restyle({ deck }: { deck: LibraryDeck }) {
           pickerClass="md:col-start-2 md:row-start-1 md:row-span-2"
         />
 
-        <div className="fixed inset-x-0 bottom-16 z-10 flex flex-col gap-2 border-t border-line bg-surface-raised px-4 pt-3 pb-3 md:static md:col-start-2 md:row-start-3 md:rounded-lg md:border md:p-5">
+        <div className="fixed inset-x-0 bottom-above-nav z-10 flex flex-col gap-2 border-t border-line bg-surface-raised px-4 pt-3 pb-3 md:static md:col-start-2 md:row-start-3 md:rounded-lg md:border md:p-5">
           {restyle.isError && (
             <p role="alert" className="text-caption text-danger">
               {errorMessage(restyle.error, t)}

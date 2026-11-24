@@ -191,7 +191,7 @@ function SearchField({ value, onSearch }: { value: string; onSearch: (text: stri
           window.clearTimeout(timer.current)
           timer.current = window.setTimeout(() => send(next), SEARCH_DELAY_MS)
         }}
-        className="min-h-12 w-full rounded-md border border-line bg-surface-raised pr-4 pl-11 text-body text-ink placeholder:text-ink-muted"
+        className="min-h-12 w-full rounded-md border border-line-strong bg-surface-raised pr-4 pl-11 text-body text-ink placeholder:text-ink-muted"
       />
     </form>
   )
@@ -266,8 +266,10 @@ function InProgressBanner({ deck }: { deck: WebDeckInProgress }) {
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1.5 md:gap-2">
         <span className="flex flex-col gap-0.5 md:flex-row md:justify-between md:gap-3">
+          {/* Telefonda "Tayyorlanmoqda" chiziq ostida turadi (M_Taqdimotlar) — sarlavhada faqat mavzu. */}
           <span className="truncate text-body-strong">
-            {t('library.inProgress', { topic: deck.topic })}
+            <span className="md:hidden">{deck.topic}</span>
+            <span className="max-md:hidden">{t('library.inProgress', { topic: deck.topic })}</span>
           </span>
           <span className="truncate text-caption text-brand-strong md:shrink-0">
             {planReady ? t('library.planReady') : progressText(step, deck.progress, t)}
@@ -279,6 +281,9 @@ function InProgressBanner({ deck }: { deck: WebDeckInProgress }) {
             className={`block h-full rounded-pill bg-brand ${planReady ? 'w-full' : 'w-1/3 animate-pulse'}`}
           />
         </span>
+        {!planReady && (
+          <span className="text-caption text-brand-strong md:hidden">{t('library.usualTime')}</span>
+        )}
       </span>
     </Link>
   )

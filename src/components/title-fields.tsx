@@ -33,7 +33,7 @@ export function TitleFields({
             placeholder={t(`profile.example.${field}`)}
             onChange={(event) => onChange(field, event.target.value)}
             onBlur={onBlur}
-            className="h-7 bg-transparent text-body text-ink placeholder:text-ink-muted md:h-12 md:rounded-md md:border md:border-line md:bg-surface-raised md:px-4"
+            className="h-7 bg-transparent text-body text-ink placeholder:text-ink-muted md:h-12 md:rounded-md md:border md:border-line-strong md:bg-surface-raised md:px-4"
           />
         </label>
       ))}

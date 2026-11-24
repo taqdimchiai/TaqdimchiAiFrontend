@@ -193,6 +193,9 @@ function PictureForm({
         <p className="-mt-2 px-1 text-caption text-ink-muted">{candidate.credit}</p>
       )}
 
+      <label className="-mb-2.5 px-1 text-caption text-ink-muted" htmlFor="picture-query">
+        {t('edit.pictureQuery')}
+      </label>
       <form
         className="flex gap-2"
         onSubmit={(event) => {
@@ -200,16 +203,13 @@ function PictureForm({
           another()
         }}
       >
-        <label className="sr-only" htmlFor="picture-query">
-          {t('edit.pictureQuery')}
-        </label>
         <input
           id="picture-query"
           type="text"
           value={query}
           maxLength={200}
           onChange={(event) => setQuery(event.target.value)}
-          className="h-13 min-w-0 flex-1 rounded-md border border-line bg-surface px-4 text-body text-ink"
+          className="h-13 min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-4 text-body text-ink"
         />
         <Button type="submit" variant="secondary" className="h-13" disabled={busy}>
           {t('edit.pictureAnother')}

@@ -234,7 +234,7 @@ function ReasonsForm({
           maxLength={FEEDBACK_COMMENT_MAX}
           placeholder={t('feedback.commentExample')}
           onChange={(event) => setComment(event.target.value)}
-          className="w-full resize-none rounded-md border border-line bg-surface px-4 py-3 text-body text-ink placeholder:text-ink-muted"
+          className="w-full resize-none rounded-md border border-line-strong bg-surface px-4 py-3 text-body text-ink placeholder:text-ink-muted"
         />
       </label>
 

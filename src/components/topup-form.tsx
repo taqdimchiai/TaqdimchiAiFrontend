@@ -11,7 +11,7 @@ type Amount = { kind: 'pack'; value: number } | { kind: 'own'; text: string }
 const choice = (on: boolean) =>
   on
     ? 'border-2 border-brand bg-brand-soft text-brand-strong'
-    : 'border border-line bg-surface-raised text-ink hover:bg-surface-sunken'
+    : 'border border-line-strong bg-surface-raised text-ink hover:bg-surface-sunken'
 
 /**
  * Hisobni toʻldirish: paket yoki oʻz summasi, toʻlov tizimi, "… orqali toʻlash".
@@ -88,6 +88,9 @@ function Form({
   const typed = amount.kind === 'own' ? Number.parseInt(amount.text, 10) : NaN
   const ownValid =
     Number.isFinite(typed) && typed >= options.min_amount && typed <= options.max_amount
+  const ownInvalid = amount.kind === 'own' && amount.text !== '' && !ownValid
+  // Koʻpidan oshsa — shuni aytamiz; aks holda doim "Kamida …" (Hisob maketi).
+  const ownTooMuch = ownInvalid && typed > options.max_amount
   const value = amount.kind === 'pack' ? amount.value : ownValid ? typed : null
   const busy = start.isPending || start.isSuccess
   const sheet = variant === 'sheet'
@@ -100,7 +103,7 @@ function Form({
 
   const ownField = custom && (!sheet || packages.length === 0) && (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={ownId} className="sr-only">
+      <label htmlFor={ownId} className="px-1 text-caption text-ink-muted">
         {t('topup.own')}
       </label>
       <input
@@ -108,27 +111,21 @@ function Form({
         type="text"
         inputMode="numeric"
         autoComplete="off"
-        placeholder={t('topup.ownPlaceholder')}
         aria-describedby={hintId}
-        aria-invalid={amount.kind === 'own' && amount.text !== '' && !ownValid}
+        aria-invalid={ownInvalid}
         value={amount.kind === 'own' ? amount.text : ''}
         onChange={(event) =>
           setAmount({ kind: 'own', text: event.target.value.replace(/\D/g, '').slice(0, 10) })
         }
-        className="min-h-13 w-full rounded-md border border-line bg-surface-raised px-4 text-body text-ink placeholder:text-ink-muted aria-invalid:border-danger md:max-w-80"
+        className="min-h-13 w-full rounded-md border border-line-strong bg-surface-raised px-4 text-body text-ink placeholder:text-ink-muted aria-invalid:border-danger md:max-w-80"
       />
       <span
         id={hintId}
-        className={`px-1 text-caption ${
-          amount.kind === 'own' && amount.text !== '' && !ownValid
-            ? 'text-danger'
-            : 'text-ink-muted'
-        }`}
+        className={`px-1 text-caption ${ownInvalid ? 'text-danger' : 'text-ink-muted'}`}
       >
-        {t('topup.range', {
-          min: formatSom(options.min_amount, t),
-          max: formatSom(options.max_amount, t),
-        })}
+        {ownTooMuch
+          ? t('topup.max', { max: formatSom(options.max_amount, t) })
+          : t('topup.min', { min: formatSom(options.min_amount, t) })}
       </span>
     </div>
   )
@@ -227,7 +224,7 @@ function Form({
         payBlock
       ) : (
         // M_Hisob: telefonda tugma pastki menyu ustida yopishgan; kompyuterda — joyida.
-        <div className="fixed inset-x-0 bottom-16 z-10 border-t border-line bg-surface-raised px-4 pt-3 pb-3 md:static md:border-0 md:bg-transparent md:p-0">
+        <div className="fixed inset-x-0 bottom-above-nav z-10 border-t border-line bg-surface-raised px-4 pt-3 pb-3 md:static md:border-0 md:bg-transparent md:p-0">
           {payBlock}
         </div>
       )}

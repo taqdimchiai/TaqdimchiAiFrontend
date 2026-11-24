@@ -119,7 +119,7 @@ function Editor({ deckId, view }: { deckId: string; view: DeckTextView }) {
         </div>
 
         {/* Telefonda pastda qotgan panel, kompyuterda sarlavha oʻngida — bitta primary tugma. */}
-        <div className="fixed inset-x-0 bottom-16 z-10 flex flex-col gap-1.5 border-t border-line bg-surface-raised px-4 pt-3 pb-3 md:static md:flex-row md:items-center md:gap-2 md:border-0 md:bg-transparent md:p-0">
+        <div className="fixed inset-x-0 bottom-above-nav z-10 flex flex-col gap-1.5 border-t border-line bg-surface-raised px-4 pt-3 pb-3 md:static md:flex-row md:items-center md:gap-2 md:border-0 md:bg-transparent md:p-0">
           <span className="text-caption text-ink-muted max-md:hidden">
             {t('edit.changes', { n: count })}
           </span>
@@ -394,7 +394,7 @@ function TextField({
         onChange={(event) => onChange(text.path, event.target.value)}
         className={`field-sizing-content min-h-12 resize-none rounded-md bg-surface-raised px-4 py-3 text-ink ${
           strong ? 'text-body-strong' : 'text-body'
-        } ${invalid ? 'border-2 border-danger' : 'border border-line'}`}
+        } ${invalid ? 'border-2 border-danger' : 'border border-line-strong'}`}
       />
       {invalid && (
         <span
@@ -428,7 +428,7 @@ function PictureRow({
         type="button"
         onClick={onOpen}
         className={`flex min-h-16 items-center gap-3 rounded-md bg-surface-raised py-2 pr-3 pl-2 text-left text-ink hover:bg-surface-sunken ${
-          invalid ? 'border-2 border-danger' : 'border border-line'
+          invalid ? 'border-2 border-danger' : 'border border-line-strong'
         }`}
       >
         <PictureFrame picture={picture} alt="" className="h-12 w-16 shrink-0 rounded-sm" />
