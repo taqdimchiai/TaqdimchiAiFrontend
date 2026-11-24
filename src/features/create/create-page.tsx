@@ -273,7 +273,7 @@ function CreateForm({
         className="flex flex-col gap-5"
       >
         <div
-          className={`flex flex-col rounded-lg bg-surface-raised ${
+          className={`flex flex-col rounded-lg bg-surface-raised ring-brand-soft transition-shadow has-[textarea:focus-visible]:ring-4 ${
             visibleVerdict?.outcome === 'refused'
               ? 'border-2 border-danger'
               : 'border-2 border-brand'
@@ -306,7 +306,7 @@ function CreateForm({
                   onChange={(event) => setTopic(event.target.value)}
                   onBlur={checkOnLeave}
                   aria-invalid={visibleVerdict?.outcome === 'refused' || undefined}
-                  className={`resize-none bg-transparent px-4 pb-2 text-ink placeholder:text-ink-muted md:px-6 ${
+                  className={`resize-none bg-transparent px-4 pb-2 focus-visible:outline-none text-ink placeholder:text-ink-muted md:px-6 ${
                     fromDocument
                       ? 'pt-1 text-body'
                       : 'pt-4 text-body md:pt-6 md:text-h3 md:font-normal'
