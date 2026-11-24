@@ -35,6 +35,9 @@ export const uz = {
   'notFound.home': 'Bosh sahifaga',
 
   'session.restoring': 'Sessiya tiklanmoqda',
+  'session.expiredTitle': 'Qayta kiring',
+  'session.expiredText':
+    'Xavfsizlik uchun sessiya tugadi. Yozganlaringiz saqlangan — kirgandan keyin shu yerga qaytasiz.',
 
   'login.heroTitle': 'Taqdimotni AI bilan tayyorlang',
   'login.heroLead':
@@ -158,7 +161,12 @@ export const uz = {
   'create.addMaterial': 'Material qoʻshish',
   'create.optional': 'ixtiyoriy',
   'create.pickFile': 'Faylni tanlang',
-  'create.fileHint': '.docx yoki .pdf · skan emas',
+  'create.fileHint': '.docx yoki matnli .pdf · 20 MB gacha',
+  'create.fileTelegram':
+    'Fayl Telegramʼda boʻlsa, avval uni telefonga saqlang, keyin «Fayllar»dan tanlang.',
+  'create.noFile': 'Fayl yoʻqmi? Mavzuni oʻzim yozaman',
+  'create.noFileLead':
+    'Himoya va hisobot ishingiz faylidan tuziladi. Faylsiz taqdimot uchun boshqa janrni tanlang.',
   'create.workLead': 'Mavzu va rejani fayldan olamiz.',
   'create.uploading': 'Yuklanmoqda',
   'create.fileRead': 'Oʻqildi',
@@ -169,9 +177,11 @@ export const uz = {
   'create.fileUnreadableHelp':
     'Bu fayldan matn oʻqib boʻlmadi (skan yoki parolli). Ishingizning Word (.docx) nusxasini yoki matnli PDFʼni yuklang.',
   'create.fileTooBig': 'Fayl juda katta',
-  'create.fileTooBigHelp': 'Rasmlarsiz nusxasini yoki faqat matnni .docx qilib yuklang.',
+  'create.fileTooBigHelp':
+    'Fayl 20 MB dan oshmasligi kerak. Rasmlarsiz nusxasini yoki faqat matnni .docx qilib yuklang.',
   'create.fileFormat': 'Bu format qabul qilinmaydi',
-  'create.fileFormatHelp': 'Faqat .docx yoki .pdf fayl yuklash mumkin.',
+  'create.fileFormatHelp':
+    'Faqat .docx yoki .pdf fayl yuklash mumkin. Wordʼda «Saqlash» → .docx tanlang.',
   'create.submit': 'Reja tuzish',
   'create.purposeTitle': 'Taqdimot nima uchun?',
   'create.purposeLead': 'Bir necha savol. Qolganini profilingizdan olamiz.',

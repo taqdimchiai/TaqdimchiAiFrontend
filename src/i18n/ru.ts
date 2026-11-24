@@ -32,6 +32,9 @@ export const ru = {
   'notFound.home': 'На главную',
 
   'session.restoring': 'Восстанавливаем сессию',
+  'session.expiredTitle': 'Войдите снова',
+  'session.expiredText':
+    'Сессия завершилась ради безопасности. Всё написанное сохранено — после входа вы вернётесь сюда.',
 
   'login.heroTitle': 'Готовьте презентации с AI',
   'login.heroLead':
@@ -155,7 +158,12 @@ export const ru = {
   'create.addMaterial': 'Добавить материал',
   'create.optional': 'необязательно',
   'create.pickFile': 'Выберите файл',
-  'create.fileHint': '.docx или .pdf · не скан',
+  'create.fileHint': '.docx или текстовый .pdf · до 20 МБ',
+  'create.fileTelegram':
+    'Если файл в Telegram, сначала сохраните его на телефон, затем выберите в «Файлах».',
+  'create.noFile': 'Нет файла? Напишу тему сам',
+  'create.noFileLead':
+    'Защита и отчёт строятся по файлу работы. Для презентации без файла выберите другой жанр.',
   'create.workLead': 'Тему и план возьмём из файла.',
   'create.uploading': 'Загружаем',
   'create.fileRead': 'Прочитан',
@@ -166,9 +174,11 @@ export const ru = {
   'create.fileUnreadableHelp':
     'Из этого файла не удалось прочитать текст (скан или пароль). Загрузите Word (.docx) или текстовый PDF.',
   'create.fileTooBig': 'Файл слишком большой',
-  'create.fileTooBigHelp': 'Загрузите копию без картинок или только текст в .docx.',
+  'create.fileTooBigHelp':
+    'Файл должен быть не больше 20 МБ. Загрузите копию без картинок или только текст в .docx.',
   'create.fileFormat': 'Этот формат не подходит',
-  'create.fileFormatHelp': 'Можно загрузить только .docx или .pdf.',
+  'create.fileFormatHelp':
+    'Можно загрузить только .docx или .pdf. В Word выберите «Сохранить как» → .docx.',
   'create.submit': 'Составить план',
   'create.purposeTitle': 'Для чего презентация?',
   'create.purposeLead': 'Всего несколько вопросов. Остальное возьмём из профиля.',

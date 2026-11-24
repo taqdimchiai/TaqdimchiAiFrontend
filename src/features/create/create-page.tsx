@@ -38,7 +38,7 @@ import {
 import { PriceList, SummaryCard } from './create-summary'
 import { clearDraft, loadDraft, saveDraft, type CreateDraft } from './draft'
 import { isAcceptedFile, problemOf, type Source, type SourceProblem } from './source'
-import { FileInput, SourceDrop, SourceRow } from './source-field'
+import { FileInput, NoFileHelp, SourceDrop, SourceRow } from './source-field'
 import {
   choiceFor,
   DEFENCES,
@@ -128,6 +128,8 @@ function CreateWizard({
   const [aiImages, setAiImages] = useState(false)
   const [sheet, setSheet] = useState<SheetName | null>(null)
   const [subscribeMissing, setSubscribeMissing] = useState(false)
+  // «Fayl yoʻqmi?» — himoya/hisobot faylsiz boʻlmaydi (`needs_document`): janr tanloviga qaytamiz.
+  const [noFile, setNoFile] = useState(false)
   // Ochilganda saqlangan qoralama — taklif qilinadi; javob berilguncha ustiga yozilmaydi.
   const [draftOffer, setDraftOffer] = useState(() => loadDraft(me.id))
 
@@ -240,6 +242,13 @@ function CreateWizard({
   const removeSource = () => {
     setSource(null)
     setProblem(null)
+  }
+
+  const writeTopicInstead = () => {
+    removeSource()
+    setPurpose(null)
+    setNoFile(true)
+    setStep('purpose')
   }
 
   /** `POST /topics/check`; tekshiruv ishlamasa — matn yozilganidek (`failed`). */
@@ -424,7 +433,7 @@ function CreateWizard({
           <StepHeading
             ref={heading}
             title={t('create.purposeTitle')}
-            lead={t('create.purposeLead')}
+            lead={noFile ? t('create.noFileLead') : t('create.purposeLead')}
           />
           <PurposeStep
             purposes={purposes}
@@ -432,6 +441,7 @@ function CreateWizard({
             value={purpose}
             onPick={(key) => {
               setDraftOffer(null)
+              setNoFile(false)
               setPurpose(key)
               advance('purpose', key)
             }}
@@ -460,7 +470,11 @@ function CreateWizard({
 
       {current === 'topic' && fromDocument && (
         <>
-          <StepHeading ref={heading} title={t('create.headingWork')} lead={t('create.workLead')} />
+          <StepHeading
+            ref={heading}
+            title={t('create.headingWork')}
+            lead={problem && !source ? t('create.fileHint') : t('create.workLead')}
+          />
           {source ? (
             <div className="flex flex-col gap-3 rounded-lg border-2 border-brand bg-surface-raised p-3 md:p-5">
               {fileRow}
@@ -480,7 +494,10 @@ function CreateWizard({
               </span>
             </div>
           ) : (
-            (fileRow ?? <SourceDrop onPick={openFile} />)
+            <>
+              {fileRow ?? <SourceDrop onPick={openFile} />}
+              {!pending && <NoFileHelp telegram={Boolean(problem)} onWrite={writeTopicInstead} />}
+            </>
           )}
           <NextButton phone disabled={!topicReady || busy} onClick={() => void leaveTopic()} />
         </>

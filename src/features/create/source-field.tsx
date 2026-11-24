@@ -116,6 +116,26 @@ export function SourceRow({
   )
 }
 
+/**
+ * N_FaylXato pasti: Telegram'dagi faylni qanday tanlash (xatodan keyin) va
+ * «Fayl yoʻqmi?» — faylsiz janrga oʻtish.
+ */
+export function NoFileHelp({ telegram, onWrite }: { telegram: boolean; onWrite: () => void }) {
+  const t = useT()
+  return (
+    <div className="flex flex-col gap-1 px-1">
+      {telegram && <p className="text-caption text-ink-muted">{t('create.fileTelegram')}</p>}
+      <button
+        type="button"
+        onClick={onWrite}
+        className="min-h-11 self-center text-body-strong text-brand-strong md:self-start"
+      >
+        {t('create.noFile')}
+      </button>
+    </div>
+  )
+}
+
 /** Fayl hali yoʻq (N_Himoya "boʻsh" holati): katta tanlash maydoni. */
 export function SourceDrop({ onPick }: { onPick: () => void }) {
   const t = useT()

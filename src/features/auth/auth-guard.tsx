@@ -3,9 +3,14 @@ import { errorMessage } from '@/api/errors'
 import { Button } from '@/components/ui/button'
 import { PageSkeleton } from '@/components/page-skeleton'
 import { useT } from '@/i18n'
+import { loginUrl } from './return-path'
+import { SessionExpiredSheet } from './session-expired-sheet'
 import { useRestoreSession, useSessionStatus } from './use-session'
 
-/** Himoyalangan route'lar: kirmagan foydalanuvchi `/kirish` ga, qaytish manzili bilan. */
+/**
+ * Himoyalangan route'lar: kirmagan foydalanuvchi `/kirish?keyin=…` ga.
+ * Sessiya ish paytida tugasa — sahifa qoladi, ustida «Qayta kiring» oynasi.
+ */
 export function AuthGuard() {
   const t = useT()
   const location = useLocation()
@@ -13,7 +18,7 @@ export function AuthGuard() {
   const restore = useRestoreSession(status)
 
   if (status === 'signed-out') {
-    return <Navigate to="/kirish" replace state={{ from: location }} />
+    return <Navigate to={loginUrl(`${location.pathname}${location.search}`)} replace />
   }
 
   if (status === 'restoring') {
@@ -28,5 +33,10 @@ export function AuthGuard() {
     return <PageSkeleton label={t('session.restoring')} />
   }
 
-  return <Outlet />
+  return (
+    <>
+      <Outlet />
+      <SessionExpiredSheet open={status === 'expired'} />
+    </>
+  )
 }

@@ -97,15 +97,28 @@ describe('request', () => {
     expect(refreshes).toHaveLength(1)
   })
 
-  it('signs out when the refresh is refused', async () => {
+  it('marks a working session expired when the refresh is refused', async () => {
     tokenStore.set(tokens(1))
     fetchMock
       .mockResolvedValueOnce(json(401, {}))
       .mockResolvedValueOnce(json(401, { detail: 'not signed in' }))
 
     await expect(request('/me')).rejects.toBeInstanceOf(ApiError)
-    expect(tokenStore.getStatus()).toBe('signed-out')
+    expect(tokenStore.getStatus()).toBe('expired')
     expect(tokenStore.getRefresh()).toBeNull()
+
+    // Keyingi 401 lar oynani yopmaydi: qayta kirishgacha `expired`.
+    fetchMock.mockResolvedValueOnce(json(401, {}))
+    await expect(request('/me')).rejects.toBeInstanceOf(ApiError)
+    expect(tokenStore.getStatus()).toBe('expired')
+  })
+
+  it('signs out when the refresh is refused while restoring', async () => {
+    localStorage.setItem('taqdimchi.refresh', 'refresh-1')
+    fetchMock.mockResolvedValueOnce(json(401, { detail: 'not signed in' }))
+
+    expect(await refreshSession()).toBe(false)
+    expect(tokenStore.getStatus()).toBe('signed-out')
   })
 
   it('refreshes ahead when the access token is about to expire', async () => {

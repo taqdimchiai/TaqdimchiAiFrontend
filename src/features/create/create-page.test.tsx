@@ -294,6 +294,21 @@ describe('CreatePage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(uz('create.fileFormat'))
     expect(sent('POST /api/v1/sources')).toHaveLength(0)
+    expect(screen.getByText(uz('create.fileTelegram'))).toBeInTheDocument()
+  })
+
+  it('sends a writer without a file back to the genres', async () => {
+    serve()
+    renderCreate()
+
+    await pickPurpose(uz('purpose.himoya_bmi'))
+    await screen.findByRole('heading', { name: uz('create.headingWork') })
+    fireEvent.click(screen.getByRole('button', { name: uz('create.noFile') }))
+
+    expect(
+      await screen.findByRole('heading', { name: uz('create.purposeTitle') }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(uz('create.noFileLead'))).toBeInTheDocument()
   })
 
   it('asks to join the channel on not_subscribed and checks again', async () => {

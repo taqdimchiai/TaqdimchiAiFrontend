@@ -1,12 +1,13 @@
 import { Send, Sparkle } from 'lucide-react'
 import { useState } from 'react'
-import { Navigate, useLocation, type Location } from 'react-router-dom'
+import { Navigate, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@/api/errors'
 import { Logo } from '@/components/logo'
 import { SlidesMotif } from '@/components/slides-motif'
 import { Button } from '@/components/ui/button'
 import { useT, type MessageKey } from '@/i18n'
 import { safeExternalUrl } from '@/lib/external-url'
+import { RETURN_PARAM, safeReturnPath } from './return-path'
 import { useLoginPoll, useLoginStart } from './use-login'
 import { useSessionStatus } from './use-session'
 
@@ -23,12 +24,11 @@ const STEPS: readonly MessageKey[] = ['login.stepOpen', 'login.stepConfirm', 'lo
  */
 export function LoginPage() {
   const t = useT()
-  const location = useLocation()
+  const [params] = useSearchParams()
   const status = useSessionStatus()
 
   if (status === 'signed-in') {
-    const from = (location.state as { from?: Location } | null)?.from
-    return <Navigate to={from ? `${from.pathname}${from.search}` : '/'} replace />
+    return <Navigate to={safeReturnPath(params.get(RETURN_PARAM))} replace />
   }
 
   return (

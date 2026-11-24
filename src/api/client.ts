@@ -65,12 +65,14 @@ async function parseBody(response: Response): Promise<unknown> {
 let refreshInFlight: Promise<boolean> | null = null
 
 export function refreshSession(): Promise<boolean> {
+  // Token yoʻq boʻlsa promise yaratilmaydi: aks holda `finally` qiymat berilishidan
+  // oldin ishlab, tugagan promise `refreshInFlight` da qolib ketadi.
+  const refreshToken = tokenStore.getRefresh()
+  if (!refreshToken) {
+    tokenStore.end()
+    return Promise.resolve(false)
+  }
   refreshInFlight ??= (async () => {
-    const refreshToken = tokenStore.getRefresh()
-    if (!refreshToken) {
-      tokenStore.clear()
-      return false
-    }
     try {
       const response = await fetch(buildUrl('/auth/refresh'), {
         method: 'POST',
@@ -79,8 +81,8 @@ export function refreshSession(): Promise<boolean> {
       })
       if (!response.ok) {
         // Token rad etildi — sessiya tugadi. 5xx/429 da ham qayta urinmaymiz:
-        // foydalanuvchi /kirish da qaytadan kiradi.
-        tokenStore.clear()
+        // foydalanuvchi qaytadan kiradi (kirgan boʻlsa — «Qayta kiring» oynasi).
+        tokenStore.end()
         return false
       }
       tokenStore.set((await response.json()) as WebTokens)
@@ -134,7 +136,7 @@ async function sendAuthed(path: string, options: RequestOptions): Promise<Respon
 
   const refreshed = await refreshSession()
   if (!refreshed) {
-    tokenStore.clear()
+    tokenStore.end()
     return response
   }
   return send(path, options)

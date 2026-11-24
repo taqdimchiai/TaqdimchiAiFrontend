@@ -24,7 +24,7 @@ function renderLogin(from?: string) {
     ],
     {
       initialEntries: [
-        { pathname: '/kirish', state: from ? { from: { pathname: from, search: '' } } : null },
+        { pathname: '/kirish', search: from ? `?keyin=${encodeURIComponent(from)}` : '' },
       ],
     },
   )

@@ -9,8 +9,12 @@ import type { WebTokens } from './types'
  */
 const REFRESH_KEY = 'taqdimchi.refresh'
 
-/** `restoring` — refresh token bor, access hali olinmagan (ilova ochilishi). */
-export type SessionStatus = 'restoring' | 'signed-in' | 'signed-out'
+/**
+ * `restoring` — refresh token bor, access hali olinmagan (ilova ochilishi).
+ * `expired` — ishlab turgan sessiyani backend rad etdi: sahifa joyida qoladi,
+ * ustida «Qayta kiring» oynasi (N_GenXato «sessiya»).
+ */
+export type SessionStatus = 'restoring' | 'signed-in' | 'signed-out' | 'expired'
 
 let accessToken: string | null = null
 /** `Date.now()` shkalasida access tugaydigan payt. */
@@ -60,6 +64,24 @@ export const tokenStore = {
     accessExpiresAt = 0
     writeRefresh(null)
     status = 'signed-out'
+    emit()
+  },
+
+  /**
+   * Refresh rad etildi. Kirgan foydalanuvchi uchun — `expired` (yozganlari ekranda
+   * qoladi); ilova ochilayotgan boʻlsa — oddiy `signed-out`. `expired` dan keyingi
+   * 401 lar uni `signed-out` ga tushirmaydi: oyna qayta kirishgacha turadi.
+   */
+  end() {
+    if (status !== 'signed-in' && status !== 'expired') {
+      tokenStore.clear()
+      return
+    }
+    accessToken = null
+    accessExpiresAt = 0
+    writeRefresh(null)
+    if (status === 'expired') return
+    status = 'expired'
     emit()
   },
 
