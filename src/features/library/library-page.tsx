@@ -18,7 +18,7 @@ import { SlidesMotif } from '@/components/slides-motif'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/i18n'
 import { usePurposes } from '@/lib/catalog'
-import { stepText } from '@/lib/labels'
+import { progressText } from '@/lib/labels'
 import { useMe } from '@/lib/me'
 import { DeckActionsSheet, DeckThumb, HandEditedBadge } from './deck-actions'
 import { genreChips, genreLabel, purposesOf } from './filters'
@@ -270,7 +270,7 @@ function InProgressBanner({ deck }: { deck: WebDeckInProgress }) {
             {t('library.inProgress', { topic: deck.topic })}
           </span>
           <span className="truncate text-caption text-brand-strong md:shrink-0">
-            {planReady ? t('library.planReady') : stepText(step, t)}
+            {planReady ? t('library.planReady') : progressText(step, deck.progress, t)}
           </span>
         </span>
         {/* Nechanchi slayd ekanini API aytmaydi — chiziq faqat "ishlayapti" belgisi. */}

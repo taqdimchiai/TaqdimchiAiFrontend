@@ -1,4 +1,4 @@
-import type { DeckLanguage, Purpose } from '@/api/types'
+import type { DeckLanguage, Purpose, WebJobProgress } from '@/api/types'
 import type { MessageKey, TFunction } from '@/i18n'
 
 /** `api-docs.json` dagi `Purpose` enum. */
@@ -69,4 +69,18 @@ export function stepText(step: string | null | undefined, t: TFunction): string 
   }
   const key = step ? known[step] : undefined
   return t(key ?? 'step.unknown')
+}
+
+/** Bosqich matni; matn yozilayotganda qaysi slayd ekani bilan: «7-slayd yozilmoqda · 7/12» (#298). */
+export function progressText(
+  step: string | null | undefined,
+  progress: WebJobProgress | null | undefined,
+  t: TFunction,
+): string {
+  const slide = progress?.slide
+  const slides = progress?.slides
+  if (step === 'step_writing' && slide && slides) {
+    return t('step.writingSlide', { slide: Math.min(slide, slides), slides })
+  }
+  return stepText(step, t)
 }

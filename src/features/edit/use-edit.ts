@@ -15,7 +15,7 @@ export function useDeckText(deckId: string) {
 }
 
 /**
- * `PUT /library/{id}/text` — yangi bepul taqdimot (`WebQueued.deck_id`).
+ * `PUT /library/{id}/text` — taqdimotning yangi bepul versiyasi (`WebQueued.deck_id`, #302).
  * Titul varagʻi profil boʻlib saqlanadi, shuning uchun `me` ham qayta oʻqiladi.
  */
 export function useSaveText(deckId: string) {

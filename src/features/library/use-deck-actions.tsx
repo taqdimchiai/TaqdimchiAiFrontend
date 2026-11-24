@@ -12,11 +12,15 @@ import { usePdf, useRemoveDeck, type LibraryDeck } from './use-library'
 
 export const isPdf = (deck: LibraryDeck) => deck.output_format === 'pdf'
 
-/** Bepul variant navbatga tushdi — yangi taqdimot `/taqdimot/:id` da, rejasiz kuzatiladi. */
+/**
+ * Bepul variant — taqdimotning yangi versiyasi (#302) `/taqdimot/:id` da, rejasiz kuzatiladi.
+ * `queued: false` + `deck_id` — bu koʻrinish allaqachon bor: oʻsha tayyor versiya ochiladi.
+ * `openExisting: false` (PDF) — tayyorini ochmaydi, chaqiruvchi xabar koʻrsatadi.
+ */
 export function useOpenVariant() {
   const navigate = useNavigate()
-  return (queued: WebQueued) => {
-    if (!queued.queued || !queued.deck_id) return false
+  return (queued: WebQueued, { openExisting = true }: { openExisting?: boolean } = {}) => {
+    if (!queued.deck_id || (!queued.queued && !openExisting)) return false
     // `fast` — DeckPage reja bosqichini kutmaydi, "tayyorlanmoqda" ni koʻrsatadi.
     void navigate(`/taqdimot/${queued.deck_id}`, { state: { fast: true } })
     return true
@@ -83,7 +87,8 @@ export function useDeckActions(deck: LibraryDeck, { onRemoved }: { onRemoved?: (
     reset()
     pdf.mutate(undefined, {
       onSuccess: (queued) => {
-        if (!openVariant(queued)) setNotice('library.pdfSame')
+        // PDF — versiyaning fayli; tayyorining sahifasi .pptx beradi, PDF esa chatda.
+        if (!openVariant(queued, { openExisting: false })) setNotice('library.pdfSame')
       },
       onError: setProblem,
     })

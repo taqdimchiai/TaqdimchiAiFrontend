@@ -45,7 +45,7 @@ export function useRemoveDeck(deckId: string) {
   })
 }
 
-/** restyle / pdf — yangi bepul taqdimot (`WebQueued.deck_id`), `/taqdimot/:id` da kuzatiladi. */
+/** restyle / pdf — taqdimotning bepul versiyasi yoki fayli (`WebQueued.deck_id`, #302), `/taqdimot/:id` da kuzatiladi. */
 function useVariant<Args>(run: (args: Args) => Promise<WebQueued>) {
   const queryClient = useQueryClient()
   return useMutation({

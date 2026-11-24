@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { useT, type MessageKey } from '@/i18n'
 import { downloadDeck } from '@/lib/download'
 import { formatSom } from '@/lib/format'
-import { purposeLabel, slidesLabel, stepText } from '@/lib/labels'
+import { progressText, purposeLabel, slidesLabel } from '@/lib/labels'
 import { Spark } from './deck-parts'
 import { useCancel, useRetry } from './use-deck'
 
@@ -59,7 +59,11 @@ export function WorkingView({ deck }: { deck: WebGeneration }) {
         <div role="status" className="flex flex-col gap-1">
           <p className="inline-flex items-center gap-2 text-h3">
             <Spark className="size-4" />
-            {stepText(deck.status === 'rendering' ? 'rendering' : deck.progress?.step, t)}
+            {progressText(
+              deck.status === 'rendering' ? 'rendering' : deck.progress?.step,
+              deck.progress,
+              t,
+            )}
           </p>
           <p className="text-caption text-ink-muted">{t('deck.workingNote')}</p>
         </div>

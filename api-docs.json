@@ -2845,6 +2845,28 @@
             "type": "array",
             "title": "Titles"
           },
+          "slide": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slide"
+          },
+          "slides": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slides"
+          },
           "failed": {
             "anyOf": [
               {
@@ -2864,7 +2886,7 @@
         },
         "type": "object",
         "title": "WebJobProgress",
-        "description": "What a site job has said so far — written by the worker, read by the page.\n\n`step` is a key (`step_planning`, `rendering`…) for the site to word;\n`titles` are the slide titles as the plan streams in; `failed` is an\n`error_kind`, with `outline_kept` saying whether a retry is free."
+        "description": "What a site job has said so far — written by the worker, read by the page.\n\n`step` is a key (`step_planning`, `rendering`…) for the site to word;\n`titles` are the slide titles as the plan streams in; `failed` is an\n`error_kind`, with `outline_kept` saying whether a retry is free.\n\n`slides` is how many slides the deck has, where the step knows it\n(`step_writing`, `step_drawing`, `rendering`), and `slide` the one being\nworked on, from 1 — only while the text is written (`step_writing`),\nsince pictures are drawn and the file is put together all at once. Both\nare null at any other step; the same object is the library's\n`in_progress` and `GET /decks/{id}`."
       },
       "WebLanguage": {
         "properties": {

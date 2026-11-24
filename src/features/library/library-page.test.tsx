@@ -286,6 +286,14 @@ describe('LibraryDeckPage', () => {
     expect(await screen.findByText(uz('library.pdfSame'))).toBeInTheDocument()
   })
 
+  it('stays put when the deck already has its PDF', async () => {
+    serve({ 'POST /library/deck-1/pdf': () => json(200, { queued: false, deck_id: 'deck-1' }) })
+    const router = renderAt('/taqdimotlar/deck-1')
+    fireEvent.click(await screen.findByRole('button', { name: uz('library.pdf') }))
+    expect(await screen.findByText(uz('library.pdfSame'))).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/taqdimotlar/deck-1')
+  })
+
   it('offers the defence questions only for a defence', async () => {
     serve({})
     renderAt('/taqdimotlar/deck-1')
@@ -312,6 +320,14 @@ describe('RestylePage', () => {
     fireEvent.click(make)
     await waitFor(() => expect(router.state.location.pathname).toBe('/taqdimot/deck-3'))
     expect(sent('POST', '/library/deck-1/restyle')[0]?.body).toEqual({ template: 'nur' })
+  })
+
+  it('opens the version the deck already has in that template', async () => {
+    serve({ 'POST /library/deck-1/restyle': () => json(200, { queued: false, deck_id: 'deck-0' }) })
+    const router = renderAt('/taqdimotlar/deck-1/dizayn')
+    fireEvent.click(await screen.findByRole('radio', { name: 'Nur' }))
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(uz('restyle.make')) }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/taqdimot/deck-0'))
   })
 })
 

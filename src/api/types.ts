@@ -233,6 +233,10 @@ export interface WebJobProgress {
   step?: string | null
   step_args?: Record<string, number | string>
   titles?: string[]
+  /** Yozilayotgan slayd, 1 dan — faqat `step_writing` da; boshqa bosqichda `null`. */
+  slide?: number | null
+  /** Slaydlar soni — `step_writing`, `step_drawing`, `rendering` da; aks holda `null`. */
+  slides?: number | null
   /** `error_kind`. */
   failed?: string | null
   /** `true` — qayta urinish bepul. */
@@ -315,8 +319,12 @@ export interface WebRestyle {
 }
 
 export interface WebQueued {
-  /** `false` — oʻzgarish yoʻq. */
+  /** `false` — hech narsa chizilmaydi: oʻzgarish yoʻq yoki bu koʻrinish allaqachon bor (#302). */
   queued: boolean
+  /**
+   * Taqdimot **versiyasi** id'si (#302) — `GET /decks/{id}` va `/library/{id}` shu bilan ishlaydi.
+   * `queued: false` boʻlsa ham kelishi mumkin — oʻsha koʻrinishdagi tayyor versiya.
+   */
   deck_id?: string | null
 }
 
