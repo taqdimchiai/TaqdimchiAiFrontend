@@ -510,6 +510,11 @@ export const ru = {
   'payment.gateway': 'платёжной системы',
   'payment.amount': 'Сумма: {amount}',
   'payment.reopen': 'Открыть страницу оплаты снова',
+  'payment.check': 'Проверить статус',
+  'payment.paidTextChoice':
+    'Ваш выбор сохранён: {slides} · дизайн «{template}» · {total}. Деньги спишутся, когда файл будет готов.',
+  'payment.start': 'Начать подготовку',
+  'payment.changeDesign': 'Изменить дизайн',
   'payment.paidTitle': 'Баланс пополнен',
   'payment.paidText': 'Деньги зачислены. Счёт общий с ботом.',
   'payment.paidTextDeck': 'План сохранён — продолжите подготовку презентации.',

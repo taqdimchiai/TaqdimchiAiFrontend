@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { tokenStore } from '@/api/token-store'
-import type { WebMe, WebTopup, WebTopupOptions, WebTransaction } from '@/api/types'
+import type { WebGeneration, WebMe, WebTopup, WebTopupOptions, WebTransaction } from '@/api/types'
 import { I18nProvider, translate } from '@/i18n'
 import { leave } from '@/lib/external-url'
 import { readPendingTopup, savePendingTopup } from '@/lib/topup'
@@ -114,6 +114,14 @@ function renderAt(entry: string) {
   return router
 }
 
+/** Tugma soʻrov tugaguncha `disabled` — yoqilganini kutib bosamiz. */
+async function clickWhenEnabled(name: string) {
+  const button = await screen.findByRole('button', { name })
+  await waitFor(() => expect(button).toBeEnabled())
+  fireEvent.click(button)
+  return button
+}
+
 const leaveTo = vi.fn<(url: string) => void>()
 
 beforeEach(() => {
@@ -152,7 +160,7 @@ describe('BalancePage', () => {
 
     await waitFor(() => expect(leaveTo).toHaveBeenCalledWith('https://checkout.example/pay/1'))
     expect(sent('POST', '/topups')[0]!.body).toEqual({ amount: 25000, provider: 'click' })
-    expect(readPendingTopup()).toEqual({ orderId: 'order-1', returnTo: null })
+    expect(readPendingTopup()).toEqual({ orderId: 'order-1', returnTo: null, deck: null })
     // Sahifa ketayotganda ikkinchi buyurtma ketmasin.
     expect(pay).toBeDisabled()
   })
@@ -219,7 +227,7 @@ describe('PaymentPage', () => {
   })
 
   it('waits for the webhook and then leads back to the deck', async () => {
-    savePendingTopup({ orderId: 'order-1', returnTo: '/taqdimot/deck-1' })
+    savePendingTopup({ orderId: 'order-1', returnTo: '/taqdimot/deck-1', deck: null })
     let status = 'created'
     serve({ 'GET /topups/order-1': () => json(200, topup(status)) })
     renderAt('/balans/tolov')
@@ -244,7 +252,7 @@ describe('PaymentPage', () => {
   }, 10000)
 
   it('offers another try when the payment did not go through', async () => {
-    savePendingTopup({ orderId: 'order-1', returnTo: null })
+    savePendingTopup({ orderId: 'order-1', returnTo: null, deck: null })
     serve({ 'GET /topups/order-1': () => json(200, topup('cancelled')) })
     renderAt('/balans/tolov')
     expect(await screen.findByText(uz('payment.failTitle'))).toBeInTheDocument()
@@ -260,7 +268,107 @@ describe('PaymentPage', () => {
       'taqdimchi.topup',
       JSON.stringify({ orderId: 'order-1', returnTo: '//evil.example' }),
     )
-    expect(readPendingTopup()).toEqual({ orderId: 'order-1', returnTo: null })
+    expect(readPendingTopup()).toEqual({ orderId: 'order-1', returnTo: null, deck: null })
+  })
+
+  it('keeps only known design choices for a stored deck', () => {
+    sessionStorage.setItem(
+      'taqdimchi.topup',
+      JSON.stringify({
+        orderId: 'order-1',
+        returnTo: '/taqdimot/deck-1',
+        deck: { id: 'deck-1', choice: { template: 'davlat', density: 'koʻp', evil: 1 } },
+      }),
+    )
+    expect(readPendingTopup()?.deck).toEqual({ id: 'deck-1', choice: { template: 'davlat' } })
+  })
+
+  const outline = {
+    id: 'deck-1',
+    status: 'outline_ready',
+    topic: 'Fotosintez',
+    purpose: 'erkin',
+    language: 'uz',
+    slide_count: 10,
+    slide_max: 14,
+    template: 'halqa',
+    charge: 14000,
+    skeleton: null,
+    progress: null,
+    error_kind: null,
+    has_file: false,
+    created_at: '2026-11-19T10:00:00Z',
+  } as unknown as WebGeneration
+
+  const deckPending = () =>
+    savePendingTopup({
+      orderId: 'order-1',
+      returnTo: '/taqdimot/deck-1',
+      deck: { id: 'deck-1', choice: { template: 'davlat' } },
+    })
+
+  it('continues the deck with the saved design once paid', async () => {
+    deckPending()
+    serve({
+      'GET /topups/order-1': () => json(200, topup('paid')),
+      'GET /decks/deck-1': () => json(200, outline),
+      'POST /decks/deck-1/approve': () => json(200, { ...outline, status: 'queued' }),
+    })
+    const router = renderAt('/balans/tolov')
+
+    expect(
+      await screen.findByText(/10–14 slayd · Davlat dizayni · 14\s000 soʻm/),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: uz('payment.changeDesign') })).toHaveAttribute(
+      'href',
+      '/taqdimot/deck-1',
+    )
+
+    const start = await clickWhenEnabled(uz('payment.start'))
+    fireEvent.click(start)
+    await waitFor(() => expect(router.state.location.pathname).toBe('/taqdimot/deck-1'))
+    expect(sent('POST', '/decks/deck-1/approve')).toHaveLength(1)
+    expect(sent('POST', '/decks/deck-1/approve')[0]?.body).toEqual({ template: 'davlat' })
+  })
+
+  it('says when the balance is still short', async () => {
+    deckPending()
+    serve({
+      'GET /topups/order-1': () => json(200, topup('paid')),
+      'GET /decks/deck-1': () => json(200, outline),
+      'POST /decks/deck-1/approve': () => json(402, { detail: 'no_funds' }),
+    })
+    renderAt('/balans/tolov')
+    await clickWhenEnabled(uz('payment.start'))
+    expect(await screen.findByText(uz('refusal.no_funds'))).toBeInTheDocument()
+  })
+
+  it('leads back to the deck when the plan was approved elsewhere', async () => {
+    deckPending()
+    let deck = outline
+    serve({
+      'GET /topups/order-1': () => json(200, topup('paid')),
+      'GET /decks/deck-1': () => json(200, deck),
+      'POST /decks/deck-1/approve': () => {
+        deck = { ...outline, status: 'rendering' }
+        return json(409, { detail: 'wrong_state' })
+      },
+    })
+    renderAt('/balans/tolov')
+    await clickWhenEnabled(uz('payment.start'))
+    expect(await screen.findByRole('link', { name: uz('payment.toDeck') })).toHaveAttribute(
+      'href',
+      '/taqdimot/deck-1',
+    )
+    expect(screen.queryByRole('button', { name: uz('payment.start') })).not.toBeInTheDocument()
+  })
+
+  it('checks the payment again on request', async () => {
+    savePendingTopup({ orderId: 'order-1', returnTo: null, deck: null })
+    serve({ 'GET /topups/order-1': () => json(200, topup('created')) })
+    renderAt('/balans/tolov')
+    await clickWhenEnabled(uz('payment.check'))
+    await waitFor(() => expect(sent('GET', '/topups/order-1').length).toBeGreaterThan(1))
   })
 })
 

@@ -18,6 +18,7 @@ import { useApprove } from './use-deck'
 const DENSITIES: readonly Density[] = ['qisqa', 'orta', 'batafsil']
 
 interface OrderedChoice {
+  template: string | null
   density: Density | null
   aiImages: boolean | null
   titleAsked: boolean
@@ -25,8 +26,15 @@ interface OrderedChoice {
 
 /** Yaratish sahifasidan `navigate` holati; sahifa yangilansa yoʻqoladi — unda nomaʼlum. */
 function orderedChoice(state: unknown): OrderedChoice {
-  const data = (state ?? {}) as { density?: unknown; aiImages?: unknown; titleAsked?: unknown }
+  const data = (state ?? {}) as {
+    template?: unknown
+    density?: unknown
+    aiImages?: unknown
+    titleAsked?: unknown
+  }
   return {
+    // N_Tolov "Dizaynni oʻzgartirish": toʻlovdan oldin tanlangan shablon.
+    template: typeof data.template === 'string' && data.template ? data.template : null,
     density: DENSITIES.find((it) => it === data.density) ?? null,
     aiImages: typeof data.aiImages === 'boolean' ? data.aiImages : null,
     titleAsked: data.titleAsked === true,
@@ -56,8 +64,8 @@ export function DesignView({
 }) {
   const t = useT()
   const approve = useApprove(deck.id)
-  const [template, setTemplate] = useState<string>(deck.template)
   const [choice] = useState(() => orderedChoice(ordered))
+  const [template, setTemplate] = useState<string>(choice.template ?? deck.template)
   const [titleAsked, setTitleAsked] = useState(choice.titleAsked)
   const [sheet, setSheet] = useState<'titleEmpty' | 'title' | 'noFunds' | null>(null)
 
@@ -73,9 +81,9 @@ export function DesignView({
   const phoneSummary = [slides, aiPart, titlePart].filter(Boolean).join(' · ')
   const deskSummary = [densityPart, aiPart, titlePart].filter(Boolean).join(' · ')
 
+  const body: WebApprove = template !== deck.template ? { template } : {}
+
   const send = () => {
-    const body: WebApprove = {}
-    if (template !== deck.template) body.template = template
     approve.mutate(body, {
       onSuccess: onApproved,
       onError: (error) => {
@@ -181,6 +189,7 @@ export function DesignView({
         charge={deck.charge}
         wallet={wallet}
         deckId={deck.id}
+        choice={body}
       />
     </div>
   )
@@ -196,12 +205,15 @@ function NoFundsSheet({
   charge,
   wallet,
   deckId,
+  choice,
 }: {
   open: boolean
   onClose: () => void
   charge: number
   wallet: number
   deckId: string
+  /** Dizayn ekranidagi tanlov — N_Tolov toʻlovdan keyin shu bilan `approve` yuboradi. */
+  choice: WebApprove
 }) {
   const t = useT()
   const rows: [string, number, string?][] = [
@@ -229,6 +241,7 @@ function NoFundsSheet({
           variant="sheet"
           need={Math.max(charge - wallet, 1)}
           returnTo={`/taqdimot/${deckId}`}
+          deck={{ id: deckId, choice }}
         />
       </div>
     </Sheet>

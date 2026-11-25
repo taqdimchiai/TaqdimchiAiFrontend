@@ -514,6 +514,11 @@ export const uz = {
   'payment.gateway': 'Toʻlov tizimi',
   'payment.amount': 'Summa: {amount}',
   'payment.reopen': 'Toʻlov sahifasini qayta ochish',
+  'payment.check': 'Holatni tekshirish',
+  'payment.paidTextChoice':
+    'Tanlovlaringiz saqlangan: {slides} · {template} dizayni · {total}. Pul fayl tayyor boʻlganda yechiladi.',
+  'payment.start': 'Tayyorlashni boshlash',
+  'payment.changeDesign': 'Dizaynni oʻzgartirish',
   'payment.paidTitle': 'Balans toʻldirildi',
   'payment.paidText': 'Pul hisobingizga tushdi. Bot bilan umumiy hisob.',
   'payment.paidTextDeck': 'Reja saqlangan — taqdimotni tayyorlashni davom ettiring.',

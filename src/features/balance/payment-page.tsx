@@ -1,13 +1,16 @@
 import { ArrowRight, Check, LoaderCircle, X } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { errorMessage } from '@/api/errors'
+import { useRef, useState, type ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ApiError, errorMessage } from '@/api/errors'
 import { Button } from '@/components/ui/button'
+import { useApprove, useDeck } from '@/features/deck/use-deck'
 import { useT } from '@/i18n'
+import { templateName } from '@/lib/catalog'
 import { safeExternalUrl } from '@/lib/external-url'
 import { formatSom } from '@/lib/format'
+import { slidesLabel } from '@/lib/labels'
 import { useMe } from '@/lib/me'
-import { providerName, readPendingTopup } from '@/lib/topup'
+import { providerName, readPendingTopup, type PendingDeck } from '@/lib/topup'
 import { useTopupStatus } from './use-balance'
 
 const primaryLink =
@@ -55,24 +58,26 @@ export function PaymentPage() {
   )
 
   if (status === 'paid') {
+    const balance = (
+      <div className="flex min-w-52 flex-col gap-0.5 rounded-lg border border-line bg-surface-raised px-6 py-4">
+        <span className="text-caption text-ink-muted">{t('payment.newBalance')}</span>
+        {me.data && !me.isFetching ? (
+          <span className="text-h3">{formatSom(me.data.balance, t)}</span>
+        ) : (
+          <span
+            aria-hidden="true"
+            className="mx-auto h-7 w-32 animate-pulse rounded-sm bg-surface-sunken"
+          />
+        )}
+      </div>
+    )
+    if (pending.deck) return <PaidForDeck saved={pending.deck} balance={balance} />
     return (
       <Screen
         tone="paid"
         title={t('payment.paidTitle')}
         text={t(pending.returnTo ? 'payment.paidTextDeck' : 'payment.paidText')}
-        extra={
-          <div className="flex min-w-52 flex-col gap-0.5 rounded-lg border border-line bg-surface-raised px-6 py-4">
-            <span className="text-caption text-ink-muted">{t('payment.newBalance')}</span>
-            {me.data && !me.isFetching ? (
-              <span className="text-h3">{formatSom(me.data.balance, t)}</span>
-            ) : (
-              <span
-                aria-hidden="true"
-                className="mx-auto h-7 w-32 animate-pulse rounded-sm bg-surface-sunken"
-              />
-            )}
-          </div>
-        }
+        extra={balance}
       >
         <Link to={pending.returnTo ?? '/balans'} className={`${primaryLink} justify-between`}>
           <span>{t(pending.returnTo ? 'payment.toDeck' : 'payment.toBalance')}</span>
@@ -113,12 +118,97 @@ export function PaymentPage() {
         )
       }
     >
+      <Button
+        variant="secondary"
+        className="min-h-14 border-line-strong"
+        disabled={topup.isFetching}
+        onClick={() => void topup.refetch()}
+      >
+        {t('payment.check')}
+      </Button>
       {checkout?.startsWith('https:') && (
         <a href={checkout} className={secondaryLink}>
           {t('payment.reopen')}
         </a>
       )}
       {backToDeck}
+    </Screen>
+  )
+}
+
+/**
+ * N_Tolov (taqdimot uchun toʻldirilgan): N_Balans dan oldingi tanlov saqlangan — shu bilan
+ * `approve`. Narx — `WebGeneration.charge`; reja endi `outline_ready` emas boʻlsa
+ * (boshqa tabda tasdiqlangan, `wrong_state`) — faqat taqdimotga qaytish.
+ */
+function PaidForDeck({ saved, balance }: { saved: PendingDeck; balance: ReactNode }) {
+  const t = useT()
+  const navigate = useNavigate()
+  const deck = useDeck(saved.id)
+  const approve = useApprove(saved.id)
+  // Pul bilan bogʻliq: ikki tez bosish `isPending` qayta chizilishidan oldin keladi.
+  const sending = useRef(false)
+  const path = `/taqdimot/${saved.id}`
+  const data = deck.data
+  const ready = data?.status === 'outline_ready'
+  const template = saved.choice.template ?? data?.template
+
+  const text =
+    data && ready && template
+      ? t('payment.paidTextChoice', {
+          slides: slidesLabel({ count: data.slide_count, max: data.slide_max }, t),
+          template: templateName(template),
+          total: formatSom(data.charge, t),
+        })
+      : t('payment.paidTextDeck')
+
+  const start = () => {
+    if (sending.current) return
+    sending.current = true
+    approve.mutate(saved.choice, {
+      onSettled: (_, error) => {
+        if (error) sending.current = false
+      },
+      onSuccess: () => void navigate(path, { replace: true, state: { approved: true } }),
+      onError: (error) => {
+        // Reja holati oʻzgargan — qayta oʻqiymiz, tugma "Taqdimotga qaytish" ga aylanadi.
+        if (error instanceof ApiError && error.refusal === 'wrong_state') void deck.refetch()
+      },
+    })
+  }
+
+  const settledElsewhere = (data && !ready) || deck.isError
+  return (
+    <Screen tone="paid" title={t('payment.paidTitle')} text={text} extra={balance}>
+      {approve.isError &&
+        !(approve.error instanceof ApiError && approve.error.refusal === 'wrong_state') && (
+          <p role="alert" className="text-center text-caption text-danger">
+            {errorMessage(approve.error, t)}
+          </p>
+        )}
+      {settledElsewhere ? (
+        <Link to={path} className={`${primaryLink} justify-between`}>
+          <span>{t('payment.toDeck')}</span>
+          <ArrowRight aria-hidden="true" size={20} strokeWidth={2} />
+        </Link>
+      ) : (
+        <>
+          <Button
+            className="min-h-14"
+            disabled={!ready || approve.isPending || approve.isSuccess}
+            onClick={start}
+          >
+            {t('payment.start')}
+          </Button>
+          <Link
+            to={path}
+            state={{ design: true, template, titleAsked: true }}
+            className={secondaryLink}
+          >
+            {t('payment.changeDesign')}
+          </Link>
+        </>
+      )}
     </Screen>
   )
 }

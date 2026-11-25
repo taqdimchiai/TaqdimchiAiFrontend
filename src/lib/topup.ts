@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { topupsApi } from '@/api/endpoints'
 import { queryKeys } from '@/api/query-keys'
-import type { WebTopupOrder } from '@/api/types'
+import type { Density, WebApprove, WebTopupOrder } from '@/api/types'
 import { leave, safeExternalUrl } from './external-url'
 
 /**
@@ -10,10 +10,18 @@ import { leave, safeExternalUrl } from './external-url'
  */
 const PENDING_KEY = 'taqdimchi.topup'
 
+/** N_Balans dan boshlangan toʻlov: qaysi taqdimot va dizayn ekranida nima tanlangan. */
+export interface PendingDeck {
+  id: string
+  /** `approve` ga ketadigan tanlov — N_Tolov shu bilan tayyorlashni davom ettiradi. */
+  choice: WebApprove
+}
+
 export interface PendingTopup {
   orderId: string
   /** Toʻlovdan keyin qaytiladigan taqdimot sahifasi (N_Balans dan boshlansa). */
   returnTo: string | null
+  deck: PendingDeck | null
 }
 
 /** Faqat sayt ichidagi yoʻl: `//boshqa.sayt` yoki `https:` emas. */
@@ -34,12 +42,35 @@ export function readPendingTopup(): PendingTopup | null {
     if (!raw) return null
     const value: unknown = JSON.parse(raw)
     if (typeof value !== 'object' || value === null) return null
-    const { orderId, returnTo } = value as Record<string, unknown>
+    const { orderId, returnTo, deck } = value as Record<string, unknown>
     if (typeof orderId !== 'string' || !orderId) return null
-    return { orderId, returnTo: isInternalPath(returnTo) ? returnTo : null }
+    return {
+      orderId,
+      returnTo: isInternalPath(returnTo) ? returnTo : null,
+      deck: readDeck(deck),
+    }
   } catch {
     return null
   }
+}
+
+const DENSITIES: readonly Density[] = ['qisqa', 'orta', 'batafsil']
+
+/** `sessionStorage` dan kelgan tanlov — faqat maʼlum maydonlar, toʻgʻri turda. */
+function readDeck(value: unknown): PendingDeck | null {
+  if (typeof value !== 'object' || value === null) return null
+  const { id, choice } = value as Record<string, unknown>
+  if (typeof id !== 'string' || !/^[\w-]+$/.test(id)) return null
+  const raw = (typeof choice === 'object' && choice !== null ? choice : {}) as Record<
+    string,
+    unknown
+  >
+  const clean: WebApprove = {}
+  if (typeof raw.template === 'string' && raw.template) clean.template = raw.template
+  const density = DENSITIES.find((it) => it === raw.density)
+  if (density) clean.density = density
+  if (typeof raw.ai_images === 'boolean') clean.ai_images = raw.ai_images
+  return { id, choice: clean }
 }
 
 /** `WebTopup.status` ning yakuniy qiymatlari; `created` — hali kutilmoqda. */
@@ -72,13 +103,13 @@ export class UnsafeCheckoutError extends Error {
  * `POST /topups` → buyurtma `sessionStorage` ga → `checkout_url` ga oʻtish.
  * Muvaffaqiyatdan keyin sahifa ketadi: tugma `isSuccess` da ham bosilmaydi.
  */
-export function useStartTopup(returnTo: string | null) {
+export function useStartTopup(returnTo: string | null, deck: PendingDeck | null = null) {
   return useMutation({
     mutationFn: async (order: WebTopupOrder) => {
       const topup = await topupsApi.create(order)
       const url = safeExternalUrl(topup.checkout_url)
       if (!url?.startsWith('https:')) throw new UnsafeCheckoutError()
-      savePendingTopup({ orderId: topup.order_id, returnTo })
+      savePendingTopup({ orderId: topup.order_id, returnTo, deck })
       leave.to(url)
       return topup
     },

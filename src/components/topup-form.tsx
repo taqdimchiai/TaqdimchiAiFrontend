@@ -4,7 +4,7 @@ import type { WebTopupOptions } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/i18n'
 import { formatSom } from '@/lib/format'
-import { providerName, useStartTopup, useTopupOptions } from '@/lib/topup'
+import { providerName, useStartTopup, useTopupOptions, type PendingDeck } from '@/lib/topup'
 
 type Amount = { kind: 'pack'; value: number } | { kind: 'own'; text: string }
 
@@ -22,10 +22,13 @@ export function TopupForm({
   variant,
   need,
   returnTo = null,
+  deck = null,
 }: {
   variant: 'page' | 'sheet'
   need?: number
   returnTo?: string | null
+  /** N_Balans: toʻlovdan keyin N_Tolov shu tanlov bilan tayyorlashni davom ettiradi. */
+  deck?: PendingDeck | null
 }) {
   const t = useT()
   const options = useTopupOptions()
@@ -56,22 +59,26 @@ export function TopupForm({
   if (!options.data.enabled || options.data.providers.length === 0) {
     return <p className="rounded-md bg-surface-sunken px-4 py-3 text-body">{t('topup.off')}</p>
   }
-  return <Form variant={variant} need={need} returnTo={returnTo} options={options.data} />
+  return (
+    <Form variant={variant} need={need} returnTo={returnTo} deck={deck} options={options.data} />
+  )
 }
 
 function Form({
   variant,
   need,
   returnTo,
+  deck,
   options,
 }: {
   variant: 'page' | 'sheet'
   need?: number
   returnTo: string | null
+  deck: PendingDeck | null
   options: WebTopupOptions
 }) {
   const t = useT()
-  const start = useStartTopup(returnTo)
+  const start = useStartTopup(returnTo, deck)
   const packages = [...options.packages].sort((a, b) => a - b)
   const enough = need ? packages.find((pack) => pack >= need) : undefined
   const custom = options.max_amount > 0

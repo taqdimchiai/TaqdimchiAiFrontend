@@ -29,13 +29,13 @@ function Deck({ deckId }: { deckId: string }) {
   const deck = useDeck(deckId)
   const me = useMe()
   const pricing = usePricing()
-  const [designing, setDesigning] = useState(false)
-  // `queued` tasdiqlashdan keyin ham boʻladi — shu sahifada tasdiqlangan (yoki rejasiz,
-  // `fast` buyurtma qilingan) boʻlsa, "tayyorlanmoqda".
   const location = useLocation()
-  const [approved, setApproved] = useState(
-    () => (location.state as { fast?: boolean } | null)?.fast === true,
-  )
+  const nav = location.state as { fast?: unknown; approved?: unknown; design?: unknown } | null
+  // N_Tolov "Dizaynni oʻzgartirish" — darhol dizayn ekrani.
+  const [designing, setDesigning] = useState(nav?.design === true)
+  // `queued` tasdiqlashdan keyin ham boʻladi — shu sahifada (yoki N_Tolov da) tasdiqlangan,
+  // yoki rejasiz (`fast`) buyurtma qilingan boʻlsa, "tayyorlanmoqda".
+  const [approved, setApproved] = useState(nav?.fast === true || nav?.approved === true)
 
   const status = deck.data?.status
   useEffect(() => {
