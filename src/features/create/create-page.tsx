@@ -14,6 +14,7 @@ import type {
 import { PageSkeleton } from '@/components/page-skeleton'
 import { useHidePhoneNav } from '@/components/phone-nav'
 import { TemplateGallery } from '@/components/template-gallery'
+import { TitleEmptySheet } from '@/components/title-empty-sheet'
 import { TitleSheet } from '@/components/title-sheet'
 import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
@@ -22,7 +23,7 @@ import { usePricing, usePurposes } from '@/lib/catalog'
 import { formatSom } from '@/lib/format'
 import { slidesLabel } from '@/lib/labels'
 import { isTitleEmpty, useMe } from '@/lib/me'
-import { BusySheet, SubscribeSheet, TitleEmptySheet } from './create-sheets'
+import { BusySheet, SubscribeSheet } from './create-sheets'
 import {
   AnswerPills,
   DraftBanner,
@@ -315,7 +316,13 @@ function CreateWizard({
       onSuccess: (deck) => {
         clearDraft(me.id)
         navigate(`/taqdimot/${deck.id}`, {
-          state: { fast: Boolean(fastChoice.current), density, aiImages: aiOnSale && aiImages },
+          state: {
+            fast: Boolean(fastChoice.current),
+            density,
+            aiImages: aiOnSale && aiImages,
+            // Titul boʻsh oynasi shu yerda koʻrsatilgan boʻlsa, dizayn ekranida qayta soʻralmaydi.
+            titleAsked: skipTitle,
+          },
         })
       },
       onError: (error) => {

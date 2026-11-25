@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { errorMessage } from '@/api/errors'
 import { useT, type MessageKey } from '@/i18n'
@@ -14,8 +15,22 @@ const CATEGORY_LABEL: Record<string, MessageKey> = {
 }
 
 /**
- * D_Dizayn / N_Dizayn galereyasi: turkum yorliqlari, shablon kartalari va katta koʻrinish.
- * `value` — tanlangan shablon kaliti; `null` — hali tanlanmagan (birinchisi koʻrsatiladi).
+ * Telefondagi joylashuv; kompyuterda hammasi bir xil — ikki ustunli toʻr va katta koʻrinish.
+ * - `grid` — kichik kartalar toʻri (oynalar ichida);
+ * - `cards` — N_Dizayn: katta muqova kartalari, alohida koʻrinish yoʻq, "Tanlandi" belgisi;
+ * - `strip` — N_QaytaChizish: katta koʻrinish va ostida gorizontal lenta.
+ */
+export type GalleryLayout = 'grid' | 'cards' | 'strip'
+
+const LIST_CLASS: Record<GalleryLayout, string> = {
+  grid: 'grid grid-cols-2 gap-3 sm:grid-cols-3',
+  cards: 'flex flex-col gap-3',
+  strip: '-mx-4 flex [scrollbar-width:none] gap-2.5 overflow-x-auto px-4 pb-1',
+}
+
+/**
+ * D_Dizayn / N_Dizayn / N_QaytaChizish galereyasi: turkum yorliqlari, shablon kartalari va katta
+ * koʻrinish. `value` — tanlangan shablon kaliti; `null` — hali tanlanmagan (birinchisi koʻrsatiladi).
  */
 export function TemplateGallery({
   purpose,
@@ -25,6 +40,7 @@ export function TemplateGallery({
   previewNote,
   previewClass = '',
   pickerClass = '',
+  layout = 'grid',
 }: {
   purpose: string
   value: string | null
@@ -34,6 +50,7 @@ export function TemplateGallery({
   /** Ota grid ichida joylashtirish uchun (D_Dizayn: koʻrinish chapda, tanlov oʻngda). */
   previewClass?: string
   pickerClass?: string
+  layout?: GalleryLayout
 }) {
   const t = useT()
   const gallery = useGallery(purpose)
@@ -71,7 +88,9 @@ export function TemplateGallery({
   return (
     <>
       {preview && chosen && (
-        <figure className={`flex flex-col gap-3 ${previewClass}`}>
+        <figure
+          className={`flex-col gap-3 ${layout === 'cards' ? 'hidden md:flex' : 'flex'} ${previewClass}`}
+        >
           <img
             src={chosen.picture}
             alt={templateName(chosen.key)}
@@ -113,7 +132,7 @@ export function TemplateGallery({
         <div
           role="radiogroup"
           aria-label={t('deck.designTitle')}
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-2"
+          className={`${LIST_CLASS[layout]} md:mx-0 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible md:px-0 md:pb-0`}
         >
           {current.templates.map((template) => {
             const on = template.key === value
@@ -125,16 +144,42 @@ export function TemplateGallery({
                 aria-checked={on}
                 onClick={() => onPick(template.key)}
                 className={`flex flex-col gap-2 rounded-md border-2 bg-surface-raised p-1.5 pb-2.5 text-left ${
-                  on ? 'border-brand' : 'border-surface-sunken hover:border-line'
-                }`}
+                  layout === 'strip' ? 'w-30 shrink-0 md:w-auto' : ''
+                } ${on ? 'border-brand' : 'border-surface-sunken hover:border-line'}`}
               >
-                <img
-                  src={template.picture}
-                  alt=""
-                  loading="lazy"
-                  className="aspect-video w-full rounded-sm border border-line bg-surface-sunken object-cover"
-                />
-                <span className="px-1 text-caption text-ink">{templateName(template.key)}</span>
+                <span className="relative block">
+                  <img
+                    src={template.picture}
+                    alt=""
+                    loading="lazy"
+                    className="aspect-video w-full rounded-sm border border-line bg-surface-sunken object-cover"
+                  />
+                  {on && (
+                    <span
+                      className={`absolute top-2 right-2 size-6 items-center justify-center rounded-pill bg-brand text-on-brand ${
+                        layout === 'cards' ? 'hidden md:flex' : 'flex'
+                      }`}
+                    >
+                      <Check aria-hidden="true" size={14} strokeWidth={3} />
+                    </span>
+                  )}
+                </span>
+                <span className="flex items-center justify-between gap-2 px-1">
+                  <span
+                    className={`text-ink ${layout === 'cards' ? 'text-body-strong md:text-caption' : 'text-caption'}`}
+                  >
+                    {templateName(template.key)}
+                  </span>
+                  {on && layout === 'cards' && (
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex items-center gap-1 text-caption font-bold text-brand-strong md:hidden"
+                    >
+                      <Check aria-hidden="true" size={14} strokeWidth={2.5} />
+                      {t('deck.chosen')}
+                    </span>
+                  )}
+                </span>
               </button>
             )
           })}

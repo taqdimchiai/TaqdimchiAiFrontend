@@ -65,6 +65,7 @@ function Restyle({ deck }: { deck: LibraryDeck }) {
             setSame(false)
             setTemplate(key)
           }}
+          layout="strip"
           previewClass="md:col-start-1 md:row-span-3 md:row-start-2"
           pickerClass="md:col-start-2 md:row-start-1 md:row-span-2"
         />

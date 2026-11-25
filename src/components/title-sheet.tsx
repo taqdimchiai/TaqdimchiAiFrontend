@@ -13,11 +13,14 @@ export function TitleSheet({
   onClose,
   me,
   onSaved,
+  saveLabel,
 }: {
   open: boolean
   onClose: () => void
   me: WebMe
   onSaved: () => void
+  /** Tugma matni; dizayn ekranidan ochilganda — "Saqlash va tayyorlash". */
+  saveLabel?: string
 }) {
   const t = useT()
   const save = useSaveProfile()
@@ -42,7 +45,7 @@ export function TitleSheet({
             disabled={save.isPending}
             onClick={() => save.mutate(metaOf(fields, values), { onSuccess: onSaved })}
           >
-            {t('action.save')}
+            {saveLabel ?? t('action.save')}
           </Button>
         </div>
       }

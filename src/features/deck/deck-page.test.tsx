@@ -208,6 +208,35 @@ describe('DeckPage', () => {
     expect(sent('POST', '/decks/deck-1/approve')[0]!.body).toEqual({})
   })
 
+  it('asks for the empty title page of a defence before approving', async () => {
+    const empty: WebMe = { ...me, profile: {} }
+    serve({
+      'GET /me': () => json(200, empty),
+      'PUT /me/profile': () => json(200, me),
+      'GET /decks/deck-1': () => json(200, { ...outline, purpose: 'himoya_bmi' }),
+      'POST /decks/deck-1/approve': () =>
+        json(200, { ...outline, purpose: 'himoya_bmi', status: 'queued' }),
+    })
+    renderDeck()
+
+    fireEvent.click(await screen.findByRole('button', { name: uz('deck.chooseDesign') }))
+    await screen.findByRole('radiogroup', { name: uz('deck.designTitle') })
+    // Telefon xulosasi: titulsiz, jami narx.
+    expect(screen.getAllByText(new RegExp(uz('deck.summaryNoTitle')))).not.toHaveLength(0)
+    fireEvent.click(screen.getByRole('button', { name: /Tayyorlash.*Halqa/ }))
+
+    const ask = await screen.findByRole('dialog', { name: uz('create.titleEmpty') })
+    expect(sent('POST', '/decks/deck-1/approve')).toHaveLength(0)
+    fireEvent.click(within(ask).getByRole('button', { name: uz('create.titleFill') }))
+
+    const form = await screen.findByRole('dialog', { name: uz('profile.titleTitle') })
+    fireEvent.click(within(form).getByRole('button', { name: uz('deck.saveAndMake') }))
+
+    expect(await screen.findByText(uz('deck.workingTitle'))).toBeInTheDocument()
+    expect(sent('PUT', '/me/profile')).toHaveLength(1)
+    expect(sent('POST', '/decks/deck-1/approve')[0]!.body).toEqual({})
+  })
+
   it('asks before cancelling the plan', async () => {
     serve({
       'GET /decks/deck-1': () => json(200, outline),

@@ -14,7 +14,7 @@ tasdiqlanadi va shu yerda yangilanadi.
 | 0   | `/kirish`                                     | `Kirish`                     | `M_Kirish`               | `M_Rol` (birinchi kirish, `role` null)                                                          | `auth/login`, `auth/login/{id}`, `me`                          |
 | 1   | `/` (yangi taqdimot)                          | `Main`                       | `N_Yaratish`, `N_Himoya` | savollar ustasi (oynalar oʻrniga), `N_FaylXato`, `W_Mavzu`, `W_Obuna`, `N_TitulBosh`, `M_Titul` | `purposes`, `pricing`, `sources`, `topics/check`, `POST decks` |
 | 2   | `/taqdimot/:id` — reja                        | `Reja`                       | `N_Reja`                 | jonli `progress.titles`, `N_GenXato`                                                            | `GET decks/{id}` (poll), `cancel`, `retry`                     |
-| 3   | `/taqdimot/:id` — dizayn                      | `D_Dizayn` (rejim: yaratish) | `N_Dizayn`               | `N_Qoshimcha`, `N_Balans` (`no_funds`)                                                          | `templates`, `approve`                                         |
+| 3   | `/taqdimot/:id` — dizayn                      | `D_Dizayn` (rejim: yaratish) | `N_Dizayn`               | `N_TitulBosh`, `N_Balans` (`no_funds`)                                                          | `templates`, `approve`                                         |
 | 4   | `/taqdimot/:id` — tayyor                      | `Tayyor`                     | `M_Tayyor`               | `W_Fikr` (baho 1–4)                                                                             | `GET decks/{id}`, `library/{id}/file`, `feedback`              |
 | 5   | `/taqdimotlar`                                | `Kutubxona`                  | `M_Taqdimotlar`          | bo'sh holat                                                                                     | `GET library?page=`                                            |
 | 5a  | `/taqdimotlar/:id` (+ `/dizayn`, `/savollar`) | — (Kutubxona ichida)         | `N_Taqdimot`             | `N_Amallar` (o'chirish), `N_QaytaChizish` / `D_Dizayn` (rejim: qayta chizish), `W_Savollar`     | `restyle`, `pdf`, `questions`, `DELETE`                        |
@@ -41,7 +41,7 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
    (til, matn zichligi, AI rasm, titul), javob pillʼlari, qoralama (`localStorage`), telefonda menyu faqat 1-savolda.
    ⏳ Titulni oʻchirish kaliti — #306 (backend).
    ⏳ "Rejasiz, darhol fayl" (`fast`) — dizayn ekrani bilan, 4-qadamda.
-4. ✅ `/taqdimot/:id`: reja (jonli sarlavhalar) → dizayn (galereya, qoʻshimcha, titul) → tasdiqlash
+4. ✅ `/taqdimot/:id`: reja (jonli sarlavhalar) → dizayn (galereya, xulosa, jami narx; himoyada boʻsh titul) → tasdiqlash
    (`no_funds` — N_Balans) → tayyorlanmoqda → tayyor (yuklab olish); xato (qayta urinish), bekor;
    yaratishda "rejasiz, darhol fayl" (`fast`) (Trello #287). ⏳ Baho (W_Fikr) — 8-qadam;
    bepul amallar (tahrir, boshqa dizayn, PDF) — 5–6-qadam.
