@@ -1,11 +1,12 @@
 import { ArrowLeft, ChevronRight, CircleAlert, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useBlocker, useNavigate, useParams } from 'react-router-dom'
 import { ApiError, errorMessage } from '@/api/errors'
 import type { DeckTextView, EditablePicture, EditableText } from '@/api/types'
 import { PageSkeleton } from '@/components/page-skeleton'
 import { TitleFields } from '@/components/title-fields'
 import { Button } from '@/components/ui/button'
+import { Sheet } from '@/components/ui/sheet'
 import { DeckMissing } from '@/features/library/library-deck-page'
 import { useOpenVariant } from '@/features/library/use-deck-actions'
 import { useT } from '@/i18n'
@@ -19,6 +20,7 @@ import {
   titleFieldsOf,
   type EditDraft,
 } from './edit-state'
+import { clearEditDraft, loadEditDraft, saveEditDraft } from './edit-draft'
 import { PictureFrame, PictureSheet } from './picture-sheet'
 import { useDeckText, useSaveText } from './use-edit'
 
@@ -40,11 +42,11 @@ function Editor({ deckId, view }: { deckId: string; view: DeckTextView }) {
   const save = useSaveText(deckId)
   const openVariant = useOpenVariant()
   const initialTitle = useMemo(() => valuesOf(view.profile), [view.profile])
-  const [draft, setDraft] = useState<EditDraft>(() => ({
-    texts: {},
-    pictures: {},
-    title: initialTitle,
-  }))
+  const navigate = useNavigate()
+  const [draft, setDraft] = useState<EditDraft>(
+    () =>
+      loadEditDraft(deckId, view, initialTitle) ?? { texts: {}, pictures: {}, title: initialTitle },
+  )
   const [current, setCurrent] = useState(0)
   // Backend rad etgan joy (`detail.path`) — oʻsha maydon tahrirlanguncha belgilanadi.
   const [rejected, setRejected] = useState<string | null>(null)
@@ -57,6 +59,20 @@ function Editor({ deckId, view }: { deckId: string; view: DeckTextView }) {
   const rejectedSlide = rejected === null ? null : slideIndexOf(rejected)
   const slide = slides[current]
   const back = `/taqdimotlar/${deckId}`
+
+  // Qoralama har oʻzgarishda yoziladi; oʻzgarish qolmasa — oʻchadi.
+  useEffect(() => {
+    if (count > 0) saveEditDraft(deckId, draft)
+    else clearEditDraft(deckId)
+  }, [deckId, draft, count])
+
+  // Saqlanmagan oʻzgarish bilan chiqish — «Oʻzgarishlar saqlansinmi?». Saqlangach yangi
+  // taqdimotga oʻtish ushlanmaydi.
+  const saved = useRef(false)
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      count > 0 && !saved.current && currentLocation.pathname !== nextLocation.pathname,
+  )
 
   const touch = (path: string) => {
     setSame(false)
@@ -79,7 +95,13 @@ function Editor({ deckId, view }: { deckId: string; view: DeckTextView }) {
     setRejected(null)
     save.mutate(buildEdit(view, draft), {
       onSuccess: (queued) => {
-        if (!openVariant(queued)) setSame(true)
+        if (!queued.deck_id) {
+          setSame(true)
+          return
+        }
+        saved.current = true
+        clearEditDraft(deckId)
+        openVariant(queued)
       },
       onError: (error) => {
         const path = error instanceof ApiError ? error.path : null
@@ -91,6 +113,11 @@ function Editor({ deckId, view }: { deckId: string; view: DeckTextView }) {
     })
   }
 
+  // «3 ta oʻzgarish · qoralama saqlandi» — qoralama har oʻzgarishda yoziladi.
+  const changes = [t('edit.changes', { n: count }), count > 0 ? t('edit.draftSaved') : null]
+    .filter(Boolean)
+    .join(' · ')
+  const canSave = count > 0 && !save.isPending && rejected === null
   // Yoʻl bilan rad javobi maydonning oʻzida koʻrinadi; qolgani — tugma ustida.
   const generalError = save.isError && rejected === null ? errorMessage(save.error, t) : null
 
@@ -98,14 +125,15 @@ function Editor({ deckId, view }: { deckId: string; view: DeckTextView }) {
     <div className="mx-auto flex w-full max-w-360 flex-col gap-4 pb-48 md:gap-6 md:pb-0">
       <header className="flex flex-wrap items-center justify-between gap-3 md:border-b md:border-line md:pb-5">
         <div className="flex min-w-0 flex-1 items-center gap-1 md:gap-4">
-          <Link
-            to={back}
+          <button
+            type="button"
+            onClick={() => void navigate(back)}
             aria-label={t('action.close')}
             className="flex size-12 shrink-0 items-center justify-center rounded-pill text-ink hover:bg-surface-sunken md:size-11 md:rounded-md md:border md:border-line"
           >
             <X aria-hidden="true" size={22} strokeWidth={2} className="md:hidden" />
             <ArrowLeft aria-hidden="true" size={20} strokeWidth={1.75} className="max-md:hidden" />
-          </Link>
+          </button>
           <div className="flex min-w-0 flex-col">
             <h1 className="text-h3 md:text-caption md:text-ink-muted">
               {t('screen.edit')}
@@ -113,27 +141,21 @@ function Editor({ deckId, view }: { deckId: string; view: DeckTextView }) {
             </h1>
             <p className="truncate text-h3 max-md:hidden">{view.topic.value}</p>
             <p className="text-caption text-ink-muted md:hidden">
-              {t('edit.freeLabel')} · {t('edit.changes', { n: count })}
+              {t('edit.freeLabel')} · {changes}
             </p>
           </div>
         </div>
 
         {/* Telefonda pastda qotgan panel, kompyuterda sarlavha oʻngida — bitta primary tugma. */}
         <div className="fixed inset-x-0 bottom-above-nav z-10 flex flex-col gap-1.5 border-t border-line bg-surface-raised px-4 pt-3 pb-3 md:static md:flex-row md:items-center md:gap-2 md:border-0 md:bg-transparent md:p-0">
-          <span className="text-caption text-ink-muted max-md:hidden">
-            {t('edit.changes', { n: count })}
-          </span>
+          <span className="text-caption text-ink-muted max-md:hidden">{changes}</span>
           <Link
             to={back}
             className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface-raised px-4 text-body-strong text-ink hover:bg-surface-sunken max-md:hidden"
           >
             {t('edit.cancel')}
           </Link>
-          <Button
-            className="min-h-13 md:min-h-11"
-            disabled={count === 0 || save.isPending || rejected !== null}
-            onClick={submit}
-          >
+          <Button className="min-h-13 md:min-h-11" disabled={!canSave} onClick={submit}>
             {t('edit.save')}
           </Button>
           {rejectedSlide !== null && (
@@ -258,6 +280,34 @@ function Editor({ deckId, view }: { deckId: string; view: DeckTextView }) {
           />
         )}
       </div>
+
+      <Sheet
+        open={blocker.state === 'blocked'}
+        onClose={() => blocker.reset?.()}
+        title={t('edit.leaveTitle')}
+        footer={
+          <div className="flex flex-col gap-2">
+            <Button
+              className="min-h-13"
+              disabled={!canSave}
+              onClick={() => {
+                blocker.reset?.()
+                submit()
+              }}
+            >
+              {t('edit.save')}
+            </Button>
+            <Button variant="secondary" className="min-h-13" onClick={() => blocker.proceed?.()}>
+              {t('edit.leaveLater')}
+            </Button>
+            <Button variant="ghost" className="min-h-12" onClick={() => blocker.reset?.()}>
+              {t('edit.leaveBack')}
+            </Button>
+          </div>
+        }
+      >
+        <p className="px-3 text-body text-ink-muted">{t('edit.leaveText', { n: count })}</p>
+      </Sheet>
 
       <PictureSheet
         deckId={deckId}

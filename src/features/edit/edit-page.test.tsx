@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
 import { tokenStore } from '@/api/token-store'
 import type { DeckTextView } from '@/api/types'
@@ -137,7 +137,7 @@ describe('EditPage', () => {
     fireEvent.change(screen.getByLabelText(uz('edit.lineN', { n: 2 })), {
       target: { value: 'Barg yashil rangda  ' },
     })
-    expect(screen.getAllByText(uz('edit.changes', { n: 1 })).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(new RegExp(uz('edit.changes', { n: 1 }))).length).toBeGreaterThan(0)
     expect(screen.getByText(uz('edit.changed'))).toBeInTheDocument()
     fireEvent.click(saveButton())
     expect(await screen.findByText('at /taqdimot/deck-2')).toBeInTheDocument()
@@ -168,6 +168,50 @@ describe('EditPage', () => {
     fireEvent.change(line, { target: { value: 'Qisqa' } })
     expect(line).not.toHaveAttribute('aria-invalid')
     expect(saveButton()).toBeEnabled()
+  })
+
+  it('keeps the draft across visits and drops it once saved', async () => {
+    serve({ 'PUT /library/deck-1/text': () => json(200, { queued: true, deck_id: 'deck-2' }) })
+    renderEditor()
+    fireEvent.change(await screen.findByLabelText(uz('edit.topic')), {
+      target: { value: 'Fotosintez' },
+    })
+    expect(screen.getAllByText(new RegExp(uz('edit.draftSaved'))).length).toBeGreaterThan(0)
+    expect(localStorage.getItem('taqdimchi.editDraft.deck-1')).toContain('Fotosintez')
+    cleanup()
+
+    renderEditor()
+    expect(await screen.findByLabelText(uz('edit.topic'))).toHaveValue('Fotosintez')
+    fireEvent.click(saveButton())
+    await screen.findByText('at /taqdimot/deck-2')
+    expect(localStorage.getItem('taqdimchi.editDraft.deck-1')).toBeNull()
+  })
+
+  it('asks before leaving with changes, and can leave keeping the draft', async () => {
+    serve({})
+    renderEditor()
+    fireEvent.change(await screen.findByLabelText(uz('edit.topic')), {
+      target: { value: 'Fotosintez' },
+    })
+    fireEvent.click(screen.getAllByRole('button', { name: uz('action.close') })[0]!)
+    expect(await screen.findByText(uz('edit.leaveTitle'))).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: uz('edit.leaveBack') }))
+    await waitFor(() => expect(screen.queryByText(uz('edit.leaveTitle'))).toBeNull())
+    expect(screen.getByLabelText(uz('edit.topic'))).toHaveValue('Fotosintez')
+
+    fireEvent.click(screen.getAllByRole('button', { name: uz('action.close') })[0]!)
+    fireEvent.click(await screen.findByRole('button', { name: uz('edit.leaveLater') }))
+    expect(await screen.findByText('at /taqdimotlar/deck-1')).toBeInTheDocument()
+    expect(localStorage.getItem('taqdimchi.editDraft.deck-1')).toContain('Fotosintez')
+  })
+
+  it('leaves without asking when nothing changed', async () => {
+    serve({})
+    renderEditor()
+    await screen.findByLabelText(uz('edit.topic'))
+    fireEvent.click(screen.getAllByRole('button', { name: uz('action.close') })[0]!)
+    expect(await screen.findByText('at /taqdimotlar/deck-1')).toBeInTheDocument()
   })
 
   it('says so when the save changed nothing', async () => {

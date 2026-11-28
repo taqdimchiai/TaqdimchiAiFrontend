@@ -406,6 +406,12 @@ export const uz = {
   'edit.freeLabel': 'Bepul',
   'edit.changes': '{n} ta oʻzgarish',
   'edit.cancel': 'Bekor qilish',
+  'edit.draftSaved': 'qoralama saqlandi',
+  'edit.leaveTitle': 'Oʻzgarishlar saqlansinmi?',
+  'edit.leaveText':
+    '{n} ta oʻzgarish qoralama sifatida saqlangan. Saqlasangiz, slaydlar bepul qayta chiziladi.',
+  'edit.leaveLater': 'Keyinroq — qoralamani qoldirish',
+  'edit.leaveBack': 'Tahrirga qaytish',
   'edit.save': 'Saqlash va qayta chizish',
   'edit.slidesNav': 'Slaydlar',
   'edit.slidesCount': 'Slaydlar · {n}',
