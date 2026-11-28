@@ -983,6 +983,70 @@
         }
       }
     },
+    "/api/v1/library/{deck_id}/send": {
+      "post": {
+        "tags": [
+          "web-library"
+        ],
+        "summary": "Resend",
+        "description": "Send the deck's file into the user's chat with the bot again, free.\n\nQueued, not sent: 204 means the worker will send it. A format the deck\nwas never made in is 404; past a few a minute, 429.",
+        "operationId": "resend_api_v1_library__deck_id__send_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pptx",
+                    "pdf"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Which file of the deck (`WebDeck.formats`); left out, the .pptx.",
+              "title": "Format"
+            },
+            "description": "Which file of the deck (`WebDeck.formats`); left out, the .pptx."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/library/{deck_id}/restyle": {
       "post": {
         "tags": [

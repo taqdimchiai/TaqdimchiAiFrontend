@@ -46,7 +46,7 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
    yaratishda "rejasiz, darhol fayl" (`fast`) (Trello #287).
    ✅ Yangi maket (Trello #316): progress chizigʻi va «7-slayd yozilmoqda», himoyada «ish oʻqildi» bosqichi;
    tayyorda «Bepul oʻzgartirish» (matn, boshqa dizayn, PDF), komissiya savollari, baho «Yomon / Aʼlo».
-   ⏳ «Telegramʼga qayta yuborish» — #308 (backend).
+   ✅ «Telegramʼga ham yuborildi · Qayta yuborish» (Trello #329, `POST /library/{id}/send`).
 5. ✅ `/taqdimotlar` (roʻyxat, sahifalar `?sahifa=`, boʻsh holat), `/taqdimotlar/:id` (yuklab olish, PDF, N_Amallar, oʻchirish),
    `/taqdimotlar/:id/dizayn` (qayta chizish), `/taqdimotlar/:id/savollar` (W_Savollar) (Trello #288).
    ✅ Qidiruv (`?q=`), janr filtri (`?janr=`, himoyalar bitta chipda), «Tayyorlanmoqda» banneri (`in_progress`),

@@ -19,7 +19,7 @@ import { SlidesMotif } from '@/components/slides-motif'
 import { Button } from '@/components/ui/button'
 import { FROM_DOCUMENT } from '@/features/create/use-create'
 import { DeckThumb } from '@/features/library/deck-actions'
-import { usePdfFile } from '@/features/library/use-library'
+import { usePdfFile, useResend } from '@/features/library/use-library'
 import { useT, type MessageKey } from '@/i18n'
 import { downloadDeck } from '@/lib/download'
 import { formatSom } from '@/lib/format'
@@ -279,6 +279,7 @@ function useReadyActions(deck: WebGeneration) {
 export function ReadyView({ deck, me }: { deck: WebGeneration; me: WebMe | undefined }) {
   const t = useT()
   const actions = useReadyActions(deck)
+  const resend = useResend(deck.id)
   const slides = slidesLabel({ count: deck.slide_count, max: deck.slide_max }, t)
   const library = `/taqdimotlar/${deck.id}`
   const free =
@@ -307,7 +308,7 @@ export function ReadyView({ deck, me }: { deck: WebGeneration; me: WebMe | undef
           <div className="fixed inset-x-0 bottom-above-nav z-10 flex flex-col gap-1 border-t border-line bg-surface-raised px-4 pt-3 md:static md:gap-3 md:rounded-lg md:border md:p-6">
             <p className="hidden flex-wrap items-center gap-2 md:flex">
               <ReadyBadge>{t('deck.readyBadge', { slides })}</ReadyBadge>
-              <span className="text-caption text-ink-muted">{t('deck.sentToTelegram')}</span>
+              <Resend resend={resend} />
             </p>
             <div className="flex gap-2">
               {deck.has_file && (
@@ -336,6 +337,11 @@ export function ReadyView({ deck, me }: { deck: WebGeneration; me: WebMe | undef
               </Button>
             </div>
             {actions.feedback}
+            {resend.isError && (
+              <p role="alert" className="text-caption text-danger">
+                {errorMessage(resend.error, t)}
+              </p>
+            )}
             {me && deck.charge > 0 && (
               <p className="text-center text-caption text-ink-muted">
                 {t('deck.charged', {
@@ -344,8 +350,8 @@ export function ReadyView({ deck, me }: { deck: WebGeneration; me: WebMe | undef
                 })}
               </p>
             )}
-            <p className="flex min-h-11 items-center justify-center text-caption text-ink-muted md:hidden">
-              {t('deck.sentToTelegram')}
+            <p className="flex min-h-11 flex-wrap items-center justify-center md:hidden">
+              <Resend resend={resend} />
             </p>
           </div>
 
@@ -412,6 +418,24 @@ export function ReadyView({ deck, me }: { deck: WebGeneration; me: WebMe | undef
         </aside>
       </div>
     </div>
+  )
+}
+
+/** «Telegramʼga ham yuborildi · Qayta yuborish» (#308): yuborilgach — «Yana yuborildi». */
+function Resend({ resend }: { resend: ReturnType<typeof useResend> }) {
+  const t = useT()
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-1 text-caption text-ink-muted">
+      {t('deck.sentToTelegram')} ·
+      <button
+        type="button"
+        disabled={resend.isPending}
+        onClick={() => resend.mutate(undefined)}
+        className="min-h-11 rounded-sm px-1.5 text-caption text-brand-strong disabled:cursor-wait disabled:opacity-50"
+      >
+        <span aria-live="polite">{t(resend.isSuccess ? 'deck.resent' : 'deck.resend')}</span>
+      </button>
+    </span>
   )
 }
 

@@ -383,6 +383,28 @@ describe('DeckPage', () => {
     expect(sent('POST', '/library/deck-1/pdf')).toHaveLength(1)
   })
 
+  it('sends the file into the Telegram chat again (#308)', async () => {
+    let tries = 0
+    serve({
+      'GET /decks/deck-1': () => json(200, { ...base, status: 'done', has_file: true }),
+      'GET /library/deck-1/feedback': () => json(200, null),
+      'POST /library/deck-1/send': () => {
+        tries += 1
+        return tries > 1 ? json(429, { detail: 'too many' }) : json(204, null)
+      },
+    })
+    renderDeck()
+
+    // Telefon paneli va kompyuter kartasi — bitta soʻrov holati.
+    const [first] = await screen.findAllByRole('button', { name: uz('deck.resend') })
+    fireEvent.click(first!)
+    expect(await screen.findAllByRole('button', { name: uz('deck.resent') })).toHaveLength(2)
+    expect(sent('POST', '/library/deck-1/send')).toHaveLength(1)
+
+    fireEvent.click(screen.getAllByRole('button', { name: uz('deck.resent') })[0]!)
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+  })
+
   it('says so when the deck is not this user’s', async () => {
     serve({})
     renderDeck('nope')

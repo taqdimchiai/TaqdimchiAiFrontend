@@ -323,6 +323,8 @@ export const ru = {
   'deck.readyTitle': 'Презентация готова',
   'deck.readyBadge': 'Готово · {slides}',
   'deck.sentToTelegram': 'Отправлено и в Telegram',
+  'deck.resend': 'Отправить ещё раз',
+  'deck.resent': 'Отправлено снова',
   'deck.preview': 'Просмотр',
   'deck.download': 'Скачать .pptx',
   'deck.charged': 'Списано {charge} · Баланс: {balance}',

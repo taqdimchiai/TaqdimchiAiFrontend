@@ -117,6 +117,9 @@ export const libraryApi = {
   restyle: (deckId: string, template: string) =>
     request<WebQueued>(`/library/${id(deckId)}/restyle`, { method: 'POST', body: { template } }),
   pdf: (deckId: string) => request<WebQueued>(`/library/${id(deckId)}/pdf`, { method: 'POST' }),
+  /** Faylni bot chatiga qayta yuborish — 204, navbatga qoʻyiladi; daqiqasiga bir necha marta (429). */
+  resend: (deckId: string, format?: DeckFormat) =>
+    request<null>(`/library/${id(deckId)}/send`, { method: 'POST', params: { format } }),
   questions: (deckId: string) => request<WebQuestions>(`/library/${id(deckId)}/questions`),
   /** Hali baholanmagan — `null`. */
   feedback: (deckId: string) => request<FeedbackView | null>(`/library/${id(deckId)}/feedback`),

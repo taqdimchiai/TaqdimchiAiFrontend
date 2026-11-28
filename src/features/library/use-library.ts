@@ -125,3 +125,8 @@ export function useQuestions(deckId: string) {
     staleTime: Infinity,
   })
 }
+
+/** `POST /library/{id}/send` — tayyor faylni Telegram chatiga yana yuborish, bepul. Kesh oʻzgarmaydi. */
+export function useResend(deckId: string) {
+  return useMutation({ mutationFn: (format?: DeckFormat) => libraryApi.resend(deckId, format) })
+}

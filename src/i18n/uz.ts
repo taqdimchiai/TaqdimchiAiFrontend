@@ -327,6 +327,8 @@ export const uz = {
   'deck.readyTitle': 'Taqdimot tayyor',
   'deck.readyBadge': 'Tayyor · {slides}',
   'deck.sentToTelegram': 'Telegramʼga ham yuborildi',
+  'deck.resend': 'Qayta yuborish',
+  'deck.resent': 'Yana yuborildi',
   'deck.preview': 'Koʻrinish',
   'deck.download': '.pptx yuklab olish',
   'deck.charged': '{charge} yechildi · Balans: {balance}',
