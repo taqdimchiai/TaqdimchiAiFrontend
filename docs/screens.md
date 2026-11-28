@@ -43,8 +43,10 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
    ⏳ "Rejasiz, darhol fayl" (`fast`) — dizayn ekrani bilan, 4-qadamda.
 4. ✅ `/taqdimot/:id`: reja (jonli sarlavhalar) → dizayn (galereya, xulosa, jami narx; himoyada boʻsh titul) → tasdiqlash
    (`no_funds` — N_Balans) → tayyorlanmoqda → tayyor (yuklab olish); xato (qayta urinish), bekor;
-   yaratishda "rejasiz, darhol fayl" (`fast`) (Trello #287). ⏳ Baho (W_Fikr) — 8-qadam;
-   bepul amallar (tahrir, boshqa dizayn, PDF) — 5–6-qadam.
+   yaratishda "rejasiz, darhol fayl" (`fast`) (Trello #287).
+   ✅ Yangi maket (Trello #316): progress chizigʻi va «7-slayd yozilmoqda», himoyada «ish oʻqildi» bosqichi;
+   tayyorda «Bepul oʻzgartirish» (matn, boshqa dizayn, PDF), komissiya savollari, baho «Yomon / Aʼlo».
+   ⏳ «Telegramʼga qayta yuborish» — #308 (backend).
 5. ✅ `/taqdimotlar` (roʻyxat, sahifalar `?sahifa=`, boʻsh holat), `/taqdimotlar/:id` (yuklab olish, PDF, N_Amallar, oʻchirish),
    `/taqdimotlar/:id/dizayn` (qayta chizish), `/taqdimotlar/:id/savollar` (W_Savollar) (Trello #288).
    ✅ Qidiruv (`?q=`), janr filtri (`?janr=`, himoyalar bitta chipda), «Tayyorlanmoqda» banneri (`in_progress`),

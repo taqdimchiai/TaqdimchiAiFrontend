@@ -300,6 +300,68 @@ describe('DeckPage', () => {
     click.mockRestore()
   })
 
+  it('shows the slide being written on a progress bar and asks before stopping', async () => {
+    serve({
+      'GET /decks/deck-1': () =>
+        json(200, {
+          ...base,
+          purpose: 'himoya_bmi',
+          progress: { step: 'step_writing', slide: 7, slides: 12 },
+        }),
+      'POST /decks/deck-1/cancel': () => json(200, { ...base, status: 'cancelled' }),
+    })
+    renderDeck()
+
+    const bar = await screen.findByRole('progressbar', { name: uz('deck.progressLabel') })
+    expect(bar).toHaveAttribute(
+      'aria-valuetext',
+      uz('deck.progressValue', { slide: 7, slides: 12 }),
+    )
+    // Himoya — fayldan: "ish oʻqildi" bosqichi ham bor, u allaqachon oʻtgan.
+    const phases = within(screen.getByRole('list', { name: uz('deck.phases') }))
+    expect(phases.getAllByRole('listitem')).toHaveLength(5)
+    expect(phases.getByText(uz('deck.phaseWritingNow', { slide: 7, slides: 12 }))).toHaveAttribute(
+      'aria-current',
+      'step',
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: uz('deck.stop') }))
+    const sheet = await screen.findByRole('dialog', { name: uz('deck.stopTitle') })
+    expect(within(sheet).getByRole('button', { name: uz('deck.stopKeep') })).toBeInTheDocument()
+    expect(sent('POST', '/decks/deck-1/cancel')).toHaveLength(0)
+    fireEvent.click(within(sheet).getByRole('button', { name: uz('deck.stopConfirm') }))
+
+    expect(await screen.findByText(uz('deck.cancelledTitle'))).toBeInTheDocument()
+    expect(sent('POST', '/decks/deck-1/cancel')).toHaveLength(1)
+  })
+
+  it('offers free changes, a PDF and the committee questions once ready', async () => {
+    serve({
+      'GET /decks/deck-1': () =>
+        json(200, { ...base, purpose: 'himoya_bmi', status: 'done', has_file: true }),
+      'GET /library/deck-1/feedback': () => json(200, null),
+      'POST /library/deck-1/pdf': () => json(202, { queued: false, deck_id: 'deck-1' }),
+    })
+    renderDeck()
+
+    expect(
+      await screen.findByRole('link', { name: new RegExp(uz('deck.editText')) }),
+    ).toHaveAttribute('href', '/taqdimotlar/deck-1/tahrir')
+    expect(screen.getByRole('link', { name: new RegExp(uz('deck.restyle')) })).toHaveAttribute(
+      'href',
+      '/taqdimotlar/deck-1/dizayn',
+    )
+    expect(screen.getByRole('link', { name: new RegExp(uz('library.questions')) })).toHaveAttribute(
+      'href',
+      '/taqdimotlar/deck-1/savollar',
+    )
+    expect(await screen.findByText(uz('feedback.low'))).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: uz('deck.toPdf') }))
+    expect(await screen.findByText(uz('library.pdfSame'))).toBeInTheDocument()
+    expect(sent('POST', '/library/deck-1/pdf')).toHaveLength(1)
+  })
+
   it('says so when the deck is not this user’s', async () => {
     serve({})
     renderDeck('nope')

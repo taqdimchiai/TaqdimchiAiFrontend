@@ -75,32 +75,38 @@ export function DeckRating({ deckId }: { deckId: string }) {
           </Button>
         </div>
       ) : (
-        <div
-          role="radiogroup"
-          aria-label={t('feedback.scoreLabel')}
-          className="grid grid-cols-5 gap-2 md:flex"
-        >
-          {SCORES.map((n) => {
-            const filled = n <= score
-            return (
-              <button
-                key={n}
-                type="button"
-                role="radio"
-                aria-checked={n === score}
-                aria-label={t('feedback.score', { score: n })}
-                disabled={save.isPending}
-                onClick={() => pick(n)}
-                className={`h-12 rounded-md border text-body-strong font-bold transition-colors disabled:cursor-wait md:w-12 ${
-                  filled
-                    ? 'border-brand bg-brand text-on-brand'
-                    : 'border-line bg-surface-raised text-ink hover:bg-surface-sunken'
-                }`}
-              >
-                {n}
-              </button>
-            )
-          })}
+        <div className="flex flex-col gap-2 md:self-start">
+          <div
+            role="radiogroup"
+            aria-label={t('feedback.scoreLabel')}
+            className="grid grid-cols-5 gap-2 md:flex"
+          >
+            {SCORES.map((n) => {
+              const filled = n <= score
+              return (
+                <button
+                  key={n}
+                  type="button"
+                  role="radio"
+                  aria-checked={n === score}
+                  aria-label={t('feedback.score', { score: n })}
+                  disabled={save.isPending}
+                  onClick={() => pick(n)}
+                  className={`h-12 rounded-md border text-body-strong font-bold transition-colors disabled:cursor-wait md:w-12 ${
+                    filled
+                      ? 'border-brand bg-brand text-on-brand'
+                      : 'border-line bg-surface-raised text-ink hover:bg-surface-sunken'
+                  }`}
+                >
+                  {n}
+                </button>
+              )
+            })}
+          </div>
+          <p aria-hidden="true" className="flex justify-between text-caption text-ink-muted">
+            <span>{t('feedback.low')}</span>
+            <span>{t('feedback.high')}</span>
+          </p>
         </div>
       )}
 
