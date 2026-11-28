@@ -59,6 +59,18 @@ const outline: WebGeneration = {
   },
 }
 
+const shelfDeck = {
+  id: 'deck-1',
+  topic: 'Fotosintez',
+  purpose: 'himoya_bmi',
+  language: 'uz',
+  slide_count: 10,
+  template: 'halqa',
+  output_format: 'pptx',
+  hand_edited: false,
+  created_at: '2026-11-19T10:00:00Z',
+}
+
 const gallery = {
   purpose: 'erkin',
   categories: [
@@ -336,11 +348,17 @@ describe('DeckPage', () => {
   })
 
   it('offers free changes, a PDF and the committee questions once ready', async () => {
+    let formats = ['pptx']
     serve({
       'GET /decks/deck-1': () =>
         json(200, { ...base, purpose: 'himoya_bmi', status: 'done', has_file: true }),
       'GET /library/deck-1/feedback': () => json(200, null),
-      'POST /library/deck-1/pdf': () => json(202, { queued: false, deck_id: 'deck-1' }),
+      'GET /library/deck-1': () => json(200, { ...shelfDeck, formats }),
+      'POST /library/deck-1/pdf': () => {
+        // PDF allaqachon bor ekan — formats qayta oʻqiladi.
+        formats = ['pptx', 'pdf']
+        return json(200, { queued: false, deck_id: 'deck-1' })
+      },
     })
     renderDeck()
 
@@ -357,8 +375,11 @@ describe('DeckPage', () => {
     )
     expect(await screen.findByText(uz('feedback.low'))).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: uz('deck.toPdf') }))
-    expect(await screen.findByText(uz('library.pdfSame'))).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: uz('deck.toPdf') }))
+    // Telefon paneli va kompyuter roʻyxati — ikkalasi ham yuklab olishga aylanadi.
+    expect(await screen.findAllByRole('button', { name: uz('library.downloadPdf') })).toHaveLength(
+      2,
+    )
     expect(sent('POST', '/library/deck-1/pdf')).toHaveLength(1)
   })
 

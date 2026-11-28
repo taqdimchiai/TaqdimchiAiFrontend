@@ -2,6 +2,7 @@ import {
   ChevronLeft,
   Download,
   Ellipsis,
+  FileDown,
   FileText,
   MessagesSquare,
   Palette,
@@ -119,15 +120,27 @@ function DeckDetail({ deck }: { deck: LibraryDeck }) {
         >
           {t('library.restyleShort')}
         </Tile>
-        <button
-          type="button"
-          disabled={isPdf(deck) || actions.pdfPending}
-          onClick={actions.toPdf}
-          className={tileClass}
-        >
-          <FileText aria-hidden="true" size={22} strokeWidth={1.75} />
-          {t('library.pdf')}
-        </button>
+        {actions.hasPdf ? (
+          <button
+            type="button"
+            disabled={actions.downloading}
+            onClick={actions.downloadPdf}
+            className={tileClass}
+          >
+            <FileDown aria-hidden="true" size={22} strokeWidth={1.75} />
+            {t('library.downloadPdfShort')}
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled={isPdf(deck) || actions.pdfPending}
+            onClick={actions.toPdf}
+            className={tileClass}
+          >
+            <FileText aria-hidden="true" size={22} strokeWidth={1.75} />
+            {t(actions.pdfMaking ? 'library.pdfMaking' : 'library.pdf')}
+          </button>
+        )}
       </div>
       <p className="-mt-1 text-center text-caption text-ink-muted">{t('library.freeNote')}</p>
 

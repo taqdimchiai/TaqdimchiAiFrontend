@@ -351,6 +351,11 @@ export const ru = {
   'library.download': 'Скачать',
   'library.downloadPptx': 'Скачать .pptx',
   'library.downloadPdf': 'Скачать .pdf',
+  'library.downloadPdfShort': 'Скачать PDF',
+  'library.pdfMaking': 'PDF готовится…',
+  'library.pdfMakingNote':
+    'PDF готовится — когда будет готов, скачаете здесь; он придёт и в Telegram.',
+  'library.pdfLate': 'PDF ещё не готов. Он придёт в Telegram — обновите страницу позже.',
   'library.edit': 'Исправить текст',
   'library.restyle': 'В другом дизайне',
   'library.restyleShort': 'Другой дизайн',

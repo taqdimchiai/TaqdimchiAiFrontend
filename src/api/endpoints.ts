@@ -1,6 +1,7 @@
 import { buildUrl, request, requestFile } from './client'
 import type {
   DeckEdit,
+  DeckFormat,
   DeckMeta,
   DeckTextView,
   FeedbackView,
@@ -109,7 +110,9 @@ export const libraryApi = {
     request<WebLibrary>('/library', { params: { page, q, purpose: purposes } }),
   /** Bitta yetkazilgan taqdimot; yashirilgan, tugamagan yoki begona — 404. */
   deck: (deckId: string) => request<WebDeck>(`/library/${id(deckId)}`),
-  file: (deckId: string) => requestFile(`/library/${id(deckId)}/file`),
+  /** `format` — `WebDeck.formats` dan biri; berilmasa .pptx. */
+  file: (deckId: string, format?: DeckFormat) =>
+    requestFile(`/library/${id(deckId)}/file${format ? `?format=${format}` : ''}`),
   remove: (deckId: string) => request<null>(`/library/${id(deckId)}`, { method: 'DELETE' }),
   restyle: (deckId: string, template: string) =>
     request<WebQueued>(`/library/${id(deckId)}/restyle`, { method: 'POST', body: { template } }),

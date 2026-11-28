@@ -2,6 +2,7 @@ import {
   Check,
   ChevronRight,
   Download,
+  FileDown,
   FileText,
   MessagesSquare,
   Palette,
@@ -10,7 +11,7 @@ import {
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { errorMessage } from '@/api/errors'
-import type { WebGeneration, WebMe } from '@/api/types'
+import type { DeckFormat, WebGeneration, WebMe } from '@/api/types'
 import { ConfirmSheet } from '@/components/confirm-sheet'
 import { DeckRating } from '@/components/deck-rating'
 import { FlowSteps } from '@/components/flow-steps'
@@ -18,8 +19,7 @@ import { SlidesMotif } from '@/components/slides-motif'
 import { Button } from '@/components/ui/button'
 import { FROM_DOCUMENT } from '@/features/create/use-create'
 import { DeckThumb } from '@/features/library/deck-actions'
-import { useOpenVariant } from '@/features/library/use-deck-actions'
-import { usePdf } from '@/features/library/use-library'
+import { usePdfFile } from '@/features/library/use-library'
 import { useT, type MessageKey } from '@/i18n'
 import { downloadDeck } from '@/lib/download'
 import { formatSom } from '@/lib/format'
@@ -225,25 +225,21 @@ export function WorkingView({ deck }: { deck: WebGeneration }) {
   )
 }
 
-/** Yuklab olish va PDF — bitta joyda, xato yoki "PDF bor" xabari bilan. */
+/**
+ * .pptx va PDF — bitta joyda, xato yoki "PDF tayyorlanmoqda" xabari bilan. PDF — versiyaning
+ * fayli (#327): buyurtmadan keyin shu sahifada kutiladi, kelganda tugma yuklab olishga aylanadi.
+ */
 function useReadyActions(deck: WebGeneration) {
   const t = useT()
-  const pdf = usePdf(deck.id)
-  const openVariant = useOpenVariant()
+  const pdf = usePdfFile(deck.id)
   const [downloading, setDownloading] = useState(false)
   const [problem, setProblem] = useState<unknown>(null)
-  const [pdfSame, setPdfSame] = useState(false)
 
-  const reset = () => {
+  const download = async (format: DeckFormat) => {
     setProblem(null)
-    setPdfSame(false)
-  }
-
-  const download = async () => {
-    reset()
     setDownloading(true)
     try {
-      await downloadDeck(deck.id, `${deck.topic.slice(0, 80)}.pptx`)
+      await downloadDeck(deck.id, `${deck.topic.slice(0, 80)}.${format}`, format)
     } catch (error) {
       setProblem(error)
     } finally {
@@ -251,13 +247,10 @@ function useReadyActions(deck: WebGeneration) {
     }
   }
 
-  const toPdf = () => {
-    reset()
-    pdf.mutate(undefined, {
-      // PDF — yangi versiya, `/taqdimot/:id` da kuzatiladi; tayyori boʻlsa — chatda.
-      onSuccess: (queued) => setPdfSame(!openVariant(queued, { openExisting: false })),
-      onError: setProblem,
-    })
+  const onPdf = () => {
+    if (pdf.ready) return void download('pdf')
+    setProblem(null)
+    pdf.make(undefined, { onError: setProblem })
   }
 
   const feedback: ReactNode =
@@ -265,17 +258,19 @@ function useReadyActions(deck: WebGeneration) {
       <p role="alert" className="text-caption text-danger">
         {errorMessage(problem, t)}
       </p>
-    ) : pdfSame ? (
+    ) : pdf.making || pdf.late ? (
       <p role="status" className="text-caption text-ink-muted">
-        {t('library.pdfSame')}
+        {t(pdf.late ? 'library.pdfLate' : 'library.pdfMakingNote')}
       </p>
     ) : null
 
   return {
-    download: () => void download(),
+    download: () => void download('pptx'),
     downloading,
-    toPdf,
-    pdfPending: pdf.isPending,
+    onPdf,
+    pdfReady: pdf.ready,
+    pdfMaking: pdf.making,
+    pdfDisabled: pdf.pending || pdf.making || (pdf.ready && downloading),
     feedback,
   }
 }
@@ -328,11 +323,16 @@ export function ReadyView({ deck, me }: { deck: WebGeneration; me: WebMe | undef
               <Button
                 variant="secondary"
                 className="min-h-14 shrink-0 px-4 md:hidden"
-                disabled={actions.pdfPending}
-                onClick={actions.toPdf}
+                aria-label={actions.pdfReady ? t('library.downloadPdf') : undefined}
+                disabled={actions.pdfDisabled}
+                onClick={actions.onPdf}
               >
-                <FileText aria-hidden="true" size={20} strokeWidth={1.75} />
-                {t('library.pdf')}
+                {actions.pdfReady ? (
+                  <FileDown aria-hidden="true" size={20} strokeWidth={1.75} />
+                ) : (
+                  <FileText aria-hidden="true" size={20} strokeWidth={1.75} />
+                )}
+                {t(actions.pdfMaking ? 'library.pdfMaking' : 'library.pdf')}
               </Button>
             </div>
             {actions.feedback}
@@ -372,12 +372,22 @@ export function ReadyView({ deck, me }: { deck: WebGeneration; me: WebMe | undef
               </Link>
               <button
                 type="button"
-                disabled={actions.pdfPending}
-                onClick={actions.toPdf}
+                disabled={actions.pdfDisabled}
+                onClick={actions.onPdf}
                 className={`${free} max-md:hidden`}
               >
-                <FileText aria-hidden="true" size={20} strokeWidth={1.75} className="shrink-0" />
-                {t('deck.toPdf')}
+                {actions.pdfReady ? (
+                  <FileDown aria-hidden="true" size={20} strokeWidth={1.75} className="shrink-0" />
+                ) : (
+                  <FileText aria-hidden="true" size={20} strokeWidth={1.75} className="shrink-0" />
+                )}
+                {t(
+                  actions.pdfReady
+                    ? 'library.downloadPdf'
+                    : actions.pdfMaking
+                      ? 'library.pdfMaking'
+                      : 'deck.toPdf',
+                )}
               </button>
             </div>
           </section>

@@ -1,4 +1,12 @@
-import { Download, FileText, MessagesSquare, Palette, PencilLine, Trash2 } from 'lucide-react'
+import {
+  Download,
+  FileDown,
+  FileText,
+  MessagesSquare,
+  Palette,
+  PencilLine,
+  Trash2,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { catalogApi } from '@/api/endpoints'
@@ -71,6 +79,19 @@ export function DeckActionsSheet({
             </span>
           </button>
         </li>
+        {actions.hasPdf && (
+          <li>
+            <button
+              type="button"
+              className={`${row} text-ink`}
+              disabled={actions.downloading}
+              onClick={actions.downloadPdf}
+            >
+              <FileDown aria-hidden="true" size={22} strokeWidth={1.75} />
+              <span className="flex-1">{t('library.downloadPdf')}</span>
+            </button>
+          </li>
+        )}
         <li>
           <Link to={`/taqdimotlar/${deck.id}/tahrir`} className={`${row} text-ink`}>
             <PencilLine aria-hidden="true" size={22} strokeWidth={1.75} />
@@ -85,7 +106,7 @@ export function DeckActionsSheet({
             {free}
           </Link>
         </li>
-        {!isPdf(deck) && (
+        {!isPdf(deck) && !actions.hasPdf && (
           <li>
             <button
               type="button"
@@ -94,7 +115,9 @@ export function DeckActionsSheet({
               onClick={actions.toPdf}
             >
               <FileText aria-hidden="true" size={22} strokeWidth={1.75} />
-              <span className="flex-1">{t('library.pdf')}</span>
+              <span className="flex-1">
+                {t(actions.pdfMaking ? 'library.pdfMaking' : 'library.pdf')}
+              </span>
               {free}
             </button>
           </li>

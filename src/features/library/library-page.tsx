@@ -3,6 +3,7 @@ import {
   ChevronRight,
   Download,
   EllipsisVertical,
+  FileDown,
   Palette,
   PencilLine,
   Plus,
@@ -362,6 +363,18 @@ function DeckItem({ deck }: { deck: LibraryDeck }) {
             <Download aria-hidden="true" size={18} strokeWidth={2} />
             {isPdf(deck) ? t('library.downloadPdf') : t('library.download')}
           </button>
+          {actions.hasPdf && (
+            <button
+              type="button"
+              aria-label={t('library.downloadPdf')}
+              title={t('library.downloadPdf')}
+              disabled={actions.downloading}
+              onClick={actions.downloadPdf}
+              className={`${iconButton} text-ink disabled:opacity-50`}
+            >
+              <FileDown aria-hidden="true" size={18} strokeWidth={1.75} />
+            </button>
+          )}
           <Link
             to={`${href}/tahrir`}
             aria-label={t('library.edit')}

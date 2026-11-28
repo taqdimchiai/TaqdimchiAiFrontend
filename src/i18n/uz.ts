@@ -356,6 +356,12 @@ export const uz = {
   'library.download': 'Yuklab olish',
   'library.downloadPptx': '.pptx yuklab olish',
   'library.downloadPdf': '.pdf yuklab olish',
+  'library.downloadPdfShort': 'PDF yuklab olish',
+  'library.pdfMaking': 'PDF tayyorlanmoqda…',
+  'library.pdfMakingNote':
+    'PDF tayyorlanmoqda — tayyor boʻlgach shu yerda yuklab olasiz, Telegramʼga ham keladi.',
+  'library.pdfLate':
+    'PDF hali tayyor emas. Tayyor boʻlgach Telegramʼga keladi — sahifani keyinroq yangilang.',
   'library.edit': 'Matnni tuzatish',
   'library.restyle': 'Boshqa dizaynda',
   'library.restyleShort': 'Boshqa dizayn',

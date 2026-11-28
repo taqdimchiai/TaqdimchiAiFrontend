@@ -920,6 +920,7 @@
           "web-library"
         ],
         "summary": "Download",
+        "description": "The file the deck was delivered as. A format it was never made in is 404:\n`POST /pdf` first, and wait for the version it names.",
         "operationId": "download_api_v1_library__deck_id__file_get",
         "security": [
           {
@@ -936,6 +937,28 @@
               "format": "uuid",
               "title": "Deck Id"
             }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pptx",
+                    "pdf"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Which file of the deck (`WebDeck.formats`); left out, the .pptx.",
+              "title": "Format"
+            },
+            "description": "Which file of the deck (`WebDeck.formats`); left out, the .pptx."
           }
         ],
         "responses": {
@@ -2413,6 +2436,13 @@
             "type": "string",
             "title": "Output Format"
           },
+          "formats": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Formats"
+          },
           "hand_edited": {
             "type": "boolean",
             "title": "Hand Edited"
@@ -2432,6 +2462,7 @@
           "slide_count",
           "template",
           "output_format",
+          "formats",
           "hand_edited",
           "created_at"
         ],

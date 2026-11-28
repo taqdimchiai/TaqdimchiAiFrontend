@@ -280,6 +280,9 @@ export interface TopicVerdict {
 
 // ---------- kutubxona ----------
 
+/** `GET /library/{id}/file` dagi `format`. */
+export type DeckFormat = 'pptx' | 'pdf'
+
 export interface WebDeck {
   id: string
   topic: string
@@ -288,6 +291,8 @@ export interface WebDeck {
   slide_count: number
   template: string
   output_format: string
+  /** `GET /library/{id}/file?format=` beradigan fayllar: `["pptx"]`, `["pptx", "pdf"]` yoki `["pdf"]` (#327). */
+  formats: string[]
   hand_edited: boolean
   created_at: string
 }

@@ -26,6 +26,7 @@ const deck: WebDeck = {
   slide_count: 12,
   template: 'halqa',
   output_format: 'pptx',
+  formats: ['pptx'],
   hand_edited: true,
   created_at: '2026-11-18T10:00:00Z',
 }
@@ -272,11 +273,50 @@ describe('LibraryPage', () => {
 })
 
 describe('LibraryDeckPage', () => {
-  it('turns a deck into a PDF and follows the new deck', async () => {
-    serve({ 'POST /library/deck-1/pdf': () => json(200, { queued: true, deck_id: 'deck-2' }) })
+  it('waits on the page for the PDF and then offers to download it (#327)', async () => {
+    let current: WebDeck = deck
+    serve({
+      'GET /library/deck-1': () => json(200, current),
+      'POST /library/deck-1/pdf': () => {
+        // Navbatga qoʻyildi; keyingi oʻqishda fayl tayyor.
+        current = { ...deck, formats: ['pptx', 'pdf'] }
+        return json(200, { queued: true, deck_id: 'deck-1' })
+      },
+      'GET /library/deck-1/file': () =>
+        new Response(new Blob(['pdf']), {
+          status: 200,
+          headers: { 'Content-Disposition': "attachment; filename*=UTF-8''Fotosintez.pdf" },
+        }),
+    })
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:pdf'), revokeObjectURL: vi.fn() }),
+    )
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     const router = renderAt('/taqdimotlar/deck-1')
+
     fireEvent.click(await screen.findByRole('button', { name: uz('library.pdf') }))
-    await waitFor(() => expect(router.state.location.pathname).toBe('/taqdimot/deck-2'))
+    const download = await screen.findByRole(
+      'button',
+      { name: uz('library.downloadPdfShort') },
+      { timeout: 5000 },
+    )
+    // Versiya emas, fayl — sahifa oʻzgarmaydi.
+    expect(router.state.location.pathname).toBe('/taqdimotlar/deck-1')
+
+    fireEvent.click(download)
+    await waitFor(() => expect(click).toHaveBeenCalled())
+    expect(sent('GET', '/library/deck-1/file').at(-1)?.search.get('format')).toBe('pdf')
+    click.mockRestore()
+  })
+
+  it('shows the PDF download at once when the deck already has one', async () => {
+    serve({ 'GET /library/deck-1': () => json(200, { ...deck, formats: ['pptx', 'pdf'] }) })
+    renderAt('/taqdimotlar/deck-1')
+    expect(
+      await screen.findByRole('button', { name: uz('library.downloadPdfShort') }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: uz('library.pdf') })).toBeNull()
   })
 
   it('says so when there is nothing to convert', async () => {
@@ -284,14 +324,6 @@ describe('LibraryDeckPage', () => {
     renderAt('/taqdimotlar/deck-1')
     fireEvent.click(await screen.findByRole('button', { name: uz('library.pdf') }))
     expect(await screen.findByText(uz('library.pdfSame'))).toBeInTheDocument()
-  })
-
-  it('stays put when the deck already has its PDF', async () => {
-    serve({ 'POST /library/deck-1/pdf': () => json(200, { queued: false, deck_id: 'deck-1' }) })
-    const router = renderAt('/taqdimotlar/deck-1')
-    fireEvent.click(await screen.findByRole('button', { name: uz('library.pdf') }))
-    expect(await screen.findByText(uz('library.pdfSame'))).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/taqdimotlar/deck-1')
   })
 
   it('offers the defence questions only for a defence', async () => {
