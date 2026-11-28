@@ -260,6 +260,8 @@ export const ru = {
   'deck.planReadyText': 'На следующем шаге выберете дизайн и увидите цену. Деньги пока не списаны.',
   'deck.chooseDesign': 'Выбрать дизайн',
   'deck.cancelFree': 'Отменить · бесплатно',
+  'deck.cancelNoCharge': 'Отменить · деньги не спишутся',
+  'deck.planWriting': 'План пишется…',
   'deck.cancelTitle': 'Отменить презентацию?',
   'deck.cancelText': 'План удалится, деньги не спишутся.',
   'deck.cancelConfirm': 'Да, отменить',

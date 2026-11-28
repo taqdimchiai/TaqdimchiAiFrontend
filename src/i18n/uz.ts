@@ -264,6 +264,8 @@ export const uz = {
     'Keyingi qadamda dizaynni tanlaysiz va narxni koʻrasiz. Hozircha pul yechilmadi.',
   'deck.chooseDesign': 'Dizayn tanlash',
   'deck.cancelFree': 'Bekor qilish · bepul',
+  'deck.cancelNoCharge': 'Bekor qilish · pul yechilmaydi',
+  'deck.planWriting': 'Reja yozilmoqda…',
   'deck.cancelTitle': 'Taqdimotni bekor qilasizmi?',
   'deck.cancelText': 'Reja oʻchadi, pul yechilmaydi.',
   'deck.cancelConfirm': 'Ha, bekor qilish',

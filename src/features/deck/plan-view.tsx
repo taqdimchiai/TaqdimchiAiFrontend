@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@/api/errors'
@@ -10,8 +11,10 @@ import { FlowHeader, Spark } from './deck-parts'
 import { useCancel } from './use-deck'
 
 /**
- * Reja va N_Reja: yozilayotganda (`planning`) — jonli sarlavhalar, tugma oʻchiq;
+ * Reja va N_Reja: yozilayotganda (`planning`) — jonli sarlavhalar, "Reja yozilmoqda…" (oʻchiq);
  * tayyor (`outline_ready`) — `skeleton` va "Dizayn tanlash".
+ * Rejani tahrirlash (sarlavha, tartib, oʻchirish, qoʻshish) dizaynda bor, lekin `WebApprove`
+ * tahrirlangan rejani qabul qilmaydi (🔵 #305) — shu sababli roʻyxat hozircha faqat oʻqiladi.
  */
 export function PlanView({
   deck,
@@ -55,7 +58,7 @@ export function PlanView({
               </p>
             ) : (
               <p className="text-body text-ink-muted">
-                {purposeLabel(deck.purpose, t)} ·{' '}
+                <span className="max-md:hidden">{purposeLabel(deck.purpose, t)} · </span>
                 {slidesLabel({ count: deck.slide_count, max: deck.slide_max }, t)}
               </p>
             )}
@@ -88,14 +91,26 @@ export function PlanView({
           </ol>
         </section>
 
-        <aside className="fixed inset-x-0 bottom-above-nav z-10 flex flex-col gap-1 bg-surface px-4 pt-3 pb-3 md:static md:w-80 md:shrink-0 md:gap-3.5 md:rounded-lg md:border md:border-line md:bg-surface-raised md:p-6">
+        <aside className="fixed inset-x-0 bottom-above-nav z-10 flex flex-col gap-1 border-t border-line bg-surface px-4 pt-3 pb-3 md:static md:w-80 md:shrink-0 md:gap-3.5 md:rounded-lg md:border md:border-line md:bg-surface-raised md:p-6">
           <h2 className="hidden text-h3 md:block">{t('deck.planReadyTitle')}</h2>
           <p className="hidden text-body text-ink-muted md:block">{t('deck.planReadyText')}</p>
-          <Button className="min-h-14 md:min-h-13" disabled={writing} onClick={onDesign}>
-            {t('deck.chooseDesign')}
-          </Button>
+          {writing ? (
+            // Dizayndagidek: yozilayotganda tugma kulrang, oʻz matni bilan (xira emas).
+            <Button
+              disabled
+              className="min-h-14 bg-surface-sunken text-ink-muted hover:bg-surface-sunken disabled:opacity-100 md:min-h-13"
+            >
+              {t('deck.planWriting')}
+            </Button>
+          ) : (
+            <Button className="min-h-14 md:min-h-13" onClick={onDesign}>
+              {t('deck.chooseDesign')}
+              <ArrowRight aria-hidden="true" size={18} strokeWidth={2} className="md:hidden" />
+            </Button>
+          )}
           <Button variant="ghost" className="text-ink-muted" onClick={() => setAsking(true)}>
-            {t('deck.cancelFree')}
+            <span className="md:hidden">{t('deck.cancelNoCharge')}</span>
+            <span className="max-md:hidden">{t('deck.cancelFree')}</span>
           </Button>
         </aside>
       </div>

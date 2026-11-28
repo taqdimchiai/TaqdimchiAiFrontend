@@ -171,7 +171,8 @@ describe('DeckPage', () => {
 
     expect(await screen.findByText('Fotosintez nima')).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent(uz('step.step_planning'))
-    expect(screen.getByRole('button', { name: uz('deck.chooseDesign') })).toBeDisabled()
+    expect(screen.getByRole('button', { name: uz('deck.planWriting') })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: uz('deck.chooseDesign') })).not.toBeInTheDocument()
 
     deck = outline
     await act(() => vi.advanceTimersByTimeAsync(2100))
@@ -256,7 +257,12 @@ describe('DeckPage', () => {
     })
     renderDeck()
 
-    fireEvent.click(await screen.findByRole('button', { name: uz('deck.cancelFree') }))
+    fireEvent.click(
+      await screen.findByRole('button', {
+        // Telefon va kompyuter matni ikkalasi DOMda (CSS bilan yashiriladi).
+        name: (name) => name.includes(uz('deck.cancelFree')),
+      }),
+    )
     expect(sent('POST', '/decks/deck-1/cancel')).toHaveLength(0)
 
     const sheet = await screen.findByRole('dialog', { name: uz('deck.cancelTitle') })
