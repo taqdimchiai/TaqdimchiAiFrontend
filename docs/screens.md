@@ -62,7 +62,7 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
    ✅ «Kirish tugamadi» (M_Kirish «qaytmadi»): bot ochilgan kirish tabning `sessionStorage` ida saqlanadi — telefonda
    sahifa qayta yuklansa oʻsha kirish davom etadi, tasdiqlanmagan boʻlsa «Botda tasdiqlash» / «Qaytadan boshlash» (Trello #318).
    ✅ «Yordamga yozish» («Kirish tugamadi» holatida) — ochiq `GET /support`, manzil yoʻq boʻlsa yashirin (Trello #335). ⏳ Shartlar havolalari — #319. Bot qadamlari matni botdagi tugmaga mos («Ha, kiraman»), maketdagi «Tasdiqlash» emas.
-   ⏳ Telegram ichida «Kirilmoqda…» (avtomatik kirish, `initData`) — 🔵 #309.
+   ✖ Telegram ichida «Kirilmoqda…» (`initData`) — qilinmaydi: sayt mini-app emas (Trello #309).
    ✅ Kompyuterda QR kod (`bot_url` dan, brauzerda; `qrcode` faqat `md`+ da yuklanadi) va ochiq
    dizaynlar galereyasi `/dizaynlar` (tokensiz `GET /templates` — «erkin» janri) (Trello #326).
 2. ✅ Profil (`/profil`): titul maydonlari (avtomatik saqlash), tungi rejim, chiqish (Trello #285).
