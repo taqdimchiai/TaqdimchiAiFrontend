@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { decksApi, sourcesApi, topicsApi } from '@/api/endpoints'
 import { queryKeys } from '@/api/query-keys'
 import type { DeckLanguage, Purpose, WebDeckOrder, WebPricing } from '@/api/types'
@@ -59,6 +59,19 @@ export function choiceFor(pricing: WebPricing, count: number): SlideChoice {
 }
 
 /** `POST /sources` — xom bayt. */
+/**
+ * W_Obuna "band": navbatni band qilgan taqdimot (`GET /decks/active`) — oyna ochiq ekan
+ * 2 s da yangilanadi; `null` — band taqdimot qolmadi.
+ */
+export function useActiveDeck(enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.decks.active(),
+    queryFn: decksApi.active,
+    enabled,
+    refetchInterval: (query) => (query.state.data ? 2000 : false),
+  })
+}
+
 export function useUploadSource() {
   return useMutation({
     mutationFn: (file: File) => sourcesApi.upload(file, file.name),

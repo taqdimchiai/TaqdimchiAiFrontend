@@ -8,6 +8,7 @@ import { TitleFields } from '@/components/title-fields'
 import { Button } from '@/components/ui/button'
 import { useLogout } from '@/features/auth/use-logout'
 import { LANGUAGE_NAMES, useLanguage, useT, type MessageKey } from '@/i18n'
+import { useSupport } from '@/lib/catalog'
 import { formatSom } from '@/lib/format'
 import { getTheme, setTheme, THEMES, type Theme } from '@/lib/theme'
 import {
@@ -214,6 +215,7 @@ function Settings({ balance }: { balance: string }) {
   const t = useT()
   const logout = useLogout()
   const referral = useReferral()
+  const support = useSupport()
   const { language } = useLanguage()
   const [theme, pickTheme] = useState(getTheme)
   const [choosingLanguage, setChoosingLanguage] = useState(false)
@@ -276,6 +278,20 @@ function Settings({ balance }: { balance: string }) {
           ))}
         </select>
       </label>
+      {support.data && (
+        <a
+          href={support.data.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${row} hover:bg-surface-sunken`}
+        >
+          <span className="text-body-strong">{t('profile.support')}</span>
+          <span className="flex min-w-0 items-center gap-3 text-body text-ink-muted">
+            <span className="truncate">{support.data.label}</span>
+            <span className="md:hidden">{chevron}</span>
+          </span>
+        </a>
+      )}
       <button
         type="button"
         disabled={logout.isPending}

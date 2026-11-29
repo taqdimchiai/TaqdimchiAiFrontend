@@ -124,10 +124,24 @@ export interface WebLanguage {
   language: InterfaceLanguage
 }
 
+/** `PUT /me/role` — `WebMe.role` ning yozish shakli. */
+export type Role = 'talaba' | 'oqituvchi'
+
+export interface WebRole {
+  role: Role
+}
+
+/** `GET /support` (ochiq): botning aloqa havolasi; `null` — qator yashiriladi. */
+export interface WebSupport {
+  url: string | null
+}
+
 export interface WebReferral {
   link: string
   bonus: number
   invited: number
+  /** Haqiqatda toʻlangan referal bonusi, soʻm — `bonus × invited` emas. */
+  earned?: number
 }
 
 export interface WebTransaction {
@@ -138,6 +152,11 @@ export interface WebTransaction {
   amount: number
   balance_after: number
   generation_id: string | null
+  /** Taqdimot haqidagi yozuvda (sarf, qaytarish) — mavzu va slaydlar soni. */
+  topic?: string | null
+  slide_count?: number | null
+  /** Toʻldirishda — `payme | click | uzum | stars`. */
+  provider?: string | null
   created_at: string
 }
 
@@ -209,10 +228,26 @@ export interface WebDeckOrder {
   source_id?: string | null
 }
 
+/** Reja ekranida qoldirilgan slayd: `index` — koʻrsatilgan `skeleton.slides` dagi oʻrni, yangisida yoʻq. */
+export interface WebPlanSlide {
+  index?: number | null
+  /** 1..90 belgi. */
+  title: string
+  /** Berilmasa — slayd qanday boʻlsa shunday. */
+  section?: boolean | null
+}
+
 export interface WebApprove {
   template?: string | null
   density?: Density | null
   ai_images?: boolean | null
+  /** Butun reja yangi tartibda (1..100); berilmasa — reja oʻzgarmaydi. */
+  slides?: WebPlanSlide[] | null
+}
+
+/** `PUT /decks/{id}/plan` — tahrir saqlanadi, narx qayta hisoblanadi, tasdiqlanmaydi. */
+export interface WebPlanEdit {
+  slides: WebPlanSlide[]
 }
 
 export interface SkeletonSlide {
@@ -256,6 +291,8 @@ export interface WebGeneration {
   /** `outline_ready` da — tasdiqlash narxi, soʻm. */
   charge: number
   skeleton: Skeleton | null
+  /** `skeleton.slides` dagi muqova va yakuniy "rahmat" oʻrinlari — tahrirlanmaydi. */
+  fixed_slides?: number[]
   progress: WebJobProgress | null
   error_kind: string | null
   has_file: boolean

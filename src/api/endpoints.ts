@@ -8,6 +8,7 @@ import type {
   InterfaceLanguage,
   PictureFound,
   PictureSearch,
+  Role,
   TopicVerdict,
   WebApprove,
   WebDeck,
@@ -20,12 +21,14 @@ import type {
   WebLoginPoll,
   WebLoginStart,
   WebMe,
+  WebPlanSlide,
   WebPricing,
   WebPurposes,
   WebQueued,
   WebQuestions,
   WebReferral,
   WebSource,
+  WebSupport,
   WebTokens,
   WebTopup,
   WebTopupOptions,
@@ -60,6 +63,7 @@ export const meApi = {
     request<WebMe>('/me/profile', { method: 'PUT', body: profile }),
   updateLanguage: (language: InterfaceLanguage) =>
     request<WebMe>('/me/language', { method: 'PUT', body: { language } }),
+  updateRole: (role: Role) => request<WebMe>('/me/role', { method: 'PUT', body: { role } }),
   referral: () => request<WebReferral>('/me/referral'),
   transactions: (page: number) =>
     request<WebTransactions>('/me/transactions', { params: { page } }),
@@ -71,6 +75,7 @@ export const catalogApi = {
     request<WebGallery>('/templates', { params, ...open }),
   feedbackReasons: () => request<WebFeedbackReasons>('/feedback/reasons', open),
   pricing: () => request<WebPricing>('/pricing', open),
+  support: () => request<WebSupport>('/support', open),
   /** Shablon rasmi (`<img src>`) — sxemada yoʻq, ochiq. */
   templatePictureUrl: (key: string) => buildUrl(`/templates/${id(key)}.jpg`),
 }
@@ -78,9 +83,14 @@ export const catalogApi = {
 export const decksApi = {
   create: (order: WebDeckOrder) =>
     request<WebGeneration>('/decks', { method: 'POST', body: order }),
+  /** Foydalanuvchi navbatini band qilgan taqdimot (`busy` kutayotgani) yoki `null`. */
+  active: () => request<WebGeneration | null>('/decks/active'),
   get: (deckId: string) => request<WebGeneration>(`/decks/${id(deckId)}`),
   approve: (deckId: string, choices: WebApprove = {}) =>
     request<WebGeneration>(`/decks/${id(deckId)}/approve`, { method: 'POST', body: choices }),
+  /** Reja ekranidagi tahrir — tasdiqlanmaydi, javob qayta hisoblangan taqdimot. */
+  savePlan: (deckId: string, slides: WebPlanSlide[]) =>
+    request<WebGeneration>(`/decks/${id(deckId)}/plan`, { method: 'PUT', body: { slides } }),
   retry: (deckId: string) =>
     request<WebGeneration>(`/decks/${id(deckId)}/retry`, { method: 'POST' }),
   cancel: (deckId: string) =>

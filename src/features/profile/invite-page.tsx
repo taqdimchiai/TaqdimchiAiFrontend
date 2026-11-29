@@ -66,9 +66,16 @@ function Invite({ referral }: { referral: WebReferral }) {
 
         <div className="flex flex-col gap-4">
           {link ? <LinkCard link={link} /> : <NoLink />}
-          <div className="flex flex-col gap-0.5 rounded-lg border border-line bg-surface-raised p-4 md:p-5">
-            <span className="text-caption text-ink-muted">{t('invite.invited')}</span>
-            <span className="text-h2">{referral.invited}</span>
+          <div className="grid grid-cols-2 gap-2 md:gap-4">
+            <div className="flex flex-col gap-0.5 rounded-lg border border-line bg-surface-raised p-4 md:p-5">
+              <span className="text-caption text-ink-muted">{t('invite.invited')}</span>
+              <span className="text-h2">{referral.invited}</span>
+            </div>
+            {/* `earned` — haqiqatda toʻlangani; `bonus × invited` emas (doʻstning birinchi taqdimotidan keyin). */}
+            <div className="flex flex-col gap-0.5 rounded-lg border border-line bg-surface-raised p-4 md:p-5">
+              <span className="text-caption text-ink-muted">{t('invite.earned')}</span>
+              <span className="text-h2 text-success">{formatSom(referral.earned ?? 0, t)}</span>
+            </div>
           </div>
         </div>
       </div>

@@ -17,6 +17,27 @@ const ACCOUNTS: Record<string, MessageKey> = {
   cashback: 'txn.accountCashback',
 }
 
+const PROVIDERS: Record<string, MessageKey> = {
+  payme: 'txn.topupPayme',
+  click: 'txn.topupClick',
+  uzum: 'txn.topupUzum',
+  stars: 'txn.topupStars',
+}
+
+type T = ReturnType<typeof useT>
+
+/** Qator nomi: "Taqdimot · 12 slayd", "Payme orqali toʻldirish" — maʼlumot boʻlmasa turi. */
+function titleOf(item: WebTransaction, t: T): string {
+  const provider = item.provider ? PROVIDERS[item.provider] : undefined
+  if (item.kind === 'topup' && provider) return t(provider)
+  if (item.kind === 'spend' && item.slide_count)
+    return t('txn.spendSlides', { n: item.slide_count })
+  return t(KINDS[item.kind]?.label ?? 'txn.other')
+}
+
+/** Ikkinchi satr — taqdimot mavzusi (sarf, qaytarish). */
+const topicOf = (item: WebTransaction) => item.topic?.trim() || null
+
 /** Hisob tarixi qatorlari (W_Tarix); kirim — `success`, sarf — oddiy matn. */
 export function TransactionList({ items }: { items: readonly WebTransaction[] }) {
   return (
@@ -45,8 +66,10 @@ function TransactionRow({ item }: { item: WebTransaction }) {
         <Icon size={18} strokeWidth={2} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-body-strong">{t(kind?.label ?? 'txn.other')}</span>
-        <span className="text-caption text-ink-muted">{formatDate(item.created_at, t)}</span>
+        <span className="truncate text-body-strong">{titleOf(item, t)}</span>
+        <span className="truncate text-caption text-ink-muted">
+          {[topicOf(item), formatDate(item.created_at, t)].filter(Boolean).join(' · ')}
+        </span>
       </span>
       <span className="flex shrink-0 flex-col items-end">
         <span className={`text-body-strong font-bold ${income ? 'text-success' : 'text-ink'}`}>
@@ -103,7 +126,14 @@ export function TransactionTable({ items }: { items: readonly WebTransaction[] }
                     >
                       <Icon size={18} strokeWidth={2} />
                     </span>
-                    <span className="text-body-strong">{t(kind?.label ?? 'txn.other')}</span>
+                    <span className="flex min-w-0 flex-col">
+                      <span className="text-body-strong">{titleOf(item, t)}</span>
+                      {topicOf(item) && (
+                        <span className="line-clamp-1 text-caption text-ink-muted">
+                          {topicOf(item)}
+                        </span>
+                      )}
+                    </span>
                   </span>
                 </td>
                 <td className="px-5 py-3.5 whitespace-nowrap text-ink-muted">

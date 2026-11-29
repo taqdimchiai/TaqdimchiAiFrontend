@@ -61,6 +61,14 @@ describe('InvitePage', () => {
     expect(writeText).toHaveBeenCalledWith('https://t.me/taqdimchi_aibot?start=ref_7')
   })
 
+  it('shows the bonus actually earned, not bonus × invited', async () => {
+    renderInvite({ link: 'https://t.me/b?start=ref_7', bonus: 3000, invited: 4, earned: 6000 })
+
+    expect(await screen.findByText(uz('invite.earned'))).toBeInTheDocument()
+    expect(screen.getByText('6 000 soʻm')).toBeInTheDocument()
+    expect(screen.queryByText('12 000 soʻm')).toBeNull()
+  })
+
   it('does not offer a link that is missing or unsafe', async () => {
     renderInvite({ link: 'javascript:alert(1)', bonus: 0, invited: 0 })
 

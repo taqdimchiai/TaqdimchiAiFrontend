@@ -142,6 +142,36 @@ describe('ProfilePage', () => {
     expect(tokenStore.getRefresh()).toBeNull()
   })
 
+  it('links the support contact only when the bot names one', async () => {
+    fetchMock.mockImplementation(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/support')) return json(200, { url: 'https://t.me/taqdimchi_admin' })
+      if (url.endsWith('/me/referral')) return json(200, { link: '', bonus: 0, invited: 0 })
+      return json(200, student)
+    })
+    renderProfile()
+
+    const help = await screen.findByRole('link', { name: /Yordam/ })
+    expect(help).toHaveAttribute('href', 'https://t.me/taqdimchi_admin')
+    expect(help).toHaveTextContent('@taqdimchi_admin')
+  })
+
+  it('hides the support row for a missing or unsafe contact', async () => {
+    fetchMock.mockImplementation(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/support')) return json(200, { url: 'javascript:alert(1)' })
+      if (url.endsWith('/me/referral')) return json(200, { link: '', bonus: 0, invited: 0 })
+      return json(200, student)
+    })
+    renderProfile()
+
+    expect(await screen.findByText(uz('profile.logout'))).toBeInTheDocument()
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([input]) => String(input).endsWith('/support'))).toBe(true),
+    )
+    expect(screen.queryByRole('link', { name: /Yordam/ })).toBeNull()
+  })
+
   it('switches the interface language through PUT /me/language', async () => {
     const bodies: unknown[] = []
     fetchMock.mockImplementation(async (input, init) => {

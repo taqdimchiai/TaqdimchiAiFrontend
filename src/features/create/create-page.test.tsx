@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { tokenStore } from '@/api/token-store'
 import type { WebMe } from '@/api/types'
@@ -337,6 +337,52 @@ describe('CreatePage', () => {
 
     fireEvent.click(within(sheet).getByRole('button', { name: uz('create.subscribeCheck') }))
     expect(await screen.findByText('deck page')).toBeInTheDocument()
+  })
+
+  it('shows the deck a busy slot waits for, with its progress', async () => {
+    serve({
+      'POST /decks': () => json(409, { detail: 'busy' }),
+      'GET /decks/active': () =>
+        json(200, {
+          id: 'deck-9',
+          status: 'running',
+          topic: 'Sunʼiy intellekt taʼlimda',
+          progress: { step: 'step_writing', slide: 7, slides: 12 },
+        }),
+    })
+    renderCreate()
+
+    await pickPurpose(uz('purpose.erkin'))
+    await writeTopic('Quyosh tizimi')
+    await pickSize(/6–9 slayd/)
+    fireEvent.click(screen.getByRole('button', { name: uz('create.submit') }))
+
+    const sheet = await screen.findByRole('dialog', { name: uz('create.busyTitle') })
+    expect(await within(sheet).findByText('Sunʼiy intellekt taʼlimda')).toBeInTheDocument()
+    expect(within(sheet).getByText('7/12')).toBeInTheDocument()
+    expect(within(sheet).getByRole('link', { name: uz('create.busyWatch') })).toHaveAttribute(
+      'href',
+      '/taqdimot/deck-9',
+    )
+    fireEvent.click(within(sheet).getByRole('button', { name: uz('create.busyOk') }))
+  })
+
+  it('keeps the busy sheet plain when no deck holds the slot', async () => {
+    serve({
+      'POST /decks': () => json(409, { detail: 'busy' }),
+      'GET /decks/active': () => json(200, null),
+    })
+    renderCreate()
+
+    await pickPurpose(uz('purpose.erkin'))
+    await writeTopic('Quyosh tizimi')
+    await pickSize(/6–9 slayd/)
+    fireEvent.click(screen.getByRole('button', { name: uz('create.submit') }))
+
+    const sheet = await screen.findByRole('dialog', { name: uz('create.busyTitle') })
+    await waitFor(() => expect(sent('GET /api/v1/decks/active')).toHaveLength(1))
+    expect(within(sheet).queryByRole('link', { name: uz('create.busyWatch') })).toBeNull()
+    expect(within(sheet).getByRole('button', { name: uz('create.busyOk') })).toBeInTheDocument()
   })
 
   it('points to the balance on no_funds', async () => {

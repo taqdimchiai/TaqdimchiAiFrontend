@@ -266,6 +266,53 @@
         ]
       }
     },
+    "/api/v1/me/role": {
+      "put": {
+        "tags": [
+          "web-account"
+        ],
+        "summary": "Write Role",
+        "description": "Student or teacher — the title page's fields and the genres follow it.",
+        "operationId": "write_role_api_v1_me_role_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebRole"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebMe"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/me/referral": {
       "get": {
         "tags": [
@@ -357,6 +404,28 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WebPurposes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/support": {
+      "get": {
+        "tags": [
+          "web-catalog"
+        ],
+        "summary": "Read Support",
+        "description": "Whom to write to — open, because a sign-in that did not finish needs it.",
+        "operationId": "read_support_api_v1_support_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebSupport"
                 }
               }
             }
@@ -521,6 +590,41 @@
         ]
       }
     },
+    "/api/v1/decks/active": {
+      "get": {
+        "tags": [
+          "web-decks"
+        ],
+        "summary": "Read Active Deck",
+        "description": "The deck holding the user's slot — what a 409 `busy` is waiting for — or null.",
+        "operationId": "read_active_deck_api_v1_decks_active_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WebGeneration"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Read Active Deck Api V1 Decks Active Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/decks/{deck_id}": {
       "get": {
         "tags": [
@@ -575,7 +679,7 @@
           "web-decks"
         ],
         "summary": "Approve Deck",
-        "description": "✅ on the plan, with the design screen's choices (all optional; no body is fine).",
+        "description": "✅ on the plan, with its edits and the design screen's choices (all optional).",
         "operationId": "approve_deck_api_v1_decks__deck_id__approve_post",
         "security": [
           {
@@ -607,6 +711,65 @@
                   }
                 ],
                 "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebGeneration"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/decks/{deck_id}/plan": {
+      "put": {
+        "tags": [
+          "web-decks"
+        ],
+        "summary": "Edit Plan",
+        "description": "The plan screen's edits, kept and re-quoted before the design screen.",
+        "operationId": "edit_plan_api_v1_decks__deck_id__plan_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebPlanEdit"
               }
             }
           }
@@ -2463,11 +2626,27 @@
               }
             ],
             "title": "Ai Images"
+          },
+          "slides": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WebPlanSlide"
+                },
+                "type": "array",
+                "maxItems": 100,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slides"
           }
         },
         "type": "object",
         "title": "WebApprove",
-        "description": "The design screen's choices, sent with ✅ on the plan.\n\nEvery field is optional: what is left out stays as the order set it, and\nan empty body approves the plan as it is. `template` must be one the\ngallery offers this genre; `ai_images` is honoured only while drawn\npictures are on sale (`WebPricing.ai_images_price` > 0) and re-quotes the\ndeck — `no_funds` when the new total is more than the wallet holds."
+        "description": "The plan screen's edits and the design screen's choices, sent with ✅.\n\nEvery field is optional: what is left out stays as the order set it, and\nan empty body approves the plan as it is. `template` must be one the\ngallery offers this genre; `ai_images` is honoured only while drawn\npictures are on sale (`WebPricing.ai_images_price` > 0) and re-quotes the\ndeck — `no_funds` when the new total is more than the wallet holds.\n\n`slides` is the whole plan, in its new order: renamed, moved, removed or\nadded slides. The cover stays first and a closing thanks last — code\nmakes both, so their titles are kept as they were. A count the pricing\ndoes not sell is `bad_request`; another count re-quotes the deck as\nthe slide question would have (its tier, or the slide price)."
       },
       "WebDeck": {
         "properties": {
@@ -2855,6 +3034,13 @@
               }
             ]
           },
+          "fixed_slides": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Fixed Slides"
+          },
           "progress": {
             "anyOf": [
               {
@@ -2904,7 +3090,7 @@
           "created_at"
         ],
         "title": "WebGeneration",
-        "description": "One deck being made, as the page shows it.\n\n`status` is the row's (`queued`, `running`, `outline_ready`, `rendering`,\n`done`, `failed`, `cancelled`). At `outline_ready` the `skeleton` is the\nplan to approve for `charge` soʻm; at `done` the file is in the library\n(and in the user's chat)."
+        "description": "One deck being made, as the page shows it.\n\n`status` is the row's (`queued`, `running`, `outline_ready`, `rendering`,\n`done`, `failed`, `cancelled`). At `outline_ready` the `skeleton` is the\nplan to approve for `charge` soʻm; at `done` the file is in the library\n(and in the user's chat). `fixed_slides` are the places in\n`skeleton.slides` the plan screen may not rename, move or remove — the\ncover, and a closing thanks — since code makes them."
       },
       "WebJobProgress": {
         "properties": {
@@ -3185,6 +3371,64 @@
         "title": "WebMe",
         "description": "The signed-in user: who, in which interface, what they can spend, their title page.\n\n`profile_fields` is the user's role's list, in order — the form asks those\nand saves only those, as the Mini App does."
       },
+      "WebPlanEdit": {
+        "properties": {
+          "slides": {
+            "items": {
+              "$ref": "#/components/schemas/WebPlanSlide"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Slides"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slides"
+        ],
+        "title": "WebPlanEdit",
+        "description": "The plan screen's edits, kept before the design screen (`PUT /decks/{id}/plan`).\n\nThe same list as `WebApprove.slides`, under the same rules; the answer is\nthe deck re-quoted, so the design screen shows what it will cost. Nothing\nis approved: the plan still waits at `outline_ready`."
+      },
+      "WebPlanSlide": {
+        "properties": {
+          "index": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 90,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "WebPlanSlide",
+        "description": "One slide of the plan as the user left it on the plan screen.\n\n`index` is the slide's place in `WebGeneration.skeleton.slides` as the\npage was shown it (from 0); a slide the user added has none. `section`\nleft out keeps what the slide was (a new one is no divider)."
+      },
       "WebPricing": {
         "properties": {
           "per_slide_price": {
@@ -3326,6 +3570,11 @@
           "invited": {
             "type": "integer",
             "title": "Invited"
+          },
+          "earned": {
+            "type": "integer",
+            "title": "Earned",
+            "default": 0
           }
         },
         "type": "object",
@@ -3335,7 +3584,7 @@
           "invited"
         ],
         "title": "WebReferral",
-        "description": "The user's invite link and what it has brought.\n\n`bonus` soʻm are granted for every friend who joins through `link`."
+        "description": "The user's invite link and what it has brought.\n\n`bonus` soʻm are granted for every friend who joins through `link`, once\nthat friend's first deck is delivered; `earned` is what has actually been\ngranted so far, so it is not `bonus × invited`."
       },
       "WebRefresh": {
         "properties": {
@@ -3368,6 +3617,24 @@
         ],
         "title": "WebRestyle"
       },
+      "WebRole": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "talaba",
+              "oqituvchi"
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "title": "WebRole",
+        "description": "Who the user is — student or teacher — as the bot's profile switches it.\n\nIt decides which facts the title page asks for (`WebMe.profile_fields`)\nand which genres come first."
+      },
       "WebSource": {
         "properties": {
           "source_id": {
@@ -3387,6 +3654,27 @@
         ],
         "title": "WebSource",
         "description": "An uploaded work, read and stored: order a deck with its `source_id`.\n\n`title` is what the work calls itself, or a stand-in from its filename —\na good first value for the deck's topic."
+      },
+      "WebSupport": {
+        "properties": {
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "WebSupport",
+        "description": "Whom to write to: the bot's own `SUPPORT_CONTACT` as a `t.me` link.\n\nOpen to anybody, since a sign-in that did not finish needs it too; null\nwhen the deployment names nobody, and the page hides the line."
       },
       "WebTier": {
         "properties": {
@@ -3595,6 +3883,39 @@
             ],
             "title": "Generation Id"
           },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          },
+          "slide_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slide Count"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -3612,7 +3933,7 @@
           "created_at"
         ],
         "title": "WebTransaction",
-        "description": "One change of the balance or the cashback; `amount` is negative for spending."
+        "description": "One change of the balance or the cashback; `amount` is negative for spending.\n\nThe row's second line comes with it, so the page asks nothing per row:\n`topic` and `slide_count` for a row about a deck (spending, its refund),\n`provider` for a top-up — `payme`, `click`, `uzum` or `stars`."
       },
       "WebTransactions": {
         "properties": {

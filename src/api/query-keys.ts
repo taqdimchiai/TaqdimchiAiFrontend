@@ -25,9 +25,12 @@ export const queryKeys = {
       ['catalog', 'templates', purpose ?? null, grade ?? null] as const,
     feedbackReasons: () => ['catalog', 'feedback-reasons'] as const,
     pricing: () => ['catalog', 'pricing'] as const,
+    support: () => ['catalog', 'support'] as const,
   },
   decks: {
     all: () => ['decks'] as const,
+    /** `GET /decks/active` — `busy` oynasi. */
+    active: () => ['decks', 'active'] as const,
     detail: (deckId: string) => ['decks', deckId] as const,
   },
   library: {

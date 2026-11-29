@@ -61,19 +61,19 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
    ⏳ `M_Rol` — rol endpointi (🔵 #284), sayt tomoni — #292.
    ✅ «Kirish tugamadi» (M_Kirish «qaytmadi»): bot ochilgan kirish tabning `sessionStorage` ida saqlanadi — telefonda
    sahifa qayta yuklansa oʻsha kirish davom etadi, tasdiqlanmagan boʻlsa «Botda tasdiqlash» / «Qaytadan boshlash» (Trello #318).
-   ⏳ «Yordamga yozish» — 🔵 #301; shartlar havolalari — #319. Bot qadamlari matni botdagi tugmaga mos («Ha, kiraman»), maketdagi «Tasdiqlash» emas.
+   ✅ «Yordamga yozish» («Kirish tugamadi» holatida) — ochiq `GET /support`, manzil yoʻq boʻlsa yashirin (Trello #335). ⏳ Shartlar havolalari — #319. Bot qadamlari matni botdagi tugmaga mos («Ha, kiraman»), maketdagi «Tasdiqlash» emas.
    ⏳ Telegram ichida «Kirilmoqda…» (avtomatik kirish, `initData`) — 🔵 #309.
    ✅ Kompyuterda QR kod (`bot_url` dan, brauzerda; `qrcode` faqat `md`+ da yuklanadi) va ochiq
    dizaynlar galereyasi `/dizaynlar` (tokensiz `GET /templates` — «erkin» janri) (Trello #326).
 2. ✅ Profil (`/profil`): titul maydonlari (avtomatik saqlash), tungi rejim, chiqish (Trello #285).
-   ⏳ Rolni almashtirish — 🔵 #284 / #292; "Yordam" — sayt APIʼsida aloqa manzili yoʻq (🔵 #301).
+   ⏳ Rolni almashtirish — `PUT /me/role` tayyor (🔵 #284), sayt tomoni — #292. ✅ «Yordam» qatori — `GET /support` (Trello #335).
 3. ✅ Yaratish (`/`): mavzu/fayl, janr, slayd, til, sinf, mavzu tekshiruvi, titul (N_TitulBosh, M_Titul),
    obuna/band, `POST /decks` → `/taqdimot/:id` (Trello #286).
    ✅ Savollar ustasi (Trello #312): Maqsad → Mavzu/Fayl → (Sinf) → Hajm → «Hammasi toʻgʻrimi?»
    (til, matn zichligi, AI rasm, titul), javob pillʼlari, qoralama (`localStorage`), telefonda menyu faqat 1-savolda.
    ✅ 4 bosqichli koʻrsatkich: Savollar · Reja · Dizayn · Tayyor (Trello #313). ✅ Fayl xatosi yordami (Trello #325).
    ⏳ Titulni oʻchirish kaliti — 🔵 #306.
-   ⏳ `busy` oynasida qaysi taqdimot tayyorlanayotgani — 🔵 #330 / #332.
+   ✅ `busy` oynasida tayyorlanayotgan taqdimot va jarayoni — `GET /decks/active` (Trello #335).
    ⏳ Galereyada janrga tavsiya etilgan dizaynlar — 🔵 #307.
 4. ✅ `/taqdimot/:id`: reja (jonli sarlavhalar) → dizayn (galereya, xulosa, jami narx; himoyada boʻsh titul) → tasdiqlash
    (`no_funds` — N_Balans) → tayyorlanmoqda → tayyor (yuklab olish); xato (qayta urinish), bekor;
@@ -82,7 +82,8 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
    tayyorda «Bepul oʻzgartirish» (matn, boshqa dizayn, PDF), komissiya savollari, baho «Yomon / Aʼlo».
    ✅ «Telegramʼga ham yuborildi · Qayta yuborish» (Trello #329, `POST /library/{id}/send`).
    ✅ Toʻlovdan qaytgach tanlangan dizayn bilan davom etish (Trello #320).
-   ⏳ Rejani tahrirlash (sarlavha, tartib, oʻchirish, qoʻshish) — 🔵 #305; sayt tomoni — #314 (tugma matnlari tayyor).
+   ⏳ Rejani tahrirlash (sarlavha, tartib, oʻchirish, qoʻshish) — API tayyor (`WebApprove.slides`, `PUT /decks/{id}/plan`,
+   `fixed_slides`, 🔵 #305), sayt tomoni — #314 (tugma matnlari tayyor).
 5. ✅ `/taqdimotlar` (roʻyxat, sahifalar `?sahifa=`, boʻsh holat), `/taqdimotlar/:id` (yuklab olish, PDF, N_Amallar, oʻchirish),
    `/taqdimotlar/:id/dizayn` (qayta chizish), `/taqdimotlar/:id/savollar` (W_Savollar) (Trello #288).
    ✅ Qidiruv (`?q=`), janr filtri (`?janr=`, himoyalar bitta chipda), «Tayyorlanmoqda» banneri (`in_progress`,
@@ -98,11 +99,11 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
    D_W_Tarix: Kirim/Sarf, "Yana yuklash"), `/balans/tolov` (N_Tolov: kutilmoqda / toʻlandi / oʻtmadi, taqdimotga qaytish);
    N_Balans oynasida shu yerning oʻzida toʻldirish (Trello #290, #324).
    ⏳ Hisobdagi "yetmaydi" banneri — N_Balans oynasi oʻrnini bosadi.
-   ⏳ Tarixda toʻlov tizimi va taqdimot nomi — 🔵 #300 / #331 / #332.
+   ✅ Tarixda toʻlov tizimi va taqdimot nomi — `WebTransaction.topic/slide_count/provider` (Trello #335).
 8. ✅ `/profil/taklif` (W_Taklif, D_W_Taklif: bonus, havola — nusxalash va Telegram ulashish, taklif qilinganlar), ilova tili
    (W_Til oynasi, `PUT /me/language`; kirgach interfeys `WebMe.language` ga oʻtadi), baho (W_Fikr / D_W_Fikr: Tayyor va
    `/taqdimotlar/:id` da 1–5, 1–4 da sabablar va izoh), Profilda «Hisob tarixi» qatori (Trello #291).
-   ⏳ «Topilgan bonus» — 🔵 #297 (`WebReferral` da faqat `bonus` va `invited`).
+   ✅ «Topilgan bonus» — `WebReferral.earned` (Trello #335).
 9. Tungi rejim: alohida qurish yoʻq — har ekran `T_*` artboardi bilan dark mavzuda solishtiriladi
    (`T_*` yoʻq ekranlar — tokenlarning dark jufti boʻyicha). Ochiq tekshiruv — #293.
 

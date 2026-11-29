@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { assetUrl } from '@/api/client'
 import { catalogApi } from '@/api/endpoints'
 import { queryKeys } from '@/api/query-keys'
+import { safeExternalUrl } from '@/lib/external-url'
 import { isPurpose } from '@/lib/labels'
 
 export interface GalleryTemplate {
@@ -61,5 +62,32 @@ export function usePurposes() {
     staleTime: Infinity,
     select: (data) =>
       data.purposes.flatMap(({ key, role }) => (isPurpose(key) ? [{ key, role }] : [])),
+  })
+}
+
+export interface SupportContact {
+  url: string
+  /** `t.me/name` → `@name`; boshqa manzil — host. */
+  label: string
+}
+
+/**
+ * `GET /support` — ochiq: botning aloqa havolasi. `https:`/`tg:` boʻlmasa yoki
+ * backend hech kimni nomlamasa — `null`, «Yordam» qatori yashiriladi.
+ */
+export function useSupport() {
+  return useQuery({
+    queryKey: queryKeys.catalog.support(),
+    queryFn: catalogApi.support,
+    staleTime: 60 * 60_000,
+    select: (data): SupportContact | null => {
+      const url = safeExternalUrl(data.url)
+      if (!url) return null
+      const parsed = new URL(url)
+      const name = parsed.pathname.replace(/^\/+|\/+$/g, '')
+      const label =
+        parsed.hostname === 't.me' && /^[A-Za-z0-9_]{4,}$/.test(name) ? `@${name}` : parsed.hostname
+      return { url, label: label || url }
+    },
   })
 }

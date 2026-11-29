@@ -405,6 +405,30 @@ describe('HistoryPage', () => {
     expect(screen.queryByRole('button', { name: uz('history.more') })).not.toBeInTheDocument()
   })
 
+  it('names the deck and the gateway on the second line', async () => {
+    serve({
+      'GET /me/transactions': () =>
+        json(200, {
+          items: [
+            { ...txn('t1', 'spend', -14000), topic: 'Yashil energetika', slide_count: 12 },
+            { ...txn('t2', 'topup', 25000), provider: 'payme' },
+            { ...txn('t3', 'topup', 5000), provider: 'boshqa' },
+          ],
+          page: 0,
+          pages: 1,
+          total: 3,
+        }),
+    })
+    renderAt('/balans/tarix')
+
+    const list = await screen.findByRole('list')
+    expect(within(list).getByText(uz('txn.spendSlides', { n: 12 }))).toBeInTheDocument()
+    expect(within(list).getByText(/^Yashil energetika · /)).toBeInTheDocument()
+    expect(within(list).getByText(uz('txn.topupPayme'))).toBeInTheDocument()
+    // Notanish toʻlov tizimi — oddiy "Toʻldirish".
+    expect(within(list).getByText(uz('txn.topup'))).toBeInTheDocument()
+  })
+
   it('shows a table with the balance after each change and pages on a computer', async () => {
     vi.stubGlobal(
       'matchMedia',

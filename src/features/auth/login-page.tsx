@@ -6,6 +6,7 @@ import { Logo } from '@/components/logo'
 import { SlidesMotif } from '@/components/slides-motif'
 import { Button } from '@/components/ui/button'
 import { useT, type MessageKey } from '@/i18n'
+import { useSupport } from '@/lib/catalog'
 import { safeExternalUrl } from '@/lib/external-url'
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/media'
 import { RETURN_PARAM, safeReturnPath } from './return-path'
@@ -176,6 +177,7 @@ function LoginPanel() {
         <Button variant="ghost" onClick={restart}>
           {t('login.restart')}
         </Button>
+        <SupportLink />
       </div>
     )
   }
@@ -239,5 +241,22 @@ function LoginPanel() {
         </div>
       )}
     </div>
+  )
+}
+
+/** M_Kirish «qaytmadi»: «Yordamga yozish» — `GET /support` (ochiq); manzil yoʻq boʻlsa koʻrinmaydi. */
+function SupportLink() {
+  const t = useT()
+  const support = useSupport()
+  if (!support.data) return null
+  return (
+    <a
+      href={support.data.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="-mt-2 inline-flex min-h-11 items-center justify-center rounded-md text-body-strong text-brand-strong hover:text-ink"
+    >
+      {t('login.support')}
+    </a>
   )
 }
