@@ -10,6 +10,7 @@ import { useLogout } from '@/features/auth/use-logout'
 import { LANGUAGE_NAMES, useLanguage, useT, type MessageKey } from '@/i18n'
 import { useSupport } from '@/lib/catalog'
 import { formatSom } from '@/lib/format'
+import { ROLE_CHOICES } from '@/lib/roles'
 import { getTheme, setTheme, THEMES, type Theme } from '@/lib/theme'
 import {
   displayName,
@@ -19,6 +20,7 @@ import {
   useMe,
   useReferral,
   useSaveProfile,
+  useSaveRole,
   valuesOf,
 } from '@/lib/me'
 import { LanguageSheet } from './language-sheet'
@@ -91,28 +93,37 @@ function Profile({ me }: { me: WebMe }) {
   )
 }
 
-const ROLES = [
-  { key: 'talaba', label: 'role.talaba', hint: 'role.talabaHint' },
-  { key: 'oqituvchi', label: 'role.oqituvchi', hint: 'role.oqituvchiHint' },
-] as const satisfies readonly { key: string; label: MessageKey; hint: MessageKey }[]
-
-/** Rol hozircha faqat koʻrsatiladi: saytda uni oʻzgartiradigan endpoint yoʻq (Trello #284). */
+/** Profil «Men» (Profil / M_Profil): rolni almashtirish — `PUT /me/role`, titul maydonlari ham almashadi. */
 function RoleSection({ role }: { role: string | null }) {
   const t = useT()
+  const save = useSaveRole()
+  // Soʻrov ketayotganda tanlangan rol darhol belgilanadi; javob `me` ni yangilaydi.
+  const shown = save.isPending ? save.variables : role
+
   return (
     <section aria-labelledby="profile-role" className="flex flex-col gap-2.5 md:gap-3">
       <SectionHead id="profile-role" title={t('profile.roleTitle')} lead={t('profile.roleLead')} />
-      <ul className="grid max-w-140 grid-cols-2 gap-1 rounded-md bg-surface-sunken p-1 md:gap-3 md:bg-transparent md:p-0">
-        {ROLES.map(({ key, label, hint }) => {
-          const on = key === role
+      <div
+        role="radiogroup"
+        aria-labelledby="profile-role"
+        className="grid max-w-140 grid-cols-2 gap-1 rounded-md bg-surface-sunken p-1 md:gap-3 md:bg-transparent md:p-0"
+      >
+        {ROLE_CHOICES.map(({ key, label, hint }) => {
+          const on = key === shown
           return (
-            <li
+            <button
               key={key}
-              aria-current={on ? 'true' : undefined}
-              className={`flex min-h-11 items-center justify-center gap-2 rounded-sm px-3 text-body-strong md:flex-col md:items-start md:justify-start md:gap-1 md:rounded-lg md:border-2 md:bg-surface-raised md:px-4.5 md:py-4 ${
+              type="button"
+              role="radio"
+              aria-checked={on}
+              disabled={save.isPending}
+              onClick={() => {
+                if (key !== role) save.mutate(key)
+              }}
+              className={`flex min-h-11 items-center justify-center gap-2 rounded-sm px-3 text-body-strong md:flex-col md:items-start md:justify-start md:gap-1 md:rounded-lg md:border-2 md:bg-surface-raised md:px-4.5 md:py-4 md:text-left ${
                 on
                   ? 'bg-surface-raised text-ink md:border-brand'
-                  : 'text-ink-muted md:border-surface-sunken'
+                  : 'text-ink-muted hover:text-ink md:border-surface-sunken md:hover:border-line'
               }`}
             >
               <span className="flex items-center gap-2 md:text-h3">
@@ -122,11 +133,15 @@ function RoleSection({ role }: { role: string | null }) {
                 {t(label)}
               </span>
               <span className="hidden text-caption text-ink-muted md:block">{t(hint)}</span>
-            </li>
+            </button>
           )
         })}
-      </ul>
-      <p className="px-1 text-caption text-ink-muted md:px-0">{t('profile.roleInBot')}</p>
+      </div>
+      {save.isError && (
+        <p role="alert" className="px-1 text-caption text-danger md:px-0">
+          {errorMessage(save.error, t)}
+        </p>
+      )}
     </section>
   )
 }

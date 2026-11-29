@@ -58,7 +58,7 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
 
 0. ✅ Loyiha skeleti (`/boshlash`): Vite, tokenlar, i18n, `api/` qatlami, layout.
 1. ✅ Kirish + sessiya tiklash (`/kirish`), sessiya tugashi oynasi (Trello #283, #325).
-   ⏳ `M_Rol` — rol endpointi (🔵 #284), sayt tomoni — #292.
+   ✅ `M_Rol` — `role` null boʻlsa kirgandan keyin «Siz kimsiz?», `PUT /me/role` (`RoleGate`, Trello #292).
    ✅ «Kirish tugamadi» (M_Kirish «qaytmadi»): bot ochilgan kirish tabning `sessionStorage` ida saqlanadi — telefonda
    sahifa qayta yuklansa oʻsha kirish davom etadi, tasdiqlanmagan boʻlsa «Botda tasdiqlash» / «Qaytadan boshlash» (Trello #318).
    ✅ «Yordamga yozish» («Kirish tugamadi» holatida) — ochiq `GET /support`, manzil yoʻq boʻlsa yashirin (Trello #335). ⏳ Shartlar havolalari — #319. Bot qadamlari matni botdagi tugmaga mos («Ha, kiraman»), maketdagi «Tasdiqlash» emas.
@@ -66,7 +66,7 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
    ✅ Kompyuterda QR kod (`bot_url` dan, brauzerda; `qrcode` faqat `md`+ da yuklanadi) va ochiq
    dizaynlar galereyasi `/dizaynlar` (tokensiz `GET /templates` — «erkin» janri) (Trello #326).
 2. ✅ Profil (`/profil`): titul maydonlari (avtomatik saqlash), tungi rejim, chiqish (Trello #285).
-   ⏳ Rolni almashtirish — `PUT /me/role` tayyor (🔵 #284), sayt tomoni — #292. ✅ «Yordam» qatori — `GET /support` (Trello #335).
+   ✅ «Men» — rolni almashtirish, titul maydonlari yangi rolnikiga oʻtadi (Trello #292). ✅ «Yordam» qatori — `GET /support` (Trello #335).
 3. ✅ Yaratish (`/`): mavzu/fayl, janr, slayd, til, sinf, mavzu tekshiruvi, titul (N_TitulBosh, M_Titul),
    obuna/band, `POST /decks` → `/taqdimot/:id` (Trello #286).
    ✅ Savollar ustasi (Trello #312): Maqsad → Mavzu/Fayl → (Sinf) → Hajm → «Hammasi toʻgʻrimi?»

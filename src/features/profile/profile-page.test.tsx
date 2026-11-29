@@ -142,6 +142,39 @@ describe('ProfilePage', () => {
     expect(tokenStore.getRefresh()).toBeNull()
   })
 
+  it('switches the role through PUT /me/role and shows the new role’s fields', async () => {
+    const bodies: unknown[] = []
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = String(input)
+      if (url.endsWith('/me/role')) {
+        bodies.push(JSON.parse(String(init?.body)))
+        return json(200, {
+          ...student,
+          role: 'oqituvchi',
+          profile_fields: ['full_name', 'school', 'subject', 'city'],
+        })
+      }
+      if (url.endsWith('/me/referral')) return json(200, { link: '', bonus: 0, invited: 0 })
+      return json(200, student)
+    })
+    renderProfile()
+
+    const student_ = await screen.findByRole('radio', { name: new RegExp(uz('role.talaba')) })
+    expect(student_).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByLabelText(uz('profile.field.faculty'))).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('radio', { name: new RegExp(uz('role.oqituvchi')) }))
+    await waitFor(() =>
+      expect(screen.getByRole('radio', { name: new RegExp(uz('role.oqituvchi')) })).toHaveAttribute(
+        'aria-checked',
+        'true',
+      ),
+    )
+    expect(bodies).toEqual([{ role: 'oqituvchi' }])
+    expect(await screen.findByLabelText(uz('profile.field.school'))).toHaveValue('eski maktab')
+    expect(screen.queryByLabelText(uz('profile.field.faculty'))).toBeNull()
+  })
+
   it('links the support contact only when the bot names one', async () => {
     fetchMock.mockImplementation(async (input) => {
       const url = String(input)

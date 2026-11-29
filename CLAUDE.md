@@ -112,7 +112,7 @@ Boshlashda va oxirida `trello-tasks` skilini ishlat.
   `/balans`, `/balans/tarix`, `/balans/tolov` — toʻldirish, tarix, toʻlovdan qaytish (`features/balance`;
   toʻldirish formasi `components/topup-form`, buyurtma `lib/topup`).
 
-Kutilmoqda: `M_Rol` — backendda rol endpointi yoʻq (🔵 Trello #284).
+`M_Rol` — `features/auth/role-gate.tsx` (`role` null boʻlsa, `PUT /me/role`).
 Vizual tekshiruvlar soxta API bilan qilingan; haqiqiy backend bilan toʻliq oqim sinalmagan.
 Prod backend bilan ishga tushirish:
 `VITE_API_PROXY=https://api.taqdimchi.uz VITE_API_BASE= npx vite --port 3000`.

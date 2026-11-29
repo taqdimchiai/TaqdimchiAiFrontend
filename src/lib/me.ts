@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { meApi } from '@/api/endpoints'
 import { queryKeys } from '@/api/query-keys'
-import type { DeckMeta, WebMe } from '@/api/types'
+import type { DeckMeta, Role, WebMe } from '@/api/types'
 import { isLanguage, useLanguage, type Language, type TFunction } from '@/i18n'
 
 /** Titul varagʻining foydalanuvchi yozadigan maydonlari (`year`, `grade`, `day` — backendniki). */
@@ -75,6 +75,19 @@ export function useSaveProfile() {
   return useMutation({
     mutationFn: (profile: DeckMeta) => meApi.updateProfile(profile),
     scope: { id: 'me-profile' },
+    onSuccess: (me) => queryClient.setQueryData(queryKeys.me.detail(), me),
+  })
+}
+
+/**
+ * `PUT /me/role` (M_Rol, Profil «Men») — javob toʻliq `WebMe`: yangi rolning
+ * `profile_fields` bilan. Janrlar `role` boʻyicha sahifada saralanadi — `me` yetadi.
+ */
+export function useSaveRole() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (role: Role) => meApi.updateRole(role),
+    scope: { id: 'me-role' },
     onSuccess: (me) => queryClient.setQueryData(queryKeys.me.detail(), me),
   })
 }
