@@ -18,7 +18,7 @@ Yonma-yon repolar: `TaqdimchiAiAdmin` (admin panel — shu stekdagi namuna),
 | Nima                    | Qayerda                                                                                                                                                   |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | API kontrakti           | `api-docs.json` — backend OpenAPI'dan `/api/v1` qismi. **Qo'lda tahrirlanmaydi**, `npm run sync-api` (yoki `node scripts/sync-api.mjs`) bilan yangilanadi |
-| Ekran dizayni           | Design kanvas: https://claude.ai/artifact/TFG57YW5wPibCW5wVdNab4 (43 artboard) — xaritasi `docs/screens.md`, o'qish usuli `design-screen` skilida         |
+| Ekran dizayni           | Design kanvas: https://claude.ai/artifact/TFG57YW5wPibCW5wVdNab4 (51 artboard) — xaritasi `docs/screens.md`, o'qish usuli `design-screen` skilida         |
 | Dizayn tizimi           | "Taqdimchi" DS: tokenlar `src/styles/tokens.css` da (kanvasdagi `project/ds/taqdimchi/tokens.json` aksi), brend qoidalari `.claude/rules/ui.md` da        |
 | Mahsulot xatti-harakati | Backend `docs/product.md`, `apps/backend/CLAUDE.md` (sayt bo'limi), `core/schemas/web.py` docstringlari                                                   |
 
