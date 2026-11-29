@@ -176,7 +176,7 @@ describe('DeckPage', () => {
 
     deck = outline
     await act(() => vi.advanceTimersByTimeAsync(2100))
-    expect(await screen.findByText('Xulosa')).toBeInTheDocument()
+    expect(await screen.findByDisplayValue('Xulosa')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: uz('deck.chooseDesign') }))
     const choices = await screen.findByRole('radiogroup', { name: uz('deck.designTitle') })
@@ -187,6 +187,103 @@ describe('DeckPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Tayyorlash/ }))
     expect(await screen.findByText(uz('deck.workingTitle'))).toBeInTheDocument()
     expect(sent('POST', '/decks/deck-1/approve')[0]!.body).toEqual({ template: 'nur' })
+  })
+
+  it('edits the plan, keeps the cover in place and saves it before the design (#314)', async () => {
+    const edited: WebGeneration = { ...outline, charge: 18000, slide_count: 5 }
+    serve({
+      'GET /decks/deck-1': () => json(200, { ...outline, fixed_slides: [0] }),
+      'PUT /decks/deck-1/plan': () => json(200, edited),
+      'POST /decks/deck-1/approve': () => json(200, { ...base, status: 'queued' }),
+    })
+    renderDeck()
+
+    const plan = await screen.findByRole('list', { name: uz('deck.planList') })
+    // Muqova (fixed_slides) — matn, maydon emas; uning ostidagi qatorda "yuqoriga" yoʻq.
+    expect(within(plan).getByText('Titul')).toBeInTheDocument()
+    expect(
+      within(plan).queryByRole('textbox', { name: uz('deck.planSlideTitle', { n: 1 }) }),
+    ).toBeNull()
+    expect(within(plan).queryByRole('button', { name: uz('deck.planMoveUp', { n: 2 }) })).toBeNull()
+
+    fireEvent.change(
+      within(plan).getByRole('textbox', { name: uz('deck.planSlideTitle', { n: 3 }) }),
+      {
+        target: { value: '  Yorugʻlik bosqichi ' },
+      },
+    )
+    fireEvent.click(within(plan).getByRole('button', { name: uz('deck.planMoveUp', { n: 3 }) }))
+    fireEvent.click(screen.getByRole('button', { name: uz('deck.planAdd') }))
+    expect(
+      within(plan).getByRole('textbox', { name: uz('deck.planSlideTitle', { n: 5 }) }),
+    ).toHaveValue(uz('deck.planNewSlide'))
+
+    fireEvent.click(screen.getByRole('button', { name: uz('deck.chooseDesign') }))
+    expect(
+      await screen.findByRole('radiogroup', { name: uz('deck.designTitle') }),
+    ).toBeInTheDocument()
+    expect(sent('PUT', '/decks/deck-1/plan')[0]!.body).toEqual({
+      slides: [
+        { index: 0, title: 'Titul' },
+        { index: 2, title: 'Yorugʻlik bosqichi' },
+        { index: 1, title: 'Kirish' },
+        { index: 3, title: 'Xulosa' },
+        { index: null, title: uz('deck.planNewSlide') },
+      ],
+    })
+    // Dizayn ekrani qayta hisoblangan narxni koʻradi; tasdiqlashga reja qayta ketmaydi.
+    expect(screen.getAllByText('18 000 soʻm').length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('button', { name: /Tayyorlash/ }))
+    await waitFor(() => expect(sent('POST', '/decks/deck-1/approve')).toHaveLength(1))
+    expect(sent('POST', '/decks/deck-1/approve')[0]!.body).not.toHaveProperty('slides')
+  })
+
+  it('removes a slide with a 5 s undo and skips saving an untouched plan', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    serve({ 'GET /decks/deck-1': () => json(200, outline) })
+    renderDeck()
+
+    const plan = await screen.findByRole('list', { name: uz('deck.planList') })
+    fireEvent.click(within(plan).getByRole('button', { name: uz('deck.planRemove', { n: 2 }) }))
+    expect(within(plan).queryByDisplayValue('Kirish')).toBeNull()
+    const toast = screen.getByText(uz('deck.planRemoved', { title: 'Kirish' }))
+    fireEvent.click(screen.getByRole('button', { name: uz('deck.planUndo') }))
+    expect(within(plan).getByDisplayValue('Kirish')).toBeInTheDocument()
+    expect(toast).not.toBeInTheDocument()
+
+    fireEvent.click(within(plan).getByRole('button', { name: uz('deck.planRemove', { n: 4 }) }))
+    await act(() => vi.advanceTimersByTimeAsync(5100))
+    expect(screen.queryByRole('button', { name: uz('deck.planUndo') })).toBeNull()
+
+    // Boʻsh sarlavha bilan davom etib boʻlmaydi.
+    const title = within(plan).getByRole('textbox', { name: uz('deck.planSlideTitle', { n: 1 }) })
+    fireEvent.change(title, { target: { value: ' ' } })
+    expect(screen.getByRole('button', { name: uz('deck.chooseDesign') })).toBeDisabled()
+    fireEvent.change(title, { target: { value: 'Titul' } })
+    fireEvent.click(within(plan).getByRole('button', { name: uz('deck.planRemove', { n: 3 }) }))
+    fireEvent.click(screen.getByRole('button', { name: uz('deck.planUndo') }))
+    vi.useRealTimers()
+  })
+
+  it('words a refused save, and opens the design without saving an untouched plan', async () => {
+    serve({
+      'GET /decks/deck-1': () => json(200, outline),
+      'PUT /decks/deck-1/plan': () => json(422, { detail: 'bad_request' }),
+    })
+    renderDeck()
+
+    const plan = await screen.findByRole('list', { name: uz('deck.planList') })
+    fireEvent.click(within(plan).getByRole('button', { name: uz('deck.planRemove', { n: 2 }) }))
+    fireEvent.click(screen.getByRole('button', { name: uz('deck.chooseDesign') }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(uz('refusal.bad_request'))
+    expect(screen.queryByRole('radiogroup', { name: uz('deck.designTitle') })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: uz('deck.planUndo') }))
+    fireEvent.click(screen.getByRole('button', { name: uz('deck.chooseDesign') }))
+    expect(
+      await screen.findByRole('radiogroup', { name: uz('deck.designTitle') }),
+    ).toBeInTheDocument()
+    expect(sent('PUT', '/decks/deck-1/plan')).toHaveLength(1)
   })
 
   it('shows what is missing when the approval runs into no_funds', async () => {

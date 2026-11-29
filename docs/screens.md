@@ -82,8 +82,9 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
    tayyorda «Bepul oʻzgartirish» (matn, boshqa dizayn, PDF), komissiya savollari, baho «Yomon / Aʼlo».
    ✅ «Telegramʼga ham yuborildi · Qayta yuborish» (Trello #329, `POST /library/{id}/send`).
    ✅ Toʻlovdan qaytgach tanlangan dizayn bilan davom etish (Trello #320).
-   ⏳ Rejani tahrirlash (sarlavha, tartib, oʻchirish, qoʻshish) — API tayyor (`WebApprove.slides`, `PUT /decks/{id}/plan`,
-   `fixed_slides`, 🔵 #305), sayt tomoni — #314 (tugma matnlari tayyor).
+   ✅ Rejani tahrirlash (Trello #314): sarlavha, yuqoriga koʻchirish, oʻchirish («… oʻchirildi · Bekor qilish», 5 s),
+   «Slayd qoʻshish»; muqova va «rahmat» (`fixed_slides`) joyida. «Dizayn tanlash» — `PUT /decks/{id}/plan` (oʻzgargan boʻlsa),
+   dizayn ekrani qayta hisoblangan `charge` ni koʻradi.
 5. ✅ `/taqdimotlar` (roʻyxat, sahifalar `?sahifa=`, boʻsh holat), `/taqdimotlar/:id` (yuklab olish, PDF, N_Amallar, oʻchirish),
    `/taqdimotlar/:id/dizayn` (qayta chizish), `/taqdimotlar/:id/savollar` (W_Savollar) (Trello #288).
    ✅ Qidiruv (`?q=`), janr filtri (`?janr=`, himoyalar bitta chipda), «Tayyorlanmoqda» banneri (`in_progress`,

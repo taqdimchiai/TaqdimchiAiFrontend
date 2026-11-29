@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { decksApi } from '@/api/endpoints'
 import { queryKeys } from '@/api/query-keys'
-import type { WebApprove, WebGeneration } from '@/api/types'
+import type { WebApprove, WebGeneration, WebPlanSlide } from '@/api/types'
 
 /**
  * Poll toʻxtaydigan holatlar (api.md "Kuzatiladigan"). `failed` yakuniy emas,
@@ -39,6 +39,11 @@ function useDeckAction<Args>(deckId: string, run: (args: Args) => Promise<WebGen
 
 export function useApprove(deckId: string) {
   return useDeckAction(deckId, (choice: WebApprove) => decksApi.approve(deckId, choice))
+}
+
+/** Reja ekranidagi tahrir — tasdiqlanmaydi; javob qayta hisoblangan `charge` bilan. */
+export function useSavePlan(deckId: string) {
+  return useDeckAction(deckId, (slides: WebPlanSlide[]) => decksApi.savePlan(deckId, slides))
 }
 
 export function useRetry(deckId: string) {
