@@ -59,6 +59,83 @@ function TransactionRow({ item }: { item: WebTransaction }) {
   )
 }
 
+/** D_W_Tarix: kompyuterdagi jadval — amal, sana, hisob, summa va qoldiq (`balance_after`). */
+export function TransactionTable({ items }: { items: readonly WebTransaction[] }) {
+  const t = useT()
+  const head = 'px-5 py-3.5 text-caption font-medium text-ink-muted'
+  return (
+    <div className="overflow-x-auto rounded-lg border border-line bg-surface-raised">
+      <table className="w-full min-w-160 border-collapse text-body">
+        <thead>
+          <tr className="text-left">
+            <th scope="col" className={head}>
+              {t('history.colAction')}
+            </th>
+            <th scope="col" className={head}>
+              {t('history.colDate')}
+            </th>
+            <th scope="col" className={head}>
+              {t('history.colAccount')}
+            </th>
+            <th scope="col" className={`${head} text-right`}>
+              {t('history.colAmount')}
+            </th>
+            <th scope="col" className={`${head} text-right`}>
+              {t('history.colAfter')}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item) => {
+            const income = item.amount > 0
+            const kind = KINDS[item.kind]
+            const Icon = kind?.icon ?? (income ? ArrowUp : ArrowDown)
+            const account = ACCOUNTS[item.account]
+            return (
+              <tr key={item.id} className="border-t border-surface-sunken">
+                <td className="px-5 py-3.5">
+                  <span className="flex items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      className={`flex size-9 shrink-0 items-center justify-center rounded-sm bg-surface ${
+                        income ? 'text-success' : 'text-ink'
+                      }`}
+                    >
+                      <Icon size={18} strokeWidth={2} />
+                    </span>
+                    <span className="text-body-strong">{t(kind?.label ?? 'txn.other')}</span>
+                  </span>
+                </td>
+                <td className="px-5 py-3.5 whitespace-nowrap text-ink-muted">
+                  {formatDate(item.created_at, t)}
+                </td>
+                <td className="px-5 py-3.5">
+                  {account && (
+                    <span className="rounded-pill bg-surface px-2.5 py-0.75 text-caption">
+                      {t(account)}
+                    </span>
+                  )}
+                </td>
+                <td
+                  className={`px-5 py-3.5 text-right font-bold whitespace-nowrap ${
+                    income ? 'text-success' : 'text-ink'
+                  }`}
+                >
+                  {income && '+'}
+                  {formatSom(item.amount, t)}
+                </td>
+                <td className="px-5 py-3.5 text-right whitespace-nowrap text-ink-muted">
+                  {formatSom(item.balance_after, t)}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 export function TransactionsSkeleton({ rows = 3 }: { rows?: number }) {
   return (
     <div

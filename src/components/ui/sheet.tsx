@@ -15,6 +15,7 @@ export function Sheet({
   description,
   children,
   footer,
+  wide = false,
 }: {
   open: boolean
   onClose: () => void
@@ -22,6 +23,8 @@ export function Sheet({
   description?: string
   children?: ReactNode
   footer?: ReactNode
+  /** Kompyuterda 640px (D_W_Rasm kabi ikki ustunli oyna); odatda 480px. */
+  wide?: boolean
 }) {
   const t = useT()
   const ref = useRef<HTMLDialogElement>(null)
@@ -52,7 +55,7 @@ export function Sheet({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
-      className="mx-0 mt-auto mb-0 max-h-[90dvh] w-full max-w-none rounded-t-lg bg-surface-raised p-0 text-ink shadow-card backdrop:bg-ink/50 md:m-auto md:max-w-120 md:rounded-lg dark:backdrop:bg-surface-sunken/80"
+      className={`mx-0 mt-auto mb-0 max-h-[90dvh] w-full max-w-none rounded-t-lg bg-surface-raised p-0 text-ink shadow-card backdrop:bg-ink/50 md:m-auto ${wide ? 'md:max-w-160' : 'md:max-w-120'} md:rounded-lg dark:backdrop:bg-surface-sunken/80`}
     >
       {open && (
         <div className="flex max-h-[90dvh] flex-col">

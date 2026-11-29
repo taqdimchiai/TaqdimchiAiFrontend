@@ -41,9 +41,15 @@ export function SubscribeSheet({
               {t('create.subscribeMissing')}
             </p>
           )}
-          <Button className="min-h-13" disabled={checking} onClick={onCheck}>
-            {t('create.subscribeCheck')}
-          </Button>
+          {/* Kompyuterda (D_W_Obuna) "Keyinroq" yonida, oʻngda. */}
+          <div className="flex flex-col md:flex-row md:justify-end md:gap-3">
+            <Button variant="secondary" className="min-h-13 max-md:hidden" onClick={onClose}>
+              {t('create.subscribeLater')}
+            </Button>
+            <Button className="min-h-13 md:px-6" disabled={checking} onClick={onCheck}>
+              {t('create.subscribeCheck')}
+            </Button>
+          </div>
         </div>
       }
     >
@@ -84,9 +90,11 @@ export function BusySheet({ open, onClose }: { open: boolean; onClose: () => voi
       onClose={onClose}
       title={t('create.busyTitle')}
       footer={
-        <Button variant="secondary" className="min-h-13 w-full" onClick={onClose}>
-          {t('create.busyOk')}
-        </Button>
+        <div className="flex md:justify-end">
+          <Button variant="secondary" className="min-h-13 w-full md:w-auto" onClick={onClose}>
+            {t('create.busyOk')}
+          </Button>
+        </div>
       }
     >
       <p className="px-3 text-body text-ink-muted">{t('create.busyText')}</p>

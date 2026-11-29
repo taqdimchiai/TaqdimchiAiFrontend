@@ -312,6 +312,9 @@ function Editor({ deckId, view }: { deckId: string; view: DeckTextView }) {
       <PictureSheet
         deckId={deckId}
         picture={picking}
+        slideTitle={
+          picking ? headingOf(slides.findIndex((s) => s.number === picking.slide)) : undefined
+        }
         chosen={picking ? draft.pictures[picking.path] : undefined}
         open={picking !== null}
         onClose={() => setPicking(null)}

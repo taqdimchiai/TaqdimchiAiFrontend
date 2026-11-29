@@ -404,4 +404,48 @@ describe('HistoryPage', () => {
     ])
     expect(screen.queryByRole('button', { name: uz('history.more') })).not.toBeInTheDocument()
   })
+
+  it('shows a table with the balance after each change and pages on a computer', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        matches: true,
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      })),
+    )
+    serve({
+      'GET /me/transactions': (call) =>
+        call.search.get('page') === '1'
+          ? json(200, {
+              items: [{ ...txn('t3', 'refund', 9000), balance_after: 23000 }],
+              page: 1,
+              pages: 2,
+              total: 3,
+            })
+          : json(200, {
+              items: [{ ...txn('t1', 'spend', -14000), balance_after: 9000 }],
+              page: 0,
+              pages: 2,
+              total: 3,
+            }),
+    })
+    renderAt('/balans/tarix')
+
+    const table = await screen.findByRole('table')
+    const row = within(table).getByText(uz('txn.spend')).closest('tr')!
+    expect(within(row).getByText(uz('txn.accountBalance'))).toBeInTheDocument()
+    expect(row).toHaveTextContent(/9\s000/)
+    expect(screen.getByText(uz('history.pageOf', { page: 1, pages: 2 }))).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: uz('history.more') })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: uz('history.prev') })).toBeDisabled()
+
+    fireEvent.click(screen.getByRole('button', { name: uz('history.next') }))
+    expect(await screen.findByText(uz('txn.refund'))).toBeInTheDocument()
+    expect(screen.queryByText(uz('txn.spend'))).not.toBeInTheDocument()
+    expect(screen.getByText(uz('history.pageOf', { page: 2, pages: 2 }))).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: uz('history.next') })).toBeDisabled()
+    vi.unstubAllGlobals()
+  })
 })

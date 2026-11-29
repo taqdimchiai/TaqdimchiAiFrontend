@@ -250,11 +250,20 @@ function ReasonsForm({
         </p>
       )}
 
-      <div className="flex flex-col gap-1 pb-2">
-        <Button className="min-h-14" disabled={!ready || save.isPending} onClick={send}>
+      {/* Telefonda tagma-tag, kompyuterda (D_W_Fikr) oʻngda: "Oʻtkazib yuborish" · "Yuborish". */}
+      <div className="flex flex-col gap-1 pb-2 md:flex-row md:justify-end md:gap-3">
+        <Button
+          className="min-h-14 md:min-h-13 md:px-6"
+          disabled={!ready || save.isPending}
+          onClick={send}
+        >
           {t('feedback.send')}
         </Button>
-        <Button variant="ghost" className="min-h-12" onClick={onSkip}>
+        <Button
+          variant="ghost"
+          className="min-h-12 md:order-first md:min-h-13 md:border md:border-line md:bg-surface-raised md:text-ink md:hover:bg-surface-sunken"
+          onClick={onSkip}
+        >
           {t('feedback.skip')}
         </Button>
       </div>

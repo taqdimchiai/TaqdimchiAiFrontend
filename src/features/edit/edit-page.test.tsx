@@ -243,7 +243,7 @@ describe('EditPage', () => {
 
     const apply = screen.getByRole('button', { name: uz('edit.pictureApply') })
     expect(apply).toBeDisabled()
-    fireEvent.click(screen.getByRole('button', { name: uz('edit.pictureAnother') }))
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(uz('edit.pictureAnother')) }))
     expect(await screen.findByText(uz('edit.pictureMissing'))).toBeInTheDocument()
     expect(sent('POST', '/library/deck-1/pictures')[0]?.body).toEqual({
       path: 'slides.1.blocks.1',
@@ -255,7 +255,7 @@ describe('EditPage', () => {
     fireEvent.change(screen.getByLabelText(uz('edit.pictureQuery')), {
       target: { value: 'leaf macro' },
     })
-    fireEvent.click(screen.getByRole('button', { name: uz('edit.pictureAnother') }))
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(uz('edit.pictureAnother')) }))
     await waitFor(() => expect(apply).toBeEnabled())
     expect(sent('POST', '/library/deck-1/pictures')[1]?.body).toMatchObject({ query: 'leaf macro' })
     fireEvent.click(apply)
@@ -287,6 +287,37 @@ describe('EditPage', () => {
     expect(upload?.search.get('path')).toBe('slides.1.blocks.1')
     expect(upload?.headers.get('Content-Type')).toBe('application/octet-stream')
     expect(upload?.body).toBe(file)
+  })
+  it('takes a dropped file, and closes on cancel or Esc without choosing', async () => {
+    serve({
+      'POST /library/deck-1/pictures/upload': () =>
+        json(200, { found: true, picture: { ...view.pictures![0], asset_id: 12 } }),
+    })
+    renderEditor()
+    await screen.findByLabelText(uz('edit.topic'))
+    fireEvent.click(slideButton(2))
+    const open = () =>
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(uz('edit.pictureHint')) }))
+
+    open()
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByText('2-slayd · Xlorofill')).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('button', { name: uz('edit.cancel') }))
+    expect(screen.queryByRole('button', { name: uz('edit.pictureApply') })).not.toBeInTheDocument()
+
+    open()
+    const file = new File(['png'], 'tashlangan.png', { type: 'image/png' })
+    fireEvent.drop(screen.getByRole('button', { name: new RegExp(uz('edit.pictureUpload')) }), {
+      dataTransfer: { files: [file] },
+    })
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: uz('edit.pictureApply') })).toBeEnabled(),
+    )
+    expect(sent('POST', '/library/deck-1/pictures/upload')[0]?.body).toBe(file)
+
+    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
+    expect(screen.queryByRole('button', { name: uz('edit.pictureApply') })).not.toBeInTheDocument()
+    expect(screen.queryByText(uz('edit.pictureChosen'))).not.toBeInTheDocument()
   })
 })
 

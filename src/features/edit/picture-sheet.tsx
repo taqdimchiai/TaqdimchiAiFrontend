@@ -47,6 +47,7 @@ export function PictureFrame({
 export function PictureSheet({
   deckId,
   picture,
+  slideTitle,
   chosen,
   open,
   onClose,
@@ -54,6 +55,8 @@ export function PictureSheet({
 }: {
   deckId: string
   picture: EditablePicture | null
+  /** D_W_Rasm: tavsifda "4-slayd · <sarlavha>". */
+  slideTitle?: string
   chosen: EditablePicture | undefined
   open: boolean
   onClose: () => void
@@ -65,7 +68,12 @@ export function PictureSheet({
       open={open}
       onClose={onClose}
       title={t('edit.pictureTitle')}
-      description={picture ? t('edit.slideN', { n: picture.slide }) : undefined}
+      description={
+        picture
+          ? [t('edit.slideN', { n: picture.slide }), slideTitle?.trim()].filter(Boolean).join(' · ')
+          : undefined
+      }
+      wide
     >
       {picture && (
         <PictureForm
@@ -74,6 +82,7 @@ export function PictureSheet({
           picture={picture}
           chosen={chosen}
           onApply={onApply}
+          onCancel={onClose}
         />
       )}
     </Sheet>
@@ -85,11 +94,13 @@ function PictureForm({
   picture,
   chosen,
   onApply,
+  onCancel,
 }: {
   deckId: string
   picture: EditablePicture
   chosen: EditablePicture | undefined
   onApply: (picture: EditablePicture) => void
+  onCancel: () => void
 }) {
   const t = useT()
   const find = useFindPicture(deckId)
@@ -99,6 +110,7 @@ function PictureForm({
   const [candidate, setCandidate] = useState<EditablePicture | undefined>(chosen)
   const [missing, setMissing] = useState(false)
   const [tooBig, setTooBig] = useState(false)
+  const [dragging, setDragging] = useState(false)
   // Shu oynada koʻrsatilganlar — har bosishda yangisi kelsin.
   const [seen, setSeen] = useState<number[]>(() =>
     [picture.asset_id, chosen?.asset_id].filter((id): id is number => id != null),
@@ -211,8 +223,15 @@ function PictureForm({
           onChange={(event) => setQuery(event.target.value)}
           className="h-13 min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-4 text-body text-ink"
         />
-        <Button type="submit" variant="secondary" className="h-13" disabled={busy}>
-          {t('edit.pictureAnother')}
+        {/* Kompyuterda toʻq tugma va toʻliq yozuv (D_W_Rasm), telefonda qisqasi. */}
+        <Button
+          type="submit"
+          variant="secondary"
+          className="h-13 md:border-transparent md:bg-ink md:px-6 md:text-surface md:hover:bg-ink/85"
+          disabled={busy}
+        >
+          <span className="md:hidden">{t('edit.pictureAnother')}</span>
+          <span className="max-md:hidden">{t('edit.pictureAnotherLong')}</span>
         </Button>
       </form>
       {problem && (
@@ -230,15 +249,33 @@ function PictureForm({
         type="button"
         disabled={busy}
         onClick={() => fileRef.current?.click()}
-        className="flex min-h-16 items-center gap-3 rounded-md border-2 border-dashed border-line px-4 py-2 text-left hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50"
+        // Kompyuterda faylni shu yerga tashlash ham mumkin.
+        onDragOver={(event) => {
+          if (busy) return
+          event.preventDefault()
+          setDragging(true)
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(event) => {
+          event.preventDefault()
+          setDragging(false)
+          const file = event.dataTransfer.files[0]
+          if (file && !busy) send(file)
+        }}
+        className={`flex min-h-16 items-center gap-3 rounded-md border-2 border-dashed px-4 py-2 text-left hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50 ${
+          dragging ? 'border-brand bg-brand-soft' : 'border-line'
+        }`}
       >
         <span className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-brand-soft text-brand-strong">
           <Upload aria-hidden="true" size={20} strokeWidth={1.75} />
         </span>
         <span className="flex flex-col">
           <span className="text-body-strong">{t('edit.pictureUpload')}</span>
-          <span className="text-caption text-ink-muted">
+          <span className="text-caption text-ink-muted md:hidden">
             {t('edit.pictureUploadHint', { mb: PICTURE_MAX_MB })}
+          </span>
+          <span className="text-caption text-ink-muted max-md:hidden">
+            {t('edit.pictureDropHint', { mb: PICTURE_MAX_MB })}
           </span>
         </span>
       </button>
@@ -254,13 +291,18 @@ function PictureForm({
         }}
       />
 
-      <Button
-        className="min-h-14"
-        disabled={!candidate || busy}
-        onClick={() => candidate && onApply(candidate)}
-      >
-        {t('edit.pictureApply')}
-      </Button>
+      <div className="flex flex-col md:flex-row md:justify-end md:gap-3">
+        <Button variant="secondary" className="min-h-13 max-md:hidden" onClick={onCancel}>
+          {t('edit.cancel')}
+        </Button>
+        <Button
+          className="min-h-14 md:min-h-13 md:px-6"
+          disabled={!candidate || busy}
+          onClick={() => candidate && onApply(candidate)}
+        >
+          {t('edit.pictureApply')}
+        </Button>
+      </div>
     </div>
   )
 }

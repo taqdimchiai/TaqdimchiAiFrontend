@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { meApi, topupsApi } from '@/api/endpoints'
 import { queryKeys } from '@/api/query-keys'
 import { isTopupFinal } from '@/lib/topup'
@@ -11,7 +11,16 @@ export function useRecentTransactions() {
   })
 }
 
-/** W_Tarix: `page` 0 dan; oxirgisidan keyin sahifa soʻralmaydi. */
+/** D_W_Tarix (kompyuter): bitta sahifa, `page` 0 dan; almashganda eskisi koʻrinib turadi. */
+export function useTransactionPage(page: number) {
+  return useQuery({
+    queryKey: queryKeys.me.transactions(page),
+    queryFn: () => meApi.transactions(page),
+    placeholderData: keepPreviousData,
+  })
+}
+
+/** W_Tarix (telefon): `page` 0 dan; oxirgisidan keyin sahifa soʻralmaydi. */
 export function useTransactionHistory() {
   return useInfiniteQuery({
     queryKey: queryKeys.me.history(),
