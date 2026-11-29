@@ -21,6 +21,8 @@ export default defineConfig(({ mode }) => {
       },
     },
     test: {
+      // Faqat shu repoda: `.claude/worktrees` dagi boshqa worktreeʼlarning testlari yigʻilmasin.
+      include: ['src/**/*.test.{ts,tsx}'],
       environment: 'jsdom',
       globals: true,
       setupFiles: ['./src/test/setup.ts'],

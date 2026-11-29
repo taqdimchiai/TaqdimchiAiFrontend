@@ -9,7 +9,8 @@ const ASCII_APOSTROPHE = "[oOgG]['‘’][a-zA-Z]"
 const apostropheMessage = 'Oʻzbekcha matnda oʻ, gʻ — U+02BB; tutuq belgisi ʼ — U+02BC.'
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'coverage'] },
+  // `.claude/worktrees` — boshqa vazifalarning git worktreeʼlari: oʻz tsconfigʻi bor, bu yerda tekshirilmaydi.
+  { ignores: ['dist', 'node_modules', 'coverage', '.claude/worktrees'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx}'],
