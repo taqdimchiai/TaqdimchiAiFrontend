@@ -59,6 +59,11 @@ export const uz = {
   'login.reopen': 'Bot ochilmadimi? Qayta ochish',
   'login.expired': 'Kirish muddati tugadi. Qaytadan boshlang.',
   'login.declined': 'Kirish botda bekor qilindi.',
+  'login.notBackTitle': 'Kirish tugamadi',
+  'login.notBackText':
+    'Bot hali tasdiqlanmadi. Botda «Ha, kiraman»ni bosing — shu sahifa oʻzi davom etadi.',
+  'login.confirmInBot': 'Botda tasdiqlash',
+  'login.restart': 'Qaytadan boshlash',
   'login.qrLabel': 'Botga kirish uchun QR kod',
   'login.qrText':
     'Kompyuterdamisiz? Telefon kamerasi bilan skanerlang — bot telefoningizda ochiladi.',

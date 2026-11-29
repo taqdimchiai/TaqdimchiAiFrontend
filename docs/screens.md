@@ -59,7 +59,9 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
 0. ✅ Loyiha skeleti (`/boshlash`): Vite, tokenlar, i18n, `api/` qatlami, layout.
 1. ✅ Kirish + sessiya tiklash (`/kirish`), sessiya tugashi oynasi (Trello #283, #325).
    ⏳ `M_Rol` — rol endpointi (🔵 #284), sayt tomoni — #292.
-   ⏳ «Kirish tugamadi» holati va shartlar havolalari — #318: yordam manzili (🔵 #301), shartlar sahifalari (#319).
+   ✅ «Kirish tugamadi» (M_Kirish «qaytmadi»): bot ochilgan kirish tabning `sessionStorage` ida saqlanadi — telefonda
+   sahifa qayta yuklansa oʻsha kirish davom etadi, tasdiqlanmagan boʻlsa «Botda tasdiqlash» / «Qaytadan boshlash» (Trello #318).
+   ⏳ «Yordamga yozish» — 🔵 #301; shartlar havolalari — #319. Bot qadamlari matni botdagi tugmaga mos («Ha, kiraman»), maketdagi «Tasdiqlash» emas.
    ⏳ Telegram ichida «Kirilmoqda…» (avtomatik kirish, `initData`) — 🔵 #309.
    ✅ Kompyuterda QR kod (`bot_url` dan, brauzerda; `qrcode` faqat `md`+ da yuklanadi) va ochiq
    dizaynlar galereyasi `/dizaynlar` (tokensiz `GET /templates` — «erkin» janri) (Trello #326).

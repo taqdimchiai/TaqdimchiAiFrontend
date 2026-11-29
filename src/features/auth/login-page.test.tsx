@@ -42,6 +42,7 @@ const inFuture = () => new Date(Date.now() + 5 * 60_000).toISOString()
 
 beforeEach(() => {
   localStorage.clear()
+  sessionStorage.clear()
   localStorage.setItem('taqdimchi.language', 'uz')
   tokenStore.clear()
   fetchMock.mockReset()
@@ -188,5 +189,88 @@ describe('LoginPage', () => {
       'href',
       '/dizaynlar',
     )
+  })
+
+  it('resumes a login confirmed in the bot after the tab was reloaded', async () => {
+    sessionStorage.setItem(
+      'taqdimchi.login',
+      JSON.stringify({
+        login_id: 'kept000001',
+        bot_url: 'https://t.me/taqdimchi_aibot?start=web_kept000001',
+        expires_at: inFuture(),
+      }),
+    )
+    fetchMock.mockImplementation(async (input) =>
+      String(input).endsWith('/auth/login/kept000001')
+        ? json(200, {
+            state: 'done',
+            tokens: { access_token: 'a', refresh_token: 'r', expires_in: 900 },
+          })
+        : json(500, {}),
+    )
+
+    renderLogin('/taqdimotlar')
+
+    expect(await screen.findByText('library')).toBeInTheDocument()
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/auth/login'))).toBe(false)
+    expect(sessionStorage.getItem('taqdimchi.login')).toBeNull()
+  })
+
+  it('says the login did not finish and starts a fresh one on request', async () => {
+    sessionStorage.setItem(
+      'taqdimchi.login',
+      JSON.stringify({
+        login_id: 'kept000001',
+        bot_url: 'https://t.me/taqdimchi_aibot?start=web_kept000001',
+        expires_at: inFuture(),
+      }),
+    )
+    fetchMock.mockImplementation(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/auth/login'))
+        return json(200, {
+          login_id: 'fresh00001',
+          bot_url: 'https://t.me/taqdimchi_aibot?start=web_fresh00001',
+          expires_at: inFuture(),
+        })
+      return json(200, { state: 'waiting' })
+    })
+
+    renderLogin()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(uz('login.notBackTitle'))
+    expect(screen.getByRole('link', { name: uz('login.confirmInBot') })).toHaveAttribute(
+      'href',
+      'https://t.me/taqdimchi_aibot?start=web_kept000001',
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: uz('login.restart') }))
+
+    expect(await screen.findByRole('link', { name: uz('login.button') })).toHaveAttribute(
+      'href',
+      'https://t.me/taqdimchi_aibot?start=web_fresh00001',
+    )
+    expect(sessionStorage.getItem('taqdimchi.login')).toBeNull()
+  })
+
+  it('keeps the login in this tab once the bot is opened', async () => {
+    fetchMock.mockImplementation(async (input) =>
+      String(input).endsWith('/auth/login')
+        ? json(200, {
+            login_id: 'abcdefgh12',
+            bot_url: 'https://t.me/taqdimchi_aibot?start=web_abcdefgh12',
+            expires_at: inFuture(),
+          })
+        : json(200, { state: 'waiting' }),
+    )
+
+    renderLogin()
+
+    const button = await screen.findByRole('link', { name: uz('login.button') })
+    expect(sessionStorage.getItem('taqdimchi.login')).toBeNull()
+    fireEvent.click(button)
+    expect(JSON.parse(sessionStorage.getItem('taqdimchi.login') ?? '{}')).toMatchObject({
+      login_id: 'abcdefgh12',
+    })
   })
 })

@@ -9,7 +9,7 @@ import { useT, type MessageKey } from '@/i18n'
 import { safeExternalUrl } from '@/lib/external-url'
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/media'
 import { RETURN_PARAM, safeReturnPath } from './return-path'
-import { useLoginPoll, useLoginStart } from './use-login'
+import { clearPendingLogin, savePendingLogin, useLoginPoll, useLoginStart } from './use-login'
 import { useSessionStatus } from './use-session'
 
 const FEATURES: readonly MessageKey[] = [
@@ -101,11 +101,21 @@ function LoginPanel() {
   const desktop = useMediaQuery(DESKTOP_QUERY)
 
   const restart = () => {
+    clearPendingLogin()
     setOpened(false)
     void start.refetch()
   }
 
-  if (start.isPending || start.isFetching) {
+  const openBot = () => {
+    if (login) savePendingLogin(login)
+    setOpened(true)
+  }
+
+  // Davom etayotgan kirishning birinchi javobigacha — «Kirish tugamadi» bir lahzaga chiqmasin
+  // (bot tasdiqlangan boʻlsa, `done` darhol kiritadi).
+  const resuming = Boolean(login?.resumed) && !poll.data && !poll.isError
+
+  if (start.isPending || start.isFetching || resuming) {
     return (
       <div role="status" aria-busy="true" className="flex flex-col gap-3">
         <span className="sr-only">{t('login.preparing')}</span>
@@ -140,6 +150,31 @@ function LoginPanel() {
         </p>
         <Button onClick={restart} className="mt-auto h-14 md:mt-0">
           {t('action.retry')}
+        </Button>
+      </div>
+    )
+  }
+
+  // M_Kirish «qaytmadi»: bot shu tabda ochilgan, sahifa qayta yuklandi, tasdiq hali yoʻq.
+  if (login?.resumed && !opened) {
+    return (
+      <div className="flex flex-1 flex-col gap-4">
+        <div role="alert" className="flex flex-col gap-2">
+          <p className="text-h3">{t('login.notBackTitle')}</p>
+          <p className="text-body text-ink">{t('login.notBackText')}</p>
+        </div>
+        <a
+          href={botUrl ?? undefined}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={openBot}
+          className="mt-auto inline-flex h-14 items-center justify-center gap-2.5 rounded-md bg-brand px-5 text-body font-bold text-on-brand transition-colors hover:bg-brand-strong md:mt-2"
+        >
+          <Send aria-hidden="true" size={20} strokeWidth={1.75} />
+          {t('login.confirmInBot')}
+        </a>
+        <Button variant="ghost" onClick={restart}>
+          {t('login.restart')}
         </Button>
       </div>
     )
@@ -182,7 +217,7 @@ function LoginPanel() {
         href={botUrl ?? undefined}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={() => setOpened(true)}
+        onClick={openBot}
         className="mt-auto inline-flex h-14 items-center justify-center gap-2.5 rounded-md bg-brand px-5 text-body font-bold text-on-brand transition-colors hover:bg-brand-strong md:mt-0"
       >
         <Send aria-hidden="true" size={20} strokeWidth={1.75} />
