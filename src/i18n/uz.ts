@@ -59,6 +59,18 @@ export const uz = {
   'login.reopen': 'Bot ochilmadimi? Qayta ochish',
   'login.expired': 'Kirish muddati tugadi. Qaytadan boshlang.',
   'login.declined': 'Kirish botda bekor qilindi.',
+  'login.qrLabel': 'Botga kirish uchun QR kod',
+  'login.qrText':
+    'Kompyuterdamisiz? Telefon kamerasi bilan skanerlang — bot telefoningizda ochiladi.',
+  'login.galleryLead': 'Kirmasdan ham',
+  'login.galleryLink': 'dizaynlar galereyasini koʻring',
+
+  'gallery.title': 'Dizaynlar galereyasi',
+  'gallery.lead':
+    'Taqdimotingiz shu dizaynlardan birida chiziladi. Dizayn reja tayyor boʻlgach tanlanadi — keyin ham bepul almashtirasiz.',
+  'gallery.note': 'Namuna slayd. Taqdimotingiz shu uslubda chiziladi.',
+  'gallery.signIn': 'Kirish',
+  'gallery.create': 'Taqdimot yaratish',
 
   'profile.via': 'Telegram orqali',
   'profile.balance': 'Balans va toʻlov',

@@ -42,7 +42,8 @@ export function TemplateGallery({
   pickerClass = '',
   layout = 'grid',
 }: {
-  purpose: string
+  /** Yoʻq — «erkin» janri galereyasi (backend standarti). */
+  purpose?: string
   value: string | null
   onPick: (template: string) => void
   preview?: boolean

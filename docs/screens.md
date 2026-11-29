@@ -35,6 +35,7 @@ ularning oʻrnini yaratishdagi savollar ustasi (`N_Yaratish`, `Main`) egalladi.
 | #   | Route                                         | Kompyuter                    | Telefon                  | Tungi                        | Holatlar / oynalar                                                                                           | Endpointlar                                                    |
 | --- | --------------------------------------------- | ---------------------------- | ------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
 | 0   | `/kirish`                                     | `Kirish`                     | `M_Kirish`               | —                            | `M_Rol` (birinchi kirish, `role` null), sessiya tugadi (`N_GenXato`)                                         | `auth/login`, `auth/login/{id}`, `me`                          |
+| 0a  | `/dizaynlar` (ochiq)                          | — (`Kirish` dagi havola)     | —                        | —                            | galereya `D_Dizayn` dagidek, tanlov saqlanmaydi                                                              | `templates`                                                    |
 | 1   | `/` (yangi taqdimot)                          | `Main`                       | `N_Yaratish`, `N_Himoya` | `T_Main`, `T_N_Yaratish`     | savollar ustasi, `N_FaylXato`, `W_Mavzu` / `D_W_Mavzu`, `W_Obuna` / `D_W_Obuna`, `N_TitulBosh`, `M_Titul`    | `purposes`, `pricing`, `sources`, `topics/check`, `POST decks` |
 | 2   | `/taqdimot/:id` — reja                        | `Reja`                       | `N_Reja`                 | `T_N_Reja`                   | jonli `progress.titles`, `N_GenXato`                                                                         | `GET decks/{id}` (poll), `cancel`, `retry`                     |
 | 3   | `/taqdimot/:id` — dizayn                      | `D_Dizayn` (rejim: yaratish) | `N_Dizayn`               | `T_N_Dizayn`                 | `N_TitulBosh`, `N_Balans` (`no_funds`)                                                                       | `templates`, `approve`                                         |
@@ -60,7 +61,8 @@ qiladi (`queued|running` → reja yozilmoqda, `outline_ready` → reja + dizayn,
    ⏳ `M_Rol` — rol endpointi (🔵 #284), sayt tomoni — #292.
    ⏳ «Kirish tugamadi» holati va shartlar havolalari — #318: yordam manzili (🔵 #301), shartlar sahifalari (#319).
    ⏳ Telegram ichida «Kirilmoqda…» (avtomatik kirish, `initData`) — 🔵 #309.
-   ⏳ Kompyuterda QR kod va ochiq dizaynlar galereyasi — #326.
+   ✅ Kompyuterda QR kod (`bot_url` dan, brauzerda; `qrcode` faqat `md`+ da yuklanadi) va ochiq
+   dizaynlar galereyasi `/dizaynlar` (tokensiz `GET /templates` — «erkin» janri) (Trello #326).
 2. ✅ Profil (`/profil`): titul maydonlari (avtomatik saqlash), tungi rejim, chiqish (Trello #285).
    ⏳ Rolni almashtirish — 🔵 #284 / #292; "Yordam" — sayt APIʼsida aloqa manzili yoʻq (🔵 #301).
 3. ✅ Yaratish (`/`): mavzu/fayl, janr, slayd, til, sinf, mavzu tekshiruvi, titul (N_TitulBosh, M_Titul),

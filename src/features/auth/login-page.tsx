@@ -1,12 +1,13 @@
 import { Send, Sparkle } from 'lucide-react'
-import { useState } from 'react'
-import { Navigate, useSearchParams } from 'react-router-dom'
+import { lazy, Suspense, useState } from 'react'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@/api/errors'
 import { Logo } from '@/components/logo'
 import { SlidesMotif } from '@/components/slides-motif'
 import { Button } from '@/components/ui/button'
 import { useT, type MessageKey } from '@/i18n'
 import { safeExternalUrl } from '@/lib/external-url'
+import { DESKTOP_QUERY, useMediaQuery } from '@/lib/media'
 import { RETURN_PARAM, safeReturnPath } from './return-path'
 import { useLoginPoll, useLoginStart } from './use-login'
 import { useSessionStatus } from './use-session'
@@ -17,6 +18,9 @@ const FEATURES: readonly MessageKey[] = [
   'login.featureFree',
 ]
 const STEPS: readonly MessageKey[] = ['login.stepOpen', 'login.stepConfirm', 'login.stepReturn']
+
+// QR faqat kompyuterda kerak — `qrcode` telefonda umuman yuklanmaydi.
+const LoginQr = lazy(() => import('./login-qr'))
 
 /**
  * 0-ekran: Telegram orqali kirish (artboardlar `Kirish`, `M_Kirish`).
@@ -70,6 +74,15 @@ export function LoginPage() {
             <p className="text-body text-ink-muted">{t('login.lead')}</p>
           </div>
           <LoginPanel />
+          <p className="hidden text-caption text-ink-muted md:block">
+            {t('login.galleryLead')}{' '}
+            <Link
+              to="/dizaynlar"
+              className="text-brand-strong underline underline-offset-2 hover:text-ink"
+            >
+              {t('login.galleryLink')}
+            </Link>
+          </p>
         </div>
       </section>
     </div>
@@ -85,6 +98,7 @@ function LoginPanel() {
   // Foydalanuvchi botni ochdimi — faqat koʻrinish uchun; kirish poll bilan bitadi.
   const [opened, setOpened] = useState(false)
   const botUrl = safeExternalUrl(login?.bot_url)
+  const desktop = useMediaQuery(DESKTOP_QUERY)
 
   const restart = () => {
     setOpened(false)
@@ -174,6 +188,21 @@ function LoginPanel() {
         <Send aria-hidden="true" size={20} strokeWidth={1.75} />
         {t('login.button')}
       </a>
+      {desktop && botUrl && (
+        <div className="flex items-center gap-4 rounded-md bg-surface p-4">
+          <Suspense
+            fallback={
+              <div
+                aria-hidden="true"
+                className="size-24 shrink-0 animate-pulse rounded-sm bg-surface-sunken"
+              />
+            }
+          >
+            <LoginQr url={botUrl} label={t('login.qrLabel')} />
+          </Suspense>
+          <p className="text-caption text-ink-muted">{t('login.qrText')}</p>
+        </div>
+      )}
     </div>
   )
 }

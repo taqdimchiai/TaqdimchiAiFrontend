@@ -9,6 +9,7 @@ import { LoginPage } from '@/features/auth/login-page'
 import { CreatePage } from '@/features/create/create-page'
 import { DeckPage } from '@/features/deck/deck-page'
 import { EditPage } from '@/features/edit/edit-page'
+import { GalleryPage } from '@/features/gallery/gallery-page'
 import { LibraryDeckPage } from '@/features/library/library-deck-page'
 import { LibraryPage } from '@/features/library/library-page'
 import { QuestionsPage } from '@/features/library/questions-page'
@@ -26,6 +27,11 @@ export const router = createBrowserRouter([
     // M_Rol — rol endpointi kutilmoqda (Trello #284).
     path: '/kirish',
     element: <LoginPage />,
+  },
+  {
+    // Ochiq dizaynlar galereyasi — `Kirish` dagi havola, tokensiz (Trello #326).
+    path: '/dizaynlar',
+    element: <GalleryPage />,
   },
   {
     element: <AuthGuard />,

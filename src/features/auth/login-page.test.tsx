@@ -141,4 +141,52 @@ describe('LoginPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(uz('error.tooFast'))
   })
+
+  it('does not load the QR code on a phone', async () => {
+    fetchMock.mockImplementation(async (input) =>
+      String(input).endsWith('/auth/login')
+        ? json(200, {
+            login_id: 'abcdefgh12',
+            bot_url: 'https://t.me/taqdimchi_aibot?start=web_abcdefgh12',
+            expires_at: inFuture(),
+          })
+        : json(200, { state: 'waiting' }),
+    )
+
+    renderLogin()
+
+    await screen.findByRole('link', { name: uz('login.button') })
+    // jsdom'da matchMedia yoʻq — telefon: QR (va `qrcode`) yuklanmaydi.
+    expect(screen.queryByRole('img', { name: uz('login.qrLabel') })).toBeNull()
+  })
+
+  it('shows the QR code and the gallery link on a computer', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        matches: true,
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      })),
+    )
+    fetchMock.mockImplementation(async (input) =>
+      String(input).endsWith('/auth/login')
+        ? json(200, {
+            login_id: 'abcdefgh12',
+            bot_url: 'https://t.me/taqdimchi_aibot?start=web_abcdefgh12',
+            expires_at: inFuture(),
+          })
+        : json(200, { state: 'waiting' }),
+    )
+
+    renderLogin()
+
+    const qr = await screen.findByRole('img', { name: uz('login.qrLabel') })
+    expect(qr.querySelector('path')?.getAttribute('d')).toMatch(/^M\d+ \d+h1v1h-1z/)
+    expect(screen.getByRole('link', { name: uz('login.galleryLink') })).toHaveAttribute(
+      'href',
+      '/dizaynlar',
+    )
+  })
 })

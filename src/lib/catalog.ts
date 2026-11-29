@@ -16,10 +16,11 @@ export interface GalleryCategoryView {
 }
 
 /**
- * `GET /templates?purpose=` — janrga taklif qilinadigan shablonlar, turkum boʻyicha.
+ * `GET /templates?purpose=` — janrga taklif qilinadigan shablonlar, turkum boʻyicha;
+ * `purpose` siz — backend «erkin» janrining galereyasini beradi (ochiq galereya, `/dizaynlar`).
  * Rasmi yoʻq shablon backendda ham taklif qilinmaydi; bu yerda ham tashlanadi.
  */
-export function useGallery(purpose: string, grade?: number | null) {
+export function useGallery(purpose?: string, grade?: number | null) {
   return useQuery({
     queryKey: queryKeys.catalog.templates(purpose, grade),
     queryFn: () => catalogApi.templates({ purpose, grade }),
