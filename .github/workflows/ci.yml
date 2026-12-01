@@ -1,0 +1,144 @@
+# Tekshiruv har push va PRʼda; `main` dan deploy — docs/deploy.md.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Build
+        run: npm run build
+        env:
+          # Kodga va dist/version.json ga bir xil yoziladi (src/lib/app-version.ts).
+          VITE_APP_VERSION: ${{ github.sha }}
+      # Deploy aynan shu tekshirilgan buildni oladi, qayta yigʻmaydi.
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-${{ github.sha }}
+          path: dist/
+          retention-days: 14
+
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST || secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER || secrets.DEPLOY_USER }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || secrets.DEPLOY_PATH }}
+      DEPLOY_PORT: ${{ vars.DEPLOY_PORT || secrets.DEPLOY_PORT || 22 }}
+      SITE_URL: ${{ vars.SITE_URL || secrets.SITE_URL }}
+      HAS_KEY: ${{ secrets.DEPLOY_SSH_KEY != '' }}
+    steps:
+      - id: gate
+        name: Deploy settings
+        run: |
+          if [ -z "$DEPLOY_HOST" ]; then
+            echo "::notice::DEPLOY_HOST is not set; the build is checked, nothing is deployed."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          missing=""
+          [ -n "$DEPLOY_USER" ] || missing="$missing DEPLOY_USER"
+          [ -n "$DEPLOY_PATH" ] || missing="$missing DEPLOY_PATH"
+          [ "$HAS_KEY" = "true" ] || missing="$missing DEPLOY_SSH_KEY(secret)"
+          if [ -n "$missing" ]; then
+            echo "::error::Not set in Settings -> Secrets and variables -> Actions:$missing"
+            exit 1
+          fi
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+          echo "release=$(date -u +%Y%m%dT%H%M%SZ)-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - if: steps.gate.outputs.enabled == 'true'
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: deploy
+
+      - if: steps.gate.outputs.enabled == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: web-${{ github.sha }}
+          path: dist
+
+      - if: steps.gate.outputs.enabled == 'true'
+        name: SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          # Ixtiyoriy: `ssh-keyscan <host>` natijasi. Boʻlmasa, birinchi ulanishda olinadi.
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          if [ -n "$DEPLOY_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "$DEPLOY_PORT" "$DEPLOY_HOST" > ~/.ssh/known_hosts
+          fi
+          cat > ~/.ssh/config <<EOF
+          Host deploy
+            HostName $DEPLOY_HOST
+            Port $DEPLOY_PORT
+            User $DEPLOY_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+          EOF
+
+      # Yuklash paytida sayt eski relizda ishlab turadi; `current` faqat oxirida almashadi.
+      - if: steps.gate.outputs.enabled == 'true'
+        name: Upload
+        env:
+          RELEASE: ${{ steps.gate.outputs.release }}
+        run: |
+          ssh deploy "mkdir -p '$DEPLOY_PATH/releases'"
+          rsync -a deploy/release.sh "deploy:$DEPLOY_PATH/release.sh"
+          rsync -az --delete dist/ "deploy:$DEPLOY_PATH/releases/$RELEASE/"
+
+      - if: steps.gate.outputs.enabled == 'true'
+        name: Activate
+        env:
+          RELEASE: ${{ steps.gate.outputs.release }}
+        run: ssh deploy "sh '$DEPLOY_PATH/release.sh' activate '$RELEASE'"
+
+      - id: smoke
+        if: steps.gate.outputs.enabled == 'true' && env.SITE_URL != ''
+        name: Smoke test
+        run: |
+          site="${SITE_URL%/}"
+          ok=""
+          for _ in 1 2 3 4 5; do
+            served=$(curl -fsS "$site/version.json?ci=$GITHUB_RUN_ID" | jq -r .version || true)
+            if [ "$served" = "$GITHUB_SHA" ]; then ok=1; break; fi
+            sleep 3
+          done
+          [ -n "$ok" ] || { echo "::error::$site/version.json is '$served', expected $GITHUB_SHA"; exit 1; }
+          script=$(curl -fsS "$site/" | grep -o '/assets/[^"]*\.js' | head -n 1)
+          [ -n "$script" ] || { echo "::error::no script in $site/"; exit 1; }
+          curl -fsS -o /dev/null "$site$script"
+          echo "$site serves $GITHUB_SHA"
+
+      - if: failure() && steps.smoke.outcome == 'failure'
+        name: Roll back
+        run: ssh deploy "sh '$DEPLOY_PATH/release.sh' rollback"
+
+      - if: steps.gate.outputs.enabled == 'true' && env.SITE_URL == ''
+        run: echo "::notice::SITE_URL is not set; the smoke test was skipped."

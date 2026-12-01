@@ -2,13 +2,32 @@
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
+
+/**
+ * `dist/version.json` — kodga tushgan `VITE_APP_VERSION` bilan bir xil. Ochiq tab
+ * uni soʻrab, yangi deploy chiqqanini biladi (`src/lib/app-version.ts`).
+ */
+function versionFile(version: string | undefined): Plugin {
+  return {
+    name: 'taqdimchi-version-file',
+    apply: 'build',
+    generateBundle() {
+      if (!version) return
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: `${JSON.stringify({ version })}\n`,
+      })
+    },
+  }
+}
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
 
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), versionFile(env.VITE_APP_VERSION)],
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },

@@ -112,6 +112,10 @@ Boshlashda va oxirida `trello-tasks` skilini ishlat.
   `/balans`, `/balans/tarix`, `/balans/tolov` — toʻldirish, tarix, toʻlovdan qaytish (`features/balance`;
   toʻldirish formasi `components/topup-form`, buyurtma `lib/topup`).
 
+Deploy — `docs/deploy.md`: CI (`.github/workflows/ci.yml`) → `releases/<…>` + atomik `current`
+symlink (`deploy/release.sh`), nginx namunasi `deploy/nginx.conf`; ochiq tab yangi versiyani
+`lib/app-version.ts` orqali sezadi.
+
 `M_Rol` — `features/auth/role-gate.tsx` (`role` null boʻlsa, `PUT /me/role`).
 Vizual tekshiruvlar soxta API bilan qilingan; haqiqiy backend bilan toʻliq oqim sinalmagan.
 Prod backend bilan ishga tushirish:
