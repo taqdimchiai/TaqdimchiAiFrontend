@@ -440,7 +440,12 @@ function CreateWizard({
           <StepHeading
             ref={heading}
             title={t('create.purposeTitle')}
-            lead={noFile ? t('create.noFileLead') : t('create.purposeLead')}
+            lead={
+              noFile
+                ? t('create.noFileLead')
+                : // Talaba janrlarida doim 3 ta savol; maktab darsida sinf savoli qoʻshiladi.
+                  t(me.role === 'oqituvchi' ? 'create.purposeLead' : 'create.purposeLeadThree')
+            }
           />
           <PurposeStep
             purposes={purposes}

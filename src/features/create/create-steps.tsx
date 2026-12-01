@@ -4,7 +4,7 @@ import type { Purpose, TopicVerdict, WebPricing } from '@/api/types'
 import { FlowSteps } from '@/components/flow-steps'
 import { Logo } from '@/components/logo'
 import { Button } from '@/components/ui/button'
-import { useT } from '@/i18n'
+import { useT, type MessageKey } from '@/i18n'
 import { formatSom } from '@/lib/format'
 import { slidesLabel } from '@/lib/labels'
 import { choiceFor, GRADES, slideChoices, type SlideChoice } from './use-create'
@@ -176,6 +176,31 @@ function Card({
   )
 }
 
+/** N_Yaratish dagi tartib; roʻyxatda yoʻq (yangi) janr — oxirida, API tartibida. */
+const PURPOSE_ORDER: readonly Purpose[] = [
+  'himoya_bmi',
+  'himoya_kurs',
+  'himoya_magistr',
+  'amaliyot',
+  'topshiriq',
+  'dars_maktab',
+  'dars_oliy',
+  'ochiq_dars',
+  'erkin',
+]
+
+function purposeRank(purpose: Purpose) {
+  const index = PURPOSE_ORDER.indexOf(purpose)
+  return index === -1 ? PURPOSE_ORDER.length : index
+}
+
+/** Tanlovda himoyalar «… uchun» bilan (N_Yaratish); kutubxona va tarixda — qisqa nom. */
+const PICK_LABEL: Partial<Record<Purpose, MessageKey>> = {
+  himoya_bmi: 'purposePick.himoya_bmi',
+  himoya_kurs: 'purposePick.himoya_kurs',
+  himoya_magistr: 'purposePick.himoya_magistr',
+}
+
 /** 1-savol: «Taqdimot nima uchun?» — tanlash keyingi savolga oʻtkazadi. */
 export function PurposeStep({
   purposes,
@@ -195,7 +220,10 @@ export function PurposeStep({
       value !== null &&
       purposes.some((it) => it.key === value && role && it.role && it.role !== role),
   )
-  const shown = purposes.filter((it) => all || !role || !it.role || it.role === role)
+  const shown = purposes
+    .filter((it) => all || !role || !it.role || it.role === role)
+    // `toSorted` emas: eski Android WebView'larida yoʻq.
+    .sort((a, b) => purposeRank(a.key) - purposeRank(b.key))
 
   return (
     <>
@@ -209,7 +237,7 @@ export function PurposeStep({
             key={key}
             on={key === value}
             onPick={() => onPick(key)}
-            title={t(`purpose.${key}`)}
+            title={t(PICK_LABEL[key] ?? `purpose.${key}`)}
             sub={t(`purposeHint.${key}`)}
             trailing={
               <ChevronRight

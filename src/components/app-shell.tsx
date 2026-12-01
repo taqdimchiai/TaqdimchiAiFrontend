@@ -1,6 +1,6 @@
-import { FilePlus2, Layers, UserRound, Wallet, type LucideIcon } from 'lucide-react'
+import { FilePlus2, Layers, Plus, SquareStack, UserRound, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useT, type MessageKey } from '@/i18n'
 import { useServerLanguage } from '@/lib/me'
 import { Logo } from './logo'
@@ -10,17 +10,25 @@ import { SidebarAccount } from './sidebar-account'
 interface NavItem {
   to: string
   label: MessageKey
+  /** Kompyuterdagi yon panel ikonkasi. */
   icon: LucideIcon
-  /** Kompyuterda yon paneldagi balans kartasi oʻrnini bosadi — faqat telefon menyusida. */
-  phoneOnly?: boolean
+  /** Telefondagi pastki menyu ikonkasi (N_Yaratish). */
+  phoneIcon: LucideIcon
+  /** Shu yoʻllar ham shu bandni faol qiladi. */
+  also?: readonly string[]
 }
 
+// Telefonda 3 ta band (N_Yaratish): balansga Profil orqali kiriladi, shuning uchun
+// `/balans` ochiq boʻlsa Profil faol turadi.
 const NAV: readonly NavItem[] = [
-  { to: '/', label: 'nav.create', icon: FilePlus2 },
-  { to: '/taqdimotlar', label: 'nav.library', icon: Layers },
-  { to: '/balans', label: 'nav.balance', icon: Wallet, phoneOnly: true },
-  { to: '/profil', label: 'nav.profile', icon: UserRound },
+  { to: '/', label: 'nav.create', icon: FilePlus2, phoneIcon: Plus },
+  { to: '/taqdimotlar', label: 'nav.library', icon: Layers, phoneIcon: SquareStack },
+  { to: '/profil', label: 'nav.profile', icon: UserRound, phoneIcon: UserRound, also: ['/balans'] },
 ]
+
+function isUnder(pathname: string, path: string) {
+  return pathname === path || pathname.startsWith(`${path}/`)
+}
 
 /**
  * Kirgan foydalanuvchi sahifalari ramkasi.
@@ -28,6 +36,7 @@ const NAV: readonly NavItem[] = [
  */
 export function AppShell() {
   const t = useT()
+  const { pathname } = useLocation()
   useServerLanguage()
   // Yaratish ustasi 2-savoldan boshlab pastki menyuni yashiradi (N_Yaratish).
   const [navHidden, setNavHidden] = useState(false)
@@ -40,7 +49,7 @@ export function AppShell() {
         </NavLink>
         <nav aria-label={t('nav.label')}>
           <ul className="flex flex-col gap-1">
-            {NAV.filter((item) => !item.phoneOnly).map(({ to, label, icon: Icon }) => (
+            {NAV.map(({ to, label, icon: Icon }) => (
               <li key={to}>
                 <NavLink
                   to={to}
@@ -80,23 +89,31 @@ export function AppShell() {
         hidden={navHidden}
         className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface-raised pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        <ul className="grid grid-cols-4">
-          {NAV.map(({ to, label, icon: Icon }) => (
-            <li key={to}>
-              <NavLink
-                to={to}
-                end={to === '/'}
-                className={({ isActive }) =>
-                  `flex min-h-16 flex-col items-center justify-center gap-1 text-caption transition-colors ${
-                    isActive ? 'text-brand-strong' : 'text-ink-muted hover:text-ink'
-                  }`
-                }
-              >
-                <Icon aria-hidden="true" size={22} strokeWidth={1.75} />
-                {t(label)}
-              </NavLink>
-            </li>
-          ))}
+        <ul className="grid grid-cols-3 px-2 pt-1.5">
+          {NAV.map(({ to, label, phoneIcon: Icon, also }) => {
+            // `NavLink` `aria-current` ni faqat oʻz yoʻlida qoʻyadi, `also` uchun — oʻzimiz.
+            const active =
+              (to === '/' ? pathname === '/' : isUnder(pathname, to)) ||
+              (also?.some((path) => isUnder(pathname, path)) ?? false)
+            return (
+              <li key={to}>
+                <Link
+                  to={to}
+                  aria-current={active ? 'page' : undefined}
+                  className={`group flex min-h-16 flex-col items-center justify-center gap-0.5 text-caption transition-colors ${
+                    active
+                      ? 'is-active font-bold text-brand-strong'
+                      : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  <span className="flex h-7.5 w-14 items-center justify-center rounded-pill group-[.is-active]:bg-brand-soft">
+                    <Icon aria-hidden="true" size={22} strokeWidth={to === '/' ? 2 : 1.75} />
+                  </span>
+                  {t(label)}
+                </Link>
+              </li>
+            )
+          })}
         </ul>
       </nav>
     </div>
