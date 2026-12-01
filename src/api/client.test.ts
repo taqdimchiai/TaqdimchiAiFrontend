@@ -137,6 +137,23 @@ describe('request', () => {
     await expect(request('/me')).rejects.toBeInstanceOf(NetworkError)
   })
 
+  it.each([502, 503, 429])('keeps the session when the refresh answers %i', async (status) => {
+    localStorage.setItem('taqdimchi.refresh', 'refresh-1')
+    fetchMock.mockResolvedValueOnce(json(status, {}))
+
+    await expect(refreshSession()).resolves.toBe(false)
+    expect(tokenStore.getRefresh()).toBe('refresh-1')
+  })
+
+  it('keeps a working session when the refresh after a 401 hits a 502', async () => {
+    tokenStore.set(tokens(1))
+    fetchMock.mockResolvedValueOnce(json(401, {})).mockResolvedValueOnce(json(502, {}))
+
+    await expect(request('/me')).rejects.toBeInstanceOf(ApiError)
+    expect(tokenStore.getRefresh()).toBe('refresh-1')
+    expect(tokenStore.getStatus()).toBe('signed-in')
+  })
+
   it('keeps the refresh token when the network is down', async () => {
     localStorage.setItem('taqdimchi.refresh', 'refresh-1')
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))

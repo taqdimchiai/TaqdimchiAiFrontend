@@ -64,6 +64,9 @@ async function parseBody(response: Response): Promise<unknown> {
  */
 let refreshInFlight: Promise<boolean> | null = null
 
+/** Backend tokenni rad etgan javoblar; qolgan xatolar vaqtinchalik deb olinadi. */
+const REFRESH_REFUSED = new Set([400, 401, 403, 422])
+
 export function refreshSession(): Promise<boolean> {
   // Token yoʻq boʻlsa promise yaratilmaydi: aks holda `finally` qiymat berilishidan
   // oldin ishlab, tugagan promise `refreshInFlight` da qolib ketadi.
@@ -79,12 +82,14 @@ export function refreshSession(): Promise<boolean> {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ refresh_token: refreshToken }),
       })
-      if (!response.ok) {
-        // Token rad etildi — sessiya tugadi. 5xx/429 da ham qayta urinmaymiz:
-        // foydalanuvchi qaytadan kiradi (kirgan boʻlsa — «Qayta kiring» oynasi).
+      if (REFRESH_REFUSED.has(response.status)) {
+        // Token rad etildi — sessiya tugadi (kirgan boʻlsa — «Qayta kiring» oynasi).
         tokenStore.end()
         return false
       }
+      // 5xx/429 — server vaqtincha javob bermadi (deploy, qayta ishga tushish):
+      // refresh token saqlanadi, aks holda hamma foydalanuvchi chiqib ketadi.
+      if (!response.ok) return false
       tokenStore.set((await response.json()) as WebTokens)
       return true
     } catch {
@@ -134,11 +139,9 @@ async function sendAuthed(path: string, options: RequestOptions): Promise<Respon
   const response = await send(path, options)
   if (response.status !== 401) return response
 
-  const refreshed = await refreshSession()
-  if (!refreshed) {
-    tokenStore.end()
-    return response
-  }
+  // Rad etilsa `refreshSession` sessiyani oʻzi tugatadi; vaqtinchalik xatoda
+  // token saqlanadi va soʻrov 401 bilan qaytadi — keyingi urinish qayta refresh qiladi.
+  if (!(await refreshSession())) return response
   return send(path, options)
 }
 
