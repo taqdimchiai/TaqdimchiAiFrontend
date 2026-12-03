@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@/api/errors'
 import type { WebGeneration, WebPlanSlide } from '@/api/types'
 import { ConfirmSheet } from '@/components/confirm-sheet'
+import { useHidePhoneNav } from '@/components/phone-nav'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/i18n'
 import { purposeLabel, slidesLabel, stepText } from '@/lib/labels'
@@ -64,6 +65,8 @@ export function PlanView({
   const cancel = useCancel(deck.id)
   const save = useSavePlan(deck.id)
   const [asking, setAsking] = useState(false)
+  // Oqim ichida pastki menyu joy oladi, xolos: reja roʻyxatiga koʻproq ekran qolsin.
+  useHidePhoneNav(true)
 
   return (
     <div className="mx-auto flex w-full max-w-270 flex-col gap-4 pb-40 md:gap-7 md:pb-0">
@@ -84,10 +87,7 @@ export function PlanView({
           list={<WritingList titles={deck.progress?.titles ?? []} />}
           action={
             // Dizayndagidek: yozilayotganda tugma kulrang, oʻz matni bilan (xira emas).
-            <Button
-              disabled
-              className="min-h-14 bg-surface-sunken text-ink-muted hover:bg-surface-sunken disabled:opacity-100 md:min-h-13"
-            >
+            <Button variant="waiting" disabled className="min-h-14 md:min-h-13">
               {t('deck.planWriting')}
             </Button>
           }
@@ -160,7 +160,7 @@ function PlanLayout({
         {list}
       </section>
 
-      <aside className="fixed inset-x-0 bottom-above-nav z-10 flex flex-col gap-1 border-t border-line bg-surface px-4 pt-3 pb-3 md:static md:w-80 md:shrink-0 md:gap-3.5 md:rounded-lg md:border md:border-line md:bg-surface-raised md:p-6">
+      <aside className="fixed inset-x-0 bottom-0 z-10 flex flex-col gap-1 border-t border-line bg-surface px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:w-80 md:shrink-0 md:gap-3.5 md:rounded-lg md:border md:border-line md:bg-surface-raised md:p-6">
         <h2 className="hidden text-h3 md:block">{t('deck.planReadyTitle')}</h2>
         <p className="hidden text-body text-ink-muted md:block">{t('deck.planReadyText')}</p>
         {action}
@@ -374,11 +374,11 @@ function PlanEditor({
         onCancel={onCancel}
       />
 
-      {/* Pastki panel (N_Reja) ustida — telefonda menyu + panel balandligi. */}
+      {/* Pastki panel (N_Reja) ustida — telefonda panel balandligi. */}
       {removed && (
         <div
           role="status"
-          className="fixed inset-x-4 bottom-[calc(13.5rem+env(safe-area-inset-bottom))] z-20 flex min-h-13 items-center gap-2 rounded-md bg-ink py-1 pr-1 pl-4 text-surface shadow-card md:inset-x-auto md:right-8 md:bottom-8 md:w-100"
+          className="fixed inset-x-4 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-20 flex min-h-13 items-center gap-2 rounded-md bg-ink py-1 pr-1 pl-4 text-surface shadow-card md:inset-x-auto md:right-8 md:bottom-8 md:w-100"
         >
           <span className="min-w-0 flex-1 truncate text-body">
             {t('deck.planRemoved', { title: removed.title })}

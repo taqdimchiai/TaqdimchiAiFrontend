@@ -2,7 +2,6 @@ import { ArrowRight, Check, ChevronLeft, ChevronRight, Minus, Paperclip, Plus } 
 import { useState, type ReactNode, type Ref } from 'react'
 import type { Purpose, TopicVerdict, WebPricing } from '@/api/types'
 import { FlowSteps } from '@/components/flow-steps'
-import { Logo } from '@/components/logo'
 import { Button } from '@/components/ui/button'
 import { useT, type MessageKey } from '@/i18n'
 import { formatSom } from '@/lib/format'
@@ -20,18 +19,18 @@ export function StepHeading({
   lead?: string
 }) {
   return (
-    <div className="flex flex-col gap-2 px-1 md:px-0">
+    <div className="flex flex-col gap-1 px-1 md:gap-2 md:px-0">
       <h1 ref={ref} tabIndex={-1} className="text-h2 focus:outline-none md:text-h1">
         {title}
       </h1>
-      {lead && <p className="text-body text-ink-muted">{lead}</p>}
+      {lead && <p className="text-caption text-ink-muted md:text-body">{lead}</p>}
     </div>
   )
 }
 
 /**
  * Usta tepasi. Kompyuter: «Orqaga» + bosqichlar + «Savol N / M» va chiziq.
- * Telefon: ortga ikonka (1-savolda logotip) + «Savol N / M», ostida bosqichlar.
+ * Telefon: bitta qator — ortga ikonka (1-savoldan keyin) va bosqichlar.
  */
 export function WizardHeader({
   onBack,
@@ -44,24 +43,22 @@ export function WizardHeader({
 }) {
   const t = useT()
   return (
-    <div className="flex flex-col gap-4 md:gap-6">
-      <header className="flex min-h-11 items-center justify-between gap-3 px-1 md:hidden">
-        {onBack ? (
+    <div className="flex flex-col gap-3 md:gap-6">
+      {/* Bitta qator: telefonda tepadagi har qator kontentni pastga suradi. */}
+      <header className="flex min-h-11 items-center gap-2 md:hidden">
+        {onBack && (
           <button
             type="button"
             onClick={onBack}
             aria-label={t('create.prevQuestion')}
-            className="-ml-2 flex size-11 items-center justify-center rounded-md text-ink hover:bg-surface-sunken"
+            className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-md text-ink hover:bg-surface-sunken"
           >
             <ChevronLeft aria-hidden="true" size={22} strokeWidth={2} />
           </button>
-        ) : (
-          <Logo className="h-7 w-auto text-ink" />
         )}
-        <span className="text-caption text-ink-muted">{label}</span>
+        <FlowSteps step={1} className="flex-1 px-1" />
+        <span className="sr-only">{label}</span>
       </header>
-
-      <FlowSteps step={1} className="px-1 md:hidden" />
 
       <div className="hidden flex-wrap items-center gap-4 md:flex">
         {onBack && (
@@ -161,7 +158,7 @@ function Card({
       role="radio"
       aria-checked={on}
       onClick={onPick}
-      className={`flex min-h-16 w-full items-center gap-3 rounded-lg border-2 px-4 py-2.5 text-left text-ink transition-colors md:min-h-18 md:px-5 md:py-3 ${
+      className={`flex min-h-14 w-full items-center gap-3 rounded-md border px-4 py-2 text-left text-ink transition-colors md:min-h-18 md:rounded-lg md:border-2 md:px-5 md:py-3 ${
         on
           ? 'border-brand bg-brand-soft'
           : 'border-line-strong bg-surface-raised hover:bg-surface-sunken md:border-line'
@@ -230,7 +227,7 @@ export function PurposeStep({
       <div
         role="radiogroup"
         aria-label={t('create.purposeTitle')}
-        className="grid gap-3 md:grid-cols-2"
+        className="grid gap-2 md:grid-cols-2 md:gap-3"
       >
         {shown.map(({ key }) => (
           <Card

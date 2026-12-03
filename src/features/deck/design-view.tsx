@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ApiError, errorMessage } from '@/api/errors'
 import type { Density, WebApprove, WebGeneration, WebMe, WebPricing } from '@/api/types'
+import { useHidePhoneNav } from '@/components/phone-nav'
 import { TemplateGallery } from '@/components/template-gallery'
 import { TitleEmptySheet } from '@/components/title-empty-sheet'
 import { TitleSheet } from '@/components/title-sheet'
@@ -68,6 +69,8 @@ export function DesignView({
   const [template, setTemplate] = useState<string>(choice.template ?? deck.template)
   const [titleAsked, setTitleAsked] = useState(choice.titleAsked)
   const [sheet, setSheet] = useState<'titleEmpty' | 'title' | 'noFunds' | null>(null)
+  // Oqim ichida pastki menyu yoʻq — muqova kartalari va "Tayyorlash" paneliga joy.
+  useHidePhoneNav(true)
 
   // `WebGeneration` AI rasm tanlovini qaytarmaydi: sotuvda boʻlmasa — yoʻq, aks holda buyurtmadagisi
   // (nomaʼlum boʻlsa xulosada koʻrsatilmaydi).
@@ -131,7 +134,7 @@ export function DesignView({
           pickerClass="md:col-start-2 md:row-start-1 md:row-span-2"
         />
 
-        <div className="fixed inset-x-0 bottom-above-nav z-10 flex flex-col gap-2 border-t border-line bg-surface-raised px-4 pt-3 pb-3 md:static md:col-start-2 md:row-start-3 md:gap-3 md:rounded-lg md:border-0 md:bg-ink md:p-5 md:text-surface dark:md:bg-surface-sunken dark:md:text-ink">
+        <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col gap-2 border-t border-line bg-surface-raised px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:col-start-2 md:row-start-3 md:gap-3 md:rounded-lg md:border-0 md:bg-ink md:p-5 md:text-surface dark:md:bg-surface-sunken dark:md:text-ink">
           <div className="flex justify-between gap-2 px-1 text-caption text-ink-muted md:hidden">
             <span>{phoneSummary}</span>
             <span className="shrink-0 font-bold text-ink">

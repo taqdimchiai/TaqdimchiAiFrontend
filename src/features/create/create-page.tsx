@@ -414,8 +414,8 @@ function CreateWizard({
   return (
     <div
       ref={wizard}
-      className={`mx-auto flex w-full max-w-190 flex-col gap-5 md:mt-[4vh] md:gap-6 ${
-        current === 'summary' ? 'pb-36 md:pb-0' : ''
+      className={`mx-auto flex w-full max-w-190 flex-col gap-4 md:mt-[4vh] md:gap-6 ${
+        current === 'summary' ? 'pb-44 md:pb-0' : ''
       }`}
     >
       <FileInput ref={fileInput} onFile={onFile} />
@@ -577,6 +577,14 @@ function CreateWizard({
           </p>
 
           <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col gap-2 border-t border-line bg-surface-raised px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:flex-row md:flex-wrap md:items-center md:gap-4 md:border-0 md:bg-transparent md:p-0">
+            {/* Telefonda narx roʻyxati panel ostida qoladi — jami summa tugma ustida koʻrinsin. */}
+            <p className="flex justify-between gap-2 px-1 text-caption text-ink-muted md:hidden">
+              <span>{slidesLabel(choice, t)}</span>
+              <span className="shrink-0 font-bold text-ink">
+                {t('create.total')}{' '}
+                {formatSom(choice.price + (aiOnSale && aiImages ? pricing.ai_images_price : 0), t)}
+              </span>
+            </p>
             {create.isError && !sheetError && (
               <div
                 role="alert"
