@@ -17,19 +17,20 @@ Telefon sheet'lari (`… (sheet)`) — kompyuterda modal dialog.
 
 | Token                | Light             | Dark              | Qachon                                              |
 | -------------------- | ----------------- | ----------------- | --------------------------------------------------- |
-| `surface`            | #F5F3EE           | #111118           | sahifa foni                                         |
-| `surface-raised`     | #FFFFFF           | #1B1B24           | karta, modal, input                                 |
-| `surface-sunken`     | #E9E6DF           | #0A0A0F           | ikkinchi darajali blok                              |
-| `line`               | #DDD9CF           | #2A2A35           | chegara, ajratgich                                  |
-| `line-strong`        | #8A857B           | #6B6A76           | input, select, tanlanmagan variant chegarasi (≥3:1) |
+| `surface`            | #F5F3EE           | #0E0E13           | sahifa foni                                         |
+| `surface-raised`     | #FFFFFF           | #22222D           | karta, modal, input                                 |
+| `surface-sunken`     | #E9E6DF           | #08080B           | ikkinchi darajali blok                              |
+| `line`               | #DDD9CF           | #3A3A48           | chegara, ajratgich                                  |
+| `line-strong`        | #8A857B           | #7A798A           | input, select, tanlanmagan variant chegarasi (≥3:1) |
 | `ink` / `ink-muted`  | #14141B / #5C5A55 | #F5F3EE / #A9A8B3 | matn                                                |
 | `brand`              | #2447F5           | #6F86FF           | primary tugma, faol holat                           |
 | `brand-strong`       | #1733C4           | #AFC0FF           | brend rangidagi **matn**, havola                    |
-| `brand-soft`         | #DDE3FE           | #1C2350           | badge, tanlangan qator                              |
+| `brand-soft`         | #DDE3FE           | #263070           | badge, tanlangan qator                              |
 | `on-brand`           | #FFFFFF           | #0B0F2A           | brand fonidagi matn                                 |
 | `spark`              | #FFB224           | #FFB224           | AI uchqun — faqat kichik belgi, matn emas           |
 | `success` / `danger` | #1E7B4F / #C4331B | #5CD69A / #FF8A73 | faqat holat                                         |
 
+- Mavzu: standart — **kunduzgi**; tungi va "tizim" — Profildan (`lib/theme.ts`).
 - Radius: `sm` 8, `md` 14 (tugma, input), `lg` 28 (karta), `pill` 999 (badge, CTA).
 - Oraliq 4px shkalasi; mobil gutter 16px.
 - Soya (`shadow-card`) faqat suzuvchi elementlarga (modal, dropdown, sheet).

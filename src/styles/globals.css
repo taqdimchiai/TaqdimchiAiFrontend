@@ -1,13 +1,14 @@
 @import 'tailwindcss';
 @import './tokens.css';
 
-/* `dark:` — tokens.css dagi qoida bilan bir xil: qoʻlda tanlangan dark yoki tizim darki. */
+/* `dark:` — tokens.css dagi qoida bilan bir xil: qoʻlda tanlangan dark yoki tizim darki
+   (faqat `data-theme="system"` tanlanganda; belgisiz <html> — kunduzgi). */
 @custom-variant dark {
   &:where([data-theme='dark'], [data-theme='dark'] *) {
     @slot;
   }
   @media (prefers-color-scheme: dark) {
-    &:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *) {
+    &:where(:root[data-theme='system'], :root[data-theme='system'] *) {
       @slot;
     }
   }
