@@ -71,8 +71,9 @@ const PDF_WAIT_MS = 3 * 60_000
  * holati `done` boʻlib qoladi, tayyorligini faqat `WebDeck.formats` aytadi. Shuning uchun
  * buyurtmadan keyin `GET /library/{id}` 3 s da bir soʻraladi — `pdf` paydo boʻlguncha, uzogʻi 3 daqiqa.
  * `listed` — roʻyxatdagi qator; berilmasa (Tayyor ekrani) taqdimot oʻzi oʻqiladi.
+ * `onArrive` — kutilgan PDF kelgan zahoti, bir marta (#357: fayl oʻzi yuklanadi).
  */
-export function usePdfFile(deckId: string, listed?: WebDeck) {
+export function usePdfFile(deckId: string, listed?: WebDeck, onArrive?: () => void) {
   const queryClient = useQueryClient()
   const [since, setSince] = useState<number | null>(null)
   const query = useQuery({
@@ -82,6 +83,9 @@ export function usePdfFile(deckId: string, listed?: WebDeck) {
       // PDF keldi — roʻyxatdagi qatorlar ham yangilansin.
       if (since !== null && hasFormat(deck, 'pdf')) {
         void queryClient.invalidateQueries({ queryKey: queryKeys.library.lists() })
+        // Kutish tugadi — keyingi soʻrovlar onArrive ni qayta chaqirmasin.
+        setSince(null)
+        onArrive?.()
       }
       return deck
     },

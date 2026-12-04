@@ -1,13 +1,4 @@
-import {
-  ChevronLeft,
-  Download,
-  Ellipsis,
-  FileDown,
-  FileText,
-  MessagesSquare,
-  Palette,
-  PencilLine,
-} from 'lucide-react'
+import { ChevronLeft, Ellipsis, MessagesSquare, Palette, PencilLine } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError, errorMessage } from '@/api/errors'
@@ -16,8 +7,8 @@ import { PageSkeleton } from '@/components/page-skeleton'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/i18n'
 import { isDefence } from '@/lib/labels'
-import { DeckActionsSheet, DeckThumb, HandEditedBadge } from './deck-actions'
-import { isPdf, useDeckActions, useDeckMeta } from './use-deck-actions'
+import { DeckActionsSheet, DeckThumb, DownloadButtons, HandEditedBadge } from './deck-actions'
+import { useDeckActions, useDeckMeta } from './use-deck-actions'
 import { useLibraryDeck, type LibraryDeck } from './use-library'
 
 /** Kutubxonadagi taqdimot yoʻqligi yoki xatosi — N_Taqdimot, "Holat" ning umumiy koʻrinishi. */
@@ -101,13 +92,10 @@ function DeckDetail({ deck }: { deck: LibraryDeck }) {
         {deck.hand_edited && <HandEditedBadge />}
       </div>
 
-      <Button className="min-h-14" disabled={actions.downloading} onClick={actions.download}>
-        <Download aria-hidden="true" size={20} />
-        {t(isPdf(deck) ? 'library.downloadPdf' : 'library.downloadPptx')}
-      </Button>
+      <DownloadButtons files={actions.files} pptx={actions.hasPptx} className="min-h-14" />
       {actions.feedback}
 
-      <div className="grid grid-cols-3 gap-2 md:gap-3">
+      <div className="grid grid-cols-2 gap-2 md:gap-3">
         <Tile
           to={`/taqdimotlar/${deck.id}/tahrir`}
           icon={<PencilLine aria-hidden="true" size={22} strokeWidth={1.75} />}
@@ -120,27 +108,6 @@ function DeckDetail({ deck }: { deck: LibraryDeck }) {
         >
           {t('library.restyleShort')}
         </Tile>
-        {actions.hasPdf ? (
-          <button
-            type="button"
-            disabled={actions.downloading}
-            onClick={actions.downloadPdf}
-            className={tileClass}
-          >
-            <FileDown aria-hidden="true" size={22} strokeWidth={1.75} />
-            {t('library.downloadPdfShort')}
-          </button>
-        ) : (
-          <button
-            type="button"
-            disabled={isPdf(deck) || actions.pdfPending}
-            onClick={actions.toPdf}
-            className={tileClass}
-          >
-            <FileText aria-hidden="true" size={22} strokeWidth={1.75} />
-            {t(actions.pdfMaking ? 'library.pdfMaking' : 'library.pdf')}
-          </button>
-        )}
       </div>
       <p className="-mt-1 text-center text-caption text-ink-muted">{t('library.freeNote')}</p>
 

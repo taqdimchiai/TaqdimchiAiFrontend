@@ -1,27 +1,18 @@
-import {
-  Check,
-  ChevronRight,
-  Download,
-  FileDown,
-  FileText,
-  MessagesSquare,
-  Palette,
-  PencilLine,
-} from 'lucide-react'
+import { Check, ChevronRight, MessagesSquare, Palette, PencilLine } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { errorMessage } from '@/api/errors'
-import type { DeckFormat, WebGeneration, WebMe } from '@/api/types'
+import type { WebGeneration, WebMe } from '@/api/types'
 import { ConfirmSheet } from '@/components/confirm-sheet'
 import { DeckRating } from '@/components/deck-rating'
 import { FlowSteps } from '@/components/flow-steps'
 import { SlidesMotif } from '@/components/slides-motif'
 import { Button } from '@/components/ui/button'
 import { FROM_DOCUMENT } from '@/features/create/use-create'
-import { DeckThumb } from '@/features/library/deck-actions'
-import { usePdfFile, useResend } from '@/features/library/use-library'
+import { DeckThumb, DownloadButtons } from '@/features/library/deck-actions'
+import { useDeckFiles } from '@/features/library/use-deck-actions'
+import { useResend } from '@/features/library/use-library'
 import { useT, type MessageKey } from '@/i18n'
-import { downloadDeck } from '@/lib/download'
 import { formatSom } from '@/lib/format'
 import { isDefence, isPurpose, progressText, purposeLabel, slidesLabel } from '@/lib/labels'
 import { useCancel, useRetry } from './use-deck'
@@ -225,60 +216,10 @@ export function WorkingView({ deck }: { deck: WebGeneration }) {
   )
 }
 
-/**
- * .pptx va PDF — bitta joyda, xato yoki "PDF tayyorlanmoqda" xabari bilan. PDF — versiyaning
- * fayli (#327): buyurtmadan keyin shu sahifada kutiladi, kelganda tugma yuklab olishga aylanadi.
- */
-function useReadyActions(deck: WebGeneration) {
-  const t = useT()
-  const pdf = usePdfFile(deck.id)
-  const [downloading, setDownloading] = useState(false)
-  const [problem, setProblem] = useState<unknown>(null)
-
-  const download = async (format: DeckFormat) => {
-    setProblem(null)
-    setDownloading(true)
-    try {
-      await downloadDeck(deck.id, `${deck.topic.slice(0, 80)}.${format}`, format)
-    } catch (error) {
-      setProblem(error)
-    } finally {
-      setDownloading(false)
-    }
-  }
-
-  const onPdf = () => {
-    if (pdf.ready) return void download('pdf')
-    setProblem(null)
-    pdf.make(undefined, { onError: setProblem })
-  }
-
-  const feedback: ReactNode =
-    problem !== null ? (
-      <p role="alert" className="text-caption text-danger">
-        {errorMessage(problem, t)}
-      </p>
-    ) : pdf.making || pdf.late ? (
-      <p role="status" className="text-caption text-ink-muted">
-        {t(pdf.late ? 'library.pdfLate' : 'library.pdfMakingNote')}
-      </p>
-    ) : null
-
-  return {
-    download: () => void download('pptx'),
-    downloading,
-    onPdf,
-    pdfReady: pdf.ready,
-    pdfMaking: pdf.making,
-    pdfDisabled: pdf.pending || pdf.making || (pdf.ready && downloading),
-    feedback,
-  }
-}
-
 /** Tayyor / M_Tayyor (tayyor): koʻrinish, yuklab olish, bepul oʻzgartirishlar va baho. */
 export function ReadyView({ deck, me }: { deck: WebGeneration; me: WebMe | undefined }) {
   const t = useT()
-  const actions = useReadyActions(deck)
+  const files = useDeckFiles(deck)
   const resend = useResend(deck.id)
   const slides = slidesLabel({ count: deck.slide_count, max: deck.slide_max }, t)
   const library = `/taqdimotlar/${deck.id}`
@@ -310,33 +251,8 @@ export function ReadyView({ deck, me }: { deck: WebGeneration; me: WebMe | undef
               <ReadyBadge>{t('deck.readyBadge', { slides })}</ReadyBadge>
               <Resend resend={resend} />
             </p>
-            <div className="flex gap-2">
-              {deck.has_file && (
-                <Button
-                  className="min-h-14 min-w-0 flex-1 md:min-h-13"
-                  disabled={actions.downloading}
-                  onClick={actions.download}
-                >
-                  <Download aria-hidden="true" size={20} />
-                  {t('deck.download')}
-                </Button>
-              )}
-              <Button
-                variant="secondary"
-                className="min-h-14 shrink-0 px-4 md:hidden"
-                aria-label={actions.pdfReady ? t('library.downloadPdf') : undefined}
-                disabled={actions.pdfDisabled}
-                onClick={actions.onPdf}
-              >
-                {actions.pdfReady ? (
-                  <FileDown aria-hidden="true" size={20} strokeWidth={1.75} />
-                ) : (
-                  <FileText aria-hidden="true" size={20} strokeWidth={1.75} />
-                )}
-                {t(actions.pdfMaking ? 'library.pdfMaking' : 'library.pdf')}
-              </Button>
-            </div>
-            {actions.feedback}
+            <DownloadButtons files={files} pptx={deck.has_file} className="min-h-14 md:min-h-13" />
+            {files.feedback}
             {resend.isError && (
               <p role="alert" className="text-caption text-danger">
                 {errorMessage(resend.error, t)}
@@ -376,25 +292,6 @@ export function ReadyView({ deck, me }: { deck: WebGeneration; me: WebMe | undef
                 <span className="md:hidden">{t('library.restyleShort')}</span>
                 <span className="max-md:hidden">{t('deck.restyle')}</span>
               </Link>
-              <button
-                type="button"
-                disabled={actions.pdfDisabled}
-                onClick={actions.onPdf}
-                className={`${free} max-md:hidden`}
-              >
-                {actions.pdfReady ? (
-                  <FileDown aria-hidden="true" size={20} strokeWidth={1.75} className="shrink-0" />
-                ) : (
-                  <FileText aria-hidden="true" size={20} strokeWidth={1.75} className="shrink-0" />
-                )}
-                {t(
-                  actions.pdfReady
-                    ? 'library.downloadPdf'
-                    : actions.pdfMaking
-                      ? 'library.pdfMaking'
-                      : 'deck.toPdf',
-                )}
-              </button>
             </div>
           </section>
 

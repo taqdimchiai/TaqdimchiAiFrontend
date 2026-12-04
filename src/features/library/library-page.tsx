@@ -1,9 +1,7 @@
 import {
   ChevronLeft,
   ChevronRight,
-  Download,
   EllipsisVertical,
-  FileDown,
   Palette,
   PencilLine,
   Plus,
@@ -21,9 +19,9 @@ import { useT } from '@/i18n'
 import { usePurposes } from '@/lib/catalog'
 import { progressText } from '@/lib/labels'
 import { useMe } from '@/lib/me'
-import { DeckActionsSheet, DeckThumb, HandEditedBadge } from './deck-actions'
+import { DeckActionsSheet, DeckThumb, DownloadButtons, HandEditedBadge } from './deck-actions'
 import { genreChips, genreLabel, purposesOf } from './filters'
-import { isPdf, useDeckActions, useDeckMeta } from './use-deck-actions'
+import { useDeckActions, useDeckMeta } from './use-deck-actions'
 import { useLibrary, type LibraryDeck } from './use-library'
 
 /** URL dagi `?sahifa=` — odam uchun 1 dan; backendga 0 dan ketadi. */
@@ -339,7 +337,7 @@ function DeckItem({ deck }: { deck: LibraryDeck }) {
         </button>
       </div>
 
-      {/* Kutubxona: katta miniatyura, maʼlumot, toʻrt amal. */}
+      {/* Kutubxona: katta miniatyura, maʼlumot, PPTX/PDF va uch amal. */}
       <article className="hidden h-full flex-col gap-3.5 rounded-lg border border-line bg-surface-raised p-3 pb-4 md:flex">
         <Link to={href} aria-label={deck.topic} className="relative block">
           <DeckThumb template={deck.template} className="aspect-video w-full rounded-md" />
@@ -353,28 +351,10 @@ function DeckItem({ deck }: { deck: LibraryDeck }) {
           <span className="text-caption text-ink-muted">{meta.full(deck)}</span>
           {deck.hand_edited && <HandEditedBadge />}
         </div>
+        <div className="px-1.5">
+          <DownloadButtons files={actions.files} pptx={actions.hasPptx} variant="soft" />
+        </div>
         <div className="flex gap-2 px-1.5">
-          <button
-            type="button"
-            disabled={actions.downloading}
-            onClick={actions.download}
-            className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md bg-brand-soft text-caption text-brand-strong hover:bg-brand-soft/70 disabled:opacity-50"
-          >
-            <Download aria-hidden="true" size={18} strokeWidth={2} />
-            {isPdf(deck) ? t('library.downloadPdf') : t('library.download')}
-          </button>
-          {actions.hasPdf && (
-            <button
-              type="button"
-              aria-label={t('library.downloadPdf')}
-              title={t('library.downloadPdf')}
-              disabled={actions.downloading}
-              onClick={actions.downloadPdf}
-              className={`${iconButton} text-ink disabled:opacity-50`}
-            >
-              <FileDown aria-hidden="true" size={18} strokeWidth={1.75} />
-            </button>
-          )}
           <Link
             to={`${href}/tahrir`}
             aria-label={t('library.edit')}

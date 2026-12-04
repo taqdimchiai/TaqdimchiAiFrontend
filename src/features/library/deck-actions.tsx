@@ -1,19 +1,12 @@
-import {
-  Download,
-  FileDown,
-  FileText,
-  MessagesSquare,
-  Palette,
-  PencilLine,
-  Trash2,
-} from 'lucide-react'
+import { Download, FileDown, MessagesSquare, Palette, PencilLine, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { catalogApi } from '@/api/endpoints'
+import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
 import { useT } from '@/i18n'
 import { isDefence } from '@/lib/labels'
-import { isPdf, useDeckMeta, type useDeckActions } from './use-deck-actions'
+import { useDeckMeta, type DeckFiles, type useDeckActions } from './use-deck-actions'
 import type { LibraryDeck } from './use-library'
 
 /** Shablon rasmi; rasm yoʻq boʻlsa — boʻsh blok, buzilgan rasm belgisi emas. */
@@ -45,6 +38,60 @@ export function HandEditedBadge() {
 
 type Actions = ReturnType<typeof useDeckActions>
 
+/**
+ * PPTX va PDF — yonma-yon, teng (#357). PDF hali yoʻq boʻlsa bosish uni tayyorlatadi va
+ * kelganda oʻzi yuklanadi; shu vaqt tugma "Tayyorlanmoqda…" boʻlib turadi.
+ * `pptx` false — taqdimot faqat PDF boʻlib yaratilgan.
+ */
+export function DownloadButtons({
+  files,
+  pptx = true,
+  variant = 'primary',
+  className = '',
+}: {
+  files: DeckFiles
+  pptx?: boolean
+  variant?: 'primary' | 'soft'
+  /** Tugma balandligi kabi oʻlchamlar. */
+  className?: string
+}) {
+  const t = useT()
+  const busy = files.saving !== null
+  const button = `min-w-0 flex-1 px-3 ${className}`
+  return (
+    <div role="group" aria-label={t('library.download')} className="flex gap-2">
+      {pptx && (
+        <Button
+          variant={variant}
+          className={button}
+          aria-label={t('library.downloadPptx')}
+          disabled={busy}
+          onClick={files.pptx}
+        >
+          <Download aria-hidden="true" size={20} className="shrink-0" />
+          {t('library.pptx')}
+        </Button>
+      )}
+      {files.pdfMaking ? (
+        <Button variant="waiting" className={button} disabled>
+          {t('library.pdfMakingShort')}
+        </Button>
+      ) : (
+        <Button
+          variant={variant}
+          className={button}
+          aria-label={t('library.downloadPdf')}
+          disabled={busy}
+          onClick={files.pdf}
+        >
+          <Download aria-hidden="true" size={20} className="shrink-0" />
+          {t('library.pdf')}
+        </Button>
+      )}
+    </div>
+  )
+}
+
 /** N_Amallar: telefondagi "⋯" menyusi. Oʻchirish — alohida tasdiqlash oynasi. */
 export function DeckActionsSheet({
   deck,
@@ -59,6 +106,7 @@ export function DeckActionsSheet({
 }) {
   const t = useT()
   const meta = useDeckMeta()
+  const { files } = actions
   const row =
     'flex min-h-14 w-full items-center gap-3.5 rounded-md px-3 text-left text-body-strong hover:bg-surface-sunken disabled:opacity-50'
   const free = <span className="text-caption text-ink-muted">{t('library.free')}</span>
@@ -66,32 +114,32 @@ export function DeckActionsSheet({
   return (
     <Sheet open={open} onClose={onClose} title={deck.topic} description={meta.short(deck)}>
       <ul className="flex flex-col">
-        <li>
-          <button
-            type="button"
-            className={`${row} text-ink`}
-            disabled={actions.downloading}
-            onClick={actions.download}
-          >
-            <Download aria-hidden="true" size={22} strokeWidth={1.75} />
-            <span className="flex-1">
-              {t(isPdf(deck) ? 'library.downloadPdf' : 'library.downloadPptx')}
-            </span>
-          </button>
-        </li>
-        {actions.hasPdf && (
+        {actions.hasPptx && (
           <li>
             <button
               type="button"
               className={`${row} text-ink`}
-              disabled={actions.downloading}
-              onClick={actions.downloadPdf}
+              disabled={files.saving !== null}
+              onClick={files.pptx}
             >
-              <FileDown aria-hidden="true" size={22} strokeWidth={1.75} />
-              <span className="flex-1">{t('library.downloadPdf')}</span>
+              <Download aria-hidden="true" size={22} strokeWidth={1.75} />
+              <span className="flex-1">{t('library.downloadPptx')}</span>
             </button>
           </li>
         )}
+        <li>
+          <button
+            type="button"
+            className={`${row} text-ink`}
+            disabled={files.saving !== null || files.pdfMaking}
+            onClick={files.pdf}
+          >
+            <FileDown aria-hidden="true" size={22} strokeWidth={1.75} />
+            <span className="flex-1">
+              {t(files.pdfMaking ? 'library.pdfMaking' : 'library.downloadPdf')}
+            </span>
+          </button>
+        </li>
         <li>
           <Link to={`/taqdimotlar/${deck.id}/tahrir`} className={`${row} text-ink`}>
             <PencilLine aria-hidden="true" size={22} strokeWidth={1.75} />
@@ -106,22 +154,6 @@ export function DeckActionsSheet({
             {free}
           </Link>
         </li>
-        {!isPdf(deck) && !actions.hasPdf && (
-          <li>
-            <button
-              type="button"
-              className={`${row} text-ink`}
-              disabled={actions.pdfPending}
-              onClick={actions.toPdf}
-            >
-              <FileText aria-hidden="true" size={22} strokeWidth={1.75} />
-              <span className="flex-1">
-                {t(actions.pdfMaking ? 'library.pdfMaking' : 'library.pdf')}
-              </span>
-              {free}
-            </button>
-          </li>
-        )}
         {isDefence(deck.purpose) && (
           <li>
             <Link to={`/taqdimotlar/${deck.id}/savollar`} className={`${row} text-ink`}>

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@/api/errors'
 import type { DeckFormat, WebQueued } from '@/api/types'
@@ -53,43 +53,55 @@ export function useDeckMeta() {
 }
 
 /**
- * Yuklab olish (.pptx va bor boʻlsa .pdf), PDF ga oʻgirish va oʻchirish — roʻyxat kartasi, N_Amallar va taqdimot sahifasi uchun
- * bitta mantiq. Xato yoki "oʻzgarish yoʻq" — `feedback` da.
+ * .pptx va .pdf — teng (#357): ikkalasi ham bir bosishda. PDF hali yoʻq boʻlsa bosilganda
+ * buyurtma qilinadi (`POST /library/{id}/pdf`) va kelishi bilan oʻzi yuklanadi; brauzer buni
+ * toʻxtatsa ham tugma endi darhol yuklab beradi. Tayyor ekrani, kutubxona va N_Amallar uchun bitta.
+ * `listed` — kutubxonadagi qator (`formats` bilan); Tayyor ekranida yoʻq.
  */
-export function useDeckActions(deck: LibraryDeck, { onRemoved }: { onRemoved?: () => void } = {}) {
+export function useDeckFiles(deck: { id: string; topic: string }, listed?: LibraryDeck) {
   const t = useT()
-  const pdf = usePdfFile(deck.id, deck)
-  const remove = useRemoveDeck(deck.id)
-  const [downloading, setDownloading] = useState(false)
+  // PDF ni foydalanuvchi soʻragan — kelganda yuklanadi. Render bilan bogʻliq emas, shuning uchun ref.
+  const wanted = useRef(false)
+  const [saving, setSaving] = useState<DeckFormat | null>(null)
   const [problem, setProblem] = useState<unknown>(null)
   const [notice, setNotice] = useState<MessageKey | null>(null)
-  const [confirming, setConfirming] = useState(false)
 
-  const reset = () => {
+  const save = async (format: DeckFormat) => {
     setProblem(null)
     setNotice(null)
-  }
-
-  const download = async (format: DeckFormat) => {
-    reset()
-    setDownloading(true)
+    setSaving(format)
     try {
       await downloadDeck(deck.id, `${deck.topic.slice(0, 80)}.${format}`, format)
     } catch (error) {
       setProblem(error)
     } finally {
-      setDownloading(false)
+      setSaving(null)
     }
   }
 
-  const toPdf = () => {
-    reset()
+  const pdf = usePdfFile(deck.id, listed, () => {
+    if (!wanted.current) return
+    wanted.current = false
+    void save('pdf')
+  })
+
+  const getPdf = () => {
+    if (pdf.ready) return void save('pdf')
+    setProblem(null)
+    setNotice(null)
+    wanted.current = true
     pdf.make(undefined, {
-      // Faqat PDF boʻlib yaratilgan taqdimot — oʻgiradigan narsa yoʻq.
       onSuccess: (queued) => {
-        if (!queued.queued && !queued.deck_id) setNotice('library.pdfSame')
+        if (queued.queued) return
+        wanted.current = false
+        // PDF allaqachon bor — darhol. Faqat PDF boʻlib yaratilganida oʻgiradigan narsa yoʻq.
+        if (queued.deck_id) void save('pdf')
+        else setNotice('library.pdfSame')
       },
-      onError: setProblem,
+      onError: (error) => {
+        wanted.current = false
+        setProblem(error)
+      },
     })
   }
 
@@ -103,6 +115,26 @@ export function useDeckActions(deck: LibraryDeck, { onRemoved }: { onRemoved?: (
         {t(notice ?? (pdf.late ? 'library.pdfLate' : 'library.pdfMakingNote'))}
       </p>
     ) : null
+
+  return {
+    pptx: () => void save('pptx'),
+    pdf: getPdf,
+    /** Qaysi fayl hozir yuklanmoqda — ikkala tugma ham kutadi. */
+    saving,
+    /** PDF buyurtma qilingan, hali kelmagan. */
+    pdfMaking: pdf.pending || pdf.making,
+    feedback,
+  }
+}
+
+export type DeckFiles = ReturnType<typeof useDeckFiles>
+
+/** Yuklab olish (.pptx / .pdf) va oʻchirish — roʻyxat kartasi, N_Amallar va taqdimot sahifasi uchun bitta mantiq. */
+export function useDeckActions(deck: LibraryDeck, { onRemoved }: { onRemoved?: () => void } = {}) {
+  const t = useT()
+  const files = useDeckFiles(deck, deck)
+  const remove = useRemoveDeck(deck.id)
+  const [confirming, setConfirming] = useState(false)
 
   const removeSheet = (
     <ConfirmSheet
@@ -132,20 +164,14 @@ export function useDeckActions(deck: LibraryDeck, { onRemoved }: { onRemoved?: (
   )
 
   return {
-    /** Asosiy fayl: .pptx, faqat PDF boʻlsa — .pdf. */
-    download: () => void download(isPdf(deck) ? 'pdf' : 'pptx'),
-    downloadPdf: () => void download('pdf'),
-    downloading,
-    /** .pptx yonida PDF fayli ham bor. */
-    hasPdf: pdf.ready && !isPdf(deck),
-    toPdf,
-    pdfPending: pdf.pending || pdf.making,
-    pdfMaking: pdf.making,
+    files,
+    /** .pptx bor — faqat PDF boʻlib yaratilganida yoʻq. */
+    hasPptx: !isPdf(deck),
     askRemove: () => {
       remove.reset()
       setConfirming(true)
     },
-    feedback,
+    feedback: files.feedback,
     removeSheet,
   }
 }

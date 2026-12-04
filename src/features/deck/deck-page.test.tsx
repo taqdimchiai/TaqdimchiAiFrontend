@@ -406,7 +406,7 @@ describe('DeckPage', () => {
     })
     renderDeck()
 
-    fireEvent.click(await screen.findByRole('button', { name: uz('deck.download') }))
+    fireEvent.click(await screen.findByRole('button', { name: uz('library.downloadPptx') }))
 
     await waitFor(() => expect(click).toHaveBeenCalled())
     expect(sent('GET', '/library/deck-1/file')).toHaveLength(1)
@@ -452,6 +452,11 @@ describe('DeckPage', () => {
 
   it('offers free changes, a PDF and the committee questions once ready', async () => {
     let formats = ['pptx']
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:pdf'), revokeObjectURL: vi.fn() }),
+    )
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     serve({
       'GET /decks/deck-1': () =>
         json(200, { ...base, purpose: 'himoya_bmi', status: 'done', has_file: true }),
@@ -462,6 +467,11 @@ describe('DeckPage', () => {
         formats = ['pptx', 'pdf']
         return json(200, { queued: false, deck_id: 'deck-1' })
       },
+      'GET /library/deck-1/file': () =>
+        new Response(new Blob(['pdf']), {
+          status: 200,
+          headers: { 'Content-Disposition': "attachment; filename*=UTF-8''Fotosintez.pdf" },
+        }),
     })
     renderDeck()
 
@@ -478,12 +488,14 @@ describe('DeckPage', () => {
     )
     expect(await screen.findByText(uz('feedback.low'))).toBeInTheDocument()
 
-    fireEvent.click(await screen.findByRole('button', { name: uz('deck.toPdf') }))
-    // Telefon paneli va kompyuter roʻyxati — ikkalasi ham yuklab olishga aylanadi.
-    expect(await screen.findAllByRole('button', { name: uz('library.downloadPdf') })).toHaveLength(
-      2,
-    )
+    // PPTX va PDF — yonma-yon, teng (#357).
+    expect(screen.getByRole('button', { name: uz('library.downloadPptx') })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: uz('library.downloadPdf') }))
+    // PDF allaqachon bor ekan — qayta bosmasdan yuklanadi.
+    await waitFor(() => expect(click).toHaveBeenCalled())
     expect(sent('POST', '/library/deck-1/pdf')).toHaveLength(1)
+    expect(sent('GET', '/library/deck-1/file')).toHaveLength(1)
+    click.mockRestore()
   })
 
   it('sends the file into the Telegram chat again (#308)', async () => {
