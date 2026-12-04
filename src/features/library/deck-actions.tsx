@@ -1,12 +1,26 @@
-import { Download, FileDown, MessagesSquare, Palette, PencilLine, Trash2 } from 'lucide-react'
+import {
+  Download,
+  FileDown,
+  FileText,
+  MessagesSquare,
+  Palette,
+  PencilLine,
+  Trash2,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { catalogApi } from '@/api/endpoints'
+import { errorMessage } from '@/api/errors'
 import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
 import { useT } from '@/i18n'
 import { isDefence } from '@/lib/labels'
-import { useDeckMeta, type DeckFiles, type useDeckActions } from './use-deck-actions'
+import {
+  useDeckMeta,
+  useLessonPlanFile,
+  type DeckFiles,
+  type useDeckActions,
+} from './use-deck-actions'
 import type { LibraryDeck } from './use-library'
 
 /** Shablon rasmi; rasm yoʻq boʻlsa — boʻsh blok, buzilgan rasm belgisi emas. */
@@ -37,6 +51,49 @@ export function HandEditedBadge() {
 }
 
 type Actions = ReturnType<typeof useDeckActions>
+
+/**
+ * Dars ishlanmasi (#359) — Tayyor ekrani va taqdimot sahifasida, "Komissiya savollari" kartasi
+ * kabi. `waiting` — ishlanma hali yozilmoqda: karta bor, lekin bosilmaydi.
+ */
+export function LessonPlanCard({
+  deck,
+  waiting = false,
+}: {
+  deck: { id: string; topic: string }
+  waiting?: boolean
+}) {
+  const t = useT()
+  const plan = useLessonPlanFile(deck)
+  return (
+    <div className="flex flex-col gap-1.5">
+      <button
+        type="button"
+        aria-label={t('library.downloadLessonPlan')}
+        aria-busy={waiting || plan.saving}
+        disabled={waiting || plan.saving}
+        onClick={plan.get}
+        className="flex min-h-16 items-center gap-3 rounded-lg border border-line bg-surface-raised py-2.5 pr-3 pl-4 text-left text-ink hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-70"
+      >
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-brand-soft text-brand">
+          <FileText aria-hidden="true" size={20} strokeWidth={1.75} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-body-strong">{t('library.lessonPlan')}</span>
+          <span className="text-caption text-ink-muted">
+            {t(waiting ? 'deck.lessonPlanWriting' : 'deck.lessonPlanHint')}
+          </span>
+        </span>
+        {!waiting && <Download aria-hidden="true" size={18} className="shrink-0 text-ink-muted" />}
+      </button>
+      {plan.problem !== null && (
+        <p role="alert" className="text-caption text-danger">
+          {errorMessage(plan.problem, t)}
+        </p>
+      )}
+    </div>
+  )
+}
 
 /**
  * PPTX va PDF — yonma-yon, teng (#357). PDF hali yoʻq boʻlsa bosish uni tayyorlatadi va
@@ -154,6 +211,7 @@ export function DeckActionsSheet({
             {free}
           </Link>
         </li>
+        {deck.has_lesson_plan && <LessonPlanRow deck={deck} className={`${row} text-ink`} />}
         {isDefence(deck.purpose) && (
           <li>
             <Link to={`/taqdimotlar/${deck.id}/savollar`} className={`${row} text-ink`}>
@@ -178,5 +236,24 @@ export function DeckActionsSheet({
       </ul>
       {actions.feedback && <div className="px-3 pt-2">{actions.feedback}</div>}
     </Sheet>
+  )
+}
+
+/** N_Amallar dagi qator: dars ishlanmasini yuklab olish. */
+function LessonPlanRow({ deck, className }: { deck: LibraryDeck; className: string }) {
+  const t = useT()
+  const plan = useLessonPlanFile(deck)
+  return (
+    <li>
+      <button type="button" className={className} disabled={plan.saving} onClick={plan.get}>
+        <FileText aria-hidden="true" size={22} strokeWidth={1.75} />
+        <span className="flex-1">{t('library.downloadLessonPlan')}</span>
+      </button>
+      {plan.problem !== null && (
+        <p role="alert" className="px-3 text-caption text-danger">
+          {errorMessage(plan.problem, t)}
+        </p>
+      )}
+    </li>
   )
 }

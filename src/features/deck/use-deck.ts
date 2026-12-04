@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef, useState } from 'react'
 import { decksApi } from '@/api/endpoints'
 import { queryKeys } from '@/api/query-keys'
 import type { WebApprove, WebGeneration, WebPlanSlide } from '@/api/types'
+import { isSchoolLesson } from '@/lib/labels'
 
 /**
  * Poll toʻxtaydigan holatlar (api.md "Kuzatiladigan"). `failed` yakuniy emas,
@@ -12,14 +14,46 @@ export const isSettled = (status: string | undefined) => status !== undefined &&
 
 const POLL_MS = 2000
 
-/** `GET /decks/{id}` — 2 s da bir, `SETTLED` gacha. Tab yashirin boʻlsa TanStack oʻzi toʻxtatadi. */
+/**
+ * Dars ishlanmasi taqdimot yetkazilgandan keyin yoziladi (#359): `done` dan keyin ham
+ * `has_lesson_plan` kelguncha shuncha kutiladi. Yozilmasa (xato) — tugma chiqmaydi.
+ */
+export const LESSON_PLAN_WAIT_MS = 120_000
+
+/** Tayyor, maktab darsi, ishlanmasi hali kelmagan. */
+export const awaitsLessonPlan = (deck: WebGeneration) =>
+  deck.status === 'done' && isSchoolLesson(deck.purpose) && !deck.has_lesson_plan
+
+/**
+ * `GET /decks/{id}` — 2 s da bir, `SETTLED` gacha; dars taqdimoti esa ishlanmasi kelguncha
+ * (`LESSON_PLAN_WAIT_MS` dan oshmay). Tab yashirin boʻlsa TanStack oʻzi toʻxtatadi.
+ */
 export function useDeck(deckId: string) {
+  const doneAt = useRef<number | null>(null)
   return useQuery({
     queryKey: queryKeys.decks.detail(deckId),
     queryFn: () => decksApi.get(deckId),
-    refetchInterval: (query) => (isSettled(query.state.data?.status) ? false : POLL_MS),
+    refetchInterval: (query) => {
+      const deck = query.state.data
+      if (!isSettled(deck?.status)) return POLL_MS
+      if (!deck || !awaitsLessonPlan(deck)) return false
+      doneAt.current ??= Date.now()
+      return Date.now() - doneAt.current < LESSON_PLAN_WAIT_MS ? POLL_MS : false
+    },
     staleTime: 0,
   })
+}
+
+/** Ishlanma hali kutilyaptimi — "Yozilmoqda…" koʻrinadi; `LESSON_PLAN_WAIT_MS` dan keyin yoʻqoladi. */
+export function useLessonPlanWaiting(deck: WebGeneration) {
+  const awaiting = awaitsLessonPlan(deck)
+  const [gaveUp, setGaveUp] = useState(false)
+  useEffect(() => {
+    if (!awaiting) return
+    const timer = setTimeout(() => setGaveUp(true), LESSON_PLAN_WAIT_MS)
+    return () => clearTimeout(timer)
+  }, [awaiting])
+  return awaiting && !gaveUp
 }
 
 /**

@@ -55,6 +55,10 @@ export function deckLanguageLabel(language: string, t: TFunction): string {
 /** Himoya janrlari — komissiya savollari faqat shularda (W_Savollar). */
 export const isDefence = (purpose: string) => purpose.startsWith('himoya_')
 
+/** Maktab darsi — taqdimot bilan dars ishlanmasi ham keladi (#347, backend `GRADED`). */
+export const isSchoolLesson = (purpose: string) =>
+  purpose === 'dars_maktab' || purpose === 'ochiq_dars'
+
 /** `progress.step` kaliti → matn; notanish kalit xom chiqmaydi (domain.md). */
 export function stepText(step: string | null | undefined, t: TFunction): string {
   const known: Record<string, MessageKey> = {

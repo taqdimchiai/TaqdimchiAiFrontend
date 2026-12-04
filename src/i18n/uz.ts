@@ -380,6 +380,8 @@ export const uz = {
   'deck.editText': 'Matnni tahrirlash',
   'deck.restyle': 'Boshqa dizaynda chizish',
   'deck.questionsHint': 'Ehtimoliy savollar va qisqa javoblar',
+  'deck.lessonPlanHint': 'Word fayl: dars borishi, javoblar va uy vazifasi',
+  'deck.lessonPlanWriting': 'Yozilmoqda… bir necha soniya',
   'deck.failedTitle': 'Taqdimot tayyorlanmadi',
   'deck.failedKept': 'Fayl yigʻilayotganda nosozlik boʻldi. Reja saqlangan — qayta urinish bepul.',
   'deck.failedPlan':
@@ -413,6 +415,8 @@ export const uz = {
   'library.pdf': 'PDF',
   'library.pptx': 'PPTX',
   'library.questions': 'Komissiya savollari',
+  'library.lessonPlan': 'Dars ishlanmasi',
+  'library.downloadLessonPlan': 'Dars ishlanmasini yuklab olish',
   'library.remove': 'Roʻyxatdan olib tashlash',
   'library.free': 'bepul',
   'library.actions': 'Amallar',

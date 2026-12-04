@@ -131,6 +131,8 @@ export const libraryApi = {
   resend: (deckId: string, format?: DeckFormat) =>
     request<null>(`/library/${id(deckId)}/send`, { method: 'POST', params: { format } }),
   questions: (deckId: string) => request<WebQuestions>(`/library/${id(deckId)}/questions`),
+  /** Dars ishlanmasi — chatga yuborilgan oʻsha .docx (#359); yoʻq boʻlsa 404. */
+  lessonPlan: (deckId: string) => requestFile(`/library/${id(deckId)}/lesson-plan`),
   /** Hali baholanmagan — `null`. */
   feedback: (deckId: string) => request<FeedbackView | null>(`/library/${id(deckId)}/feedback`),
   saveFeedback: (deckId: string, feedback: WebFeedback) =>

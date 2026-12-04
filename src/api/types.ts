@@ -296,6 +296,8 @@ export interface WebGeneration {
   progress: WebJobProgress | null
   error_kind: string | null
   has_file: boolean
+  /** Dars ishlanmasi chatga yetib bordi — `GET /library/{id}/lesson-plan` beradi (#359). `done` dan bir necha soniya keyin. */
+  has_lesson_plan?: boolean
   created_at: string
 }
 
@@ -331,6 +333,8 @@ export interface WebDeck {
   /** `GET /library/{id}/file?format=` beradigan fayllar: `["pptx"]`, `["pptx", "pdf"]` yoki `["pdf"]` (#327). */
   formats: string[]
   hand_edited: boolean
+  /** Dars ishlanmasi bor — `GET /library/{id}/lesson-plan` (#359). */
+  has_lesson_plan?: boolean
   created_at: string
 }
 

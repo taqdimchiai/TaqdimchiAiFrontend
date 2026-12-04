@@ -5,7 +5,7 @@ import type { DeckFormat, WebQueued } from '@/api/types'
 import { ConfirmSheet } from '@/components/confirm-sheet'
 import { useT, type MessageKey } from '@/i18n'
 import { templateName } from '@/lib/catalog'
-import { downloadDeck } from '@/lib/download'
+import { downloadDeck, downloadLessonPlan } from '@/lib/download'
 import { formatDate } from '@/lib/format'
 import { deckLanguageLabel, purposeLabel, slidesLabel } from '@/lib/labels'
 import { usePdfFile, useRemoveDeck, type LibraryDeck } from './use-library'
@@ -128,6 +128,24 @@ export function useDeckFiles(deck: { id: string; topic: string }, listed?: Libra
 }
 
 export type DeckFiles = ReturnType<typeof useDeckFiles>
+
+/** Dars ishlanmasi (.docx, #359) — chatga yuborilgan oʻsha fayl. */
+export function useLessonPlanFile(deck: { id: string; topic: string }) {
+  const [saving, setSaving] = useState(false)
+  const [problem, setProblem] = useState<unknown>(null)
+  const get = async () => {
+    setProblem(null)
+    setSaving(true)
+    try {
+      await downloadLessonPlan(deck.id, `${deck.topic.slice(0, 80)}.docx`)
+    } catch (error) {
+      setProblem(error)
+    } finally {
+      setSaving(false)
+    }
+  }
+  return { get: () => void get(), saving, problem }
+}
 
 /** Yuklab olish (.pptx / .pdf) va oʻchirish — roʻyxat kartasi, N_Amallar va taqdimot sahifasi uchun bitta mantiq. */
 export function useDeckActions(deck: LibraryDeck, { onRemoved }: { onRemoved?: () => void } = {}) {

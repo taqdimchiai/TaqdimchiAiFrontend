@@ -1,3 +1,4 @@
+import type { DownloadedFile } from '@/api/client'
 import { libraryApi } from '@/api/endpoints'
 import type { DeckFormat } from '@/api/types'
 
@@ -11,7 +12,15 @@ export async function downloadDeck(
   fallbackName: string,
   format?: DeckFormat,
 ): Promise<void> {
-  const { blob, filename } = await libraryApi.file(deckId, format)
+  save(await libraryApi.file(deckId, format), fallbackName)
+}
+
+/** Dars ishlanmasi (.docx, #359) — taqdimot fayli kabi `fetch` → `blob`. */
+export async function downloadLessonPlan(deckId: string, fallbackName: string): Promise<void> {
+  save(await libraryApi.lessonPlan(deckId), fallbackName)
+}
+
+function save({ blob, filename }: DownloadedFile, fallbackName: string) {
   const url = URL.createObjectURL(blob)
   try {
     const link = document.createElement('a')

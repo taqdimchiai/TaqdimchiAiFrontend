@@ -7,7 +7,13 @@ import { PageSkeleton } from '@/components/page-skeleton'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/i18n'
 import { isDefence } from '@/lib/labels'
-import { DeckActionsSheet, DeckThumb, DownloadButtons, HandEditedBadge } from './deck-actions'
+import {
+  DeckActionsSheet,
+  DeckThumb,
+  DownloadButtons,
+  HandEditedBadge,
+  LessonPlanCard,
+} from './deck-actions'
 import { useDeckActions, useDeckMeta } from './use-deck-actions'
 import { useLibraryDeck, type LibraryDeck } from './use-library'
 
@@ -110,6 +116,8 @@ function DeckDetail({ deck }: { deck: LibraryDeck }) {
         </Tile>
       </div>
       <p className="-mt-1 text-center text-caption text-ink-muted">{t('library.freeNote')}</p>
+
+      {deck.has_lesson_plan && <LessonPlanCard deck={deck} />}
 
       {isDefence(deck.purpose) && (
         <Link

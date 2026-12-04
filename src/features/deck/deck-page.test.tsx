@@ -415,6 +415,56 @@ describe('DeckPage', () => {
     click.mockRestore()
   })
 
+  it('waits for a lesson plan after the deck and downloads the file the chat got', async () => {
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:docx'), revokeObjectURL: vi.fn() }),
+    )
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    let written = false
+    const lesson = { ...base, purpose: 'dars_maktab', status: 'done', has_file: true }
+    serve({
+      // Ishlanma taqdimotdan keyin yoziladi (#359): avval yoʻq, keyingi soʻrovda bor.
+      'GET /decks/deck-1': () => {
+        const answer = json(200, { ...lesson, has_lesson_plan: written })
+        written = true
+        return answer
+      },
+      'GET /library/deck-1/feedback': () => json(200, null),
+      'GET /library/deck-1/lesson-plan': () =>
+        new Response(new Blob(['docx']), {
+          status: 200,
+          headers: { 'Content-Disposition': "attachment; filename*=UTF-8''Fotosintez.docx" },
+        }),
+    })
+    renderDeck()
+
+    const card = await screen.findByRole('button', { name: uz('library.downloadLessonPlan') })
+    expect(card).toBeDisabled()
+    expect(screen.getByText(uz('deck.lessonPlanWriting'))).toBeInTheDocument()
+
+    await waitFor(() => expect(card).toBeEnabled(), { timeout: 4000 })
+    expect(screen.getByText(uz('deck.lessonPlanHint'))).toBeInTheDocument()
+    fireEvent.click(card)
+
+    await waitFor(() => expect(click).toHaveBeenCalled())
+    expect(sent('GET', '/library/deck-1/lesson-plan')).toHaveLength(1)
+    click.mockRestore()
+  })
+
+  it('offers no lesson plan outside a school lesson', async () => {
+    serve({
+      'GET /decks/deck-1': () => json(200, { ...base, status: 'done', has_file: true }),
+      'GET /library/deck-1/feedback': () => json(200, null),
+    })
+    renderDeck()
+
+    expect(await screen.findByText(uz('deck.readyTitle'))).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: uz('library.downloadLessonPlan') }),
+    ).not.toBeInTheDocument()
+  })
+
   it('shows the slide being written on a progress bar and asks before stopping', async () => {
     serve({
       'GET /decks/deck-1': () =>

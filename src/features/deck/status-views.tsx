@@ -9,13 +9,13 @@ import { FlowSteps } from '@/components/flow-steps'
 import { SlidesMotif } from '@/components/slides-motif'
 import { Button } from '@/components/ui/button'
 import { FROM_DOCUMENT } from '@/features/create/use-create'
-import { DeckThumb, DownloadButtons } from '@/features/library/deck-actions'
+import { DeckThumb, DownloadButtons, LessonPlanCard } from '@/features/library/deck-actions'
 import { useDeckFiles } from '@/features/library/use-deck-actions'
 import { useResend } from '@/features/library/use-library'
 import { useT, type MessageKey } from '@/i18n'
 import { formatSom } from '@/lib/format'
 import { isDefence, isPurpose, progressText, purposeLabel, slidesLabel } from '@/lib/labels'
-import { useCancel, useRetry } from './use-deck'
+import { useCancel, useLessonPlanWaiting, useRetry } from './use-deck'
 
 interface Phase {
   label: MessageKey
@@ -221,6 +221,7 @@ export function ReadyView({ deck, me }: { deck: WebGeneration; me: WebMe | undef
   const t = useT()
   const files = useDeckFiles(deck)
   const resend = useResend(deck.id)
+  const lessonPlanWaiting = useLessonPlanWaiting(deck)
   const slides = slidesLabel({ count: deck.slide_count, max: deck.slide_max }, t)
   const library = `/taqdimotlar/${deck.id}`
   const free =
@@ -294,6 +295,10 @@ export function ReadyView({ deck, me }: { deck: WebGeneration; me: WebMe | undef
               </Link>
             </div>
           </section>
+
+          {(deck.has_lesson_plan || lessonPlanWaiting) && (
+            <LessonPlanCard deck={deck} waiting={!deck.has_lesson_plan} />
+          )}
 
           {isDefence(deck.purpose) && (
             <Link

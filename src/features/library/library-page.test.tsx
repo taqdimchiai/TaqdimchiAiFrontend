@@ -348,6 +348,36 @@ describe('LibraryDeckPage', () => {
     )
   })
 
+  it('downloads a lesson’s plan, the file the chat got (#359)', async () => {
+    serve({
+      'GET /library/deck-1': () =>
+        json(200, { ...deck, purpose: 'ochiq_dars', has_lesson_plan: true }),
+      'GET /library/deck-1/lesson-plan': () => new Response(new Blob(['docx']), { status: 200 }),
+    })
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:docx'), revokeObjectURL: vi.fn() }),
+    )
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    renderAt('/taqdimotlar/deck-1')
+    fireEvent.click(await screen.findByRole('button', { name: uz('library.downloadLessonPlan') }))
+    await waitFor(() => expect(click).toHaveBeenCalled())
+    expect(sent('GET', '/library/deck-1/lesson-plan')).toHaveLength(1)
+    click.mockRestore()
+  })
+
+  it('offers no lesson plan to a lesson that has none', async () => {
+    serve({
+      'GET /library/deck-1': () =>
+        json(200, { ...deck, purpose: 'ochiq_dars', has_lesson_plan: false }),
+    })
+    renderAt('/taqdimotlar/deck-1')
+    expect(await screen.findByRole('button', { name: uz('library.downloadPdf') })).toBeVisible()
+    expect(
+      screen.queryByRole('button', { name: uz('library.downloadLessonPlan') }),
+    ).not.toBeInTheDocument()
+  })
+
   it('says a missing deck is missing', async () => {
     serve({ 'GET /library/deck-1': () => json(404, { detail: 'not_found' }) })
     renderAt('/taqdimotlar/deck-1')
