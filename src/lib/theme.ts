@@ -12,7 +12,7 @@ const THEME_KEY = 'taqdimchi.theme'
 const DEFAULT_THEME: Theme = 'light'
 
 /** Brauzer paneli rangi — `surface` tokeni (tokens.css). */
-const BAR_COLOR = { light: '#F5F3EE', dark: '#0E0E13' } as const
+const BAR_COLOR = { light: '#F3F6FD', dark: '#0B1030' } as const
 
 const isTheme = (value: unknown): value is Theme => THEMES.includes(value as Theme)
 

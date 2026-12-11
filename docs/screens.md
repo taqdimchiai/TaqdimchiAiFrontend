@@ -3,7 +3,9 @@
 Manba: Design kanvas **"Taqdimchi — veb-ilova dizayni"** —
 https://claude.ai/artifact/TFG57YW5wPibCW5wVdNab4. Artboard fayli
 `project/<Nom>.dc.html`, roʻyxati `project/canvas.json` (`boards`); oʻqish — `design-screen` skili.
-Oxirgi solishtirish: 2026-11-29, 51 artboard (Trello #322).
+Oxirgi solishtirish: 2026-12-11, 53 artboard — "Toza osmon" ranglari (koʻkimtir neytrallar,
+qora oʻrnida siyoh-koʻk) tokenlarga va ekranlarga oʻtkazildi. Yangi ikkitasi — `M_Tayyor_Dars` va
+`T_M_Tayyor_Dars` (dars taqdimoti tayyor: «Dars ishlanmasi» kartasi, #359) — `/taqdimot/:id` tayyor holati.
 
 ## Kanvas sahifalari
 

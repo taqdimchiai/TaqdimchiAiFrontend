@@ -121,7 +121,7 @@ export function TemplateGallery({
                 onClick={() => setTab(category.key)}
                 className={`min-h-11 shrink-0 rounded-pill border px-4 text-caption ${
                   on
-                    ? 'border-ink bg-ink text-surface'
+                    ? 'border-brand bg-brand-soft text-brand-strong dark:text-ink'
                     : 'border-line bg-surface-raised text-ink hover:bg-surface-sunken'
                 }`}
               >

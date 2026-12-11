@@ -17,19 +17,23 @@ Telefon sheet'lari (`… (sheet)`) — kompyuterda modal dialog.
 
 | Token                | Light             | Dark              | Qachon                                              |
 | -------------------- | ----------------- | ----------------- | --------------------------------------------------- |
-| `surface`            | #F5F3EE           | #0E0E13           | sahifa foni                                         |
-| `surface-raised`     | #FFFFFF           | #22222D           | karta, modal, input                                 |
-| `surface-sunken`     | #E9E6DF           | #08080B           | ikkinchi darajali blok                              |
-| `line`               | #DDD9CF           | #3A3A48           | chegara, ajratgich                                  |
-| `line-strong`        | #8A857B           | #7A798A           | input, select, tanlanmagan variant chegarasi (≥3:1) |
-| `ink` / `ink-muted`  | #14141B / #5C5A55 | #F5F3EE / #A9A8B3 | matn                                                |
-| `brand`              | #2447F5           | #6F86FF           | primary tugma, faol holat                           |
+| `surface`            | #F3F6FD           | #0B1030           | sahifa foni                                         |
+| `surface-raised`     | #FFFFFF           | #151C45           | karta, modal, input                                 |
+| `surface-sunken`     | #E6ECFA           | #070B24           | ikkinchi darajali blok                              |
+| `line`               | #D3DCF2           | #2B3566           | chegara, ajratgich                                  |
+| `line-strong`        | #7A86B3           | #7A86B3           | input, select, tanlanmagan variant chegarasi (≥3:1) |
+| `ink` / `ink-muted`  | #101A45 / #4B5683 | #F1F4FF / #A9B3DA | matn                                                |
+| `brand`              | #2447F5           | #7D93FF           | primary tugma, faol holat, avatar                   |
 | `brand-strong`       | #1733C4           | #AFC0FF           | brend rangidagi **matn**, havola                    |
-| `brand-soft`         | #DDE3FE           | #263070           | badge, tanlangan qator                              |
-| `on-brand`           | #FFFFFF           | #0B0F2A           | brand fonidagi matn                                 |
+| `brand-soft`         | #DDE3FE           | #263070           | badge, tanlangan chip/sahifa, narx paneli, kirish   |
+| `on-brand`           | #FFFFFF           | #0B1030           | brand fonidagi matn                                 |
 | `spark`              | #FFB224           | #FFB224           | AI uchqun — faqat kichik belgi, matn emas           |
 | `success` / `danger` | #1E7B4F / #C4331B | #5CD69A / #FF8A73 | faqat holat                                         |
 
+- Ranglar — "Toza osmon" yoʻnalishi (2026-12): neytrallar koʻkimtir, qora yoʻq. Ikkinchi
+  faol rang `ink` emas: avatar — `brand`, tanlangan chip va sahifa raqami — `brand-soft` fon,
+  `brand-strong` matn, `brand` chegara (darkʼda matn `ink`). `bg-ink` — faqat toast.
+- `success` matni `surface-sunken` ustida 4.43:1 — badge'ni `surface-raised` yoki `surface` ustiga qoʻy.
 - Mavzu: standart — **kunduzgi**; tungi va "tizim" — Profildan (`lib/theme.ts`).
 - Radius: `sm` 8, `md` 14 (tugma, input), `lg` 28 (karta), `pill` 999 (badge, CTA).
 - Oraliq 4px shkalasi; mobil gutter 16px.

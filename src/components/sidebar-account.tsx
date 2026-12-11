@@ -52,7 +52,7 @@ export function SidebarAccount() {
       <div className="flex items-center gap-2.5 px-2 py-1">
         <span
           aria-hidden="true"
-          className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-ink font-bold text-surface"
+          className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-brand font-bold text-on-brand"
         >
           {initialOf(name)}
         </span>

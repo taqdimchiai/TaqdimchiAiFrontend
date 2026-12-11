@@ -213,7 +213,7 @@ function GenreChips({
   const chip = (pressed: boolean) =>
     `min-h-11 shrink-0 rounded-pill border px-4 text-caption ${
       pressed
-        ? 'border-ink bg-ink text-surface'
+        ? 'border-brand bg-brand-soft text-brand-strong dark:text-ink'
         : 'border-line bg-surface-raised text-ink hover:bg-surface-sunken'
     }`
 
@@ -414,7 +414,7 @@ function Pager({
             type="button"
             aria-current={index === page ? 'page' : undefined}
             onClick={() => onPick(index)}
-            className={`${box} ${index === page ? 'border-ink bg-ink text-surface' : idle}`}
+            className={`${box} ${index === page ? 'border-brand bg-brand-soft text-brand-strong dark:text-ink' : idle}`}
           >
             {index + 1}
           </button>
