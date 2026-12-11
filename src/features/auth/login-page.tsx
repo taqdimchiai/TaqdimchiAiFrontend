@@ -25,7 +25,7 @@ const LoginQr = lazy(() => import('./login-qr'))
 
 /**
  * 0-ekran: Telegram orqali kirish (artboardlar `Kirish`, `M_Kirish`).
- * Telefon — qorongʻi yuqori qism va pastdan karta; `md`+ — ikki ustun.
+ * Telefon — brand-soft yuqori qism va pastdan karta; `md`+ — ikki ustun.
  */
 export function LoginPage() {
   const t = useT()
@@ -37,19 +37,17 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-ink md:flex-row md:bg-surface dark:bg-surface-sunken md:dark:bg-surface">
+    <div className="flex min-h-dvh flex-col bg-brand-soft md:flex-row md:bg-surface">
       <section
         aria-label={t('app.name')}
-        className="flex flex-col gap-6 bg-ink px-6 pt-7 pb-8 text-surface md:flex-1 dark:bg-surface-sunken dark:text-ink md:justify-between md:gap-12 md:p-16"
+        className="flex flex-col gap-6 bg-brand-soft px-6 pt-7 pb-8 text-ink md:flex-1 md:justify-between md:gap-12 md:p-16"
       >
-        <Logo mono className="h-7 w-auto self-start md:h-8" />
+        <Logo className="h-7 w-auto self-start md:h-8" />
         <SlidesMotif spark className="w-full max-w-85 md:order-last md:max-w-120" />
         <div className="flex max-w-130 flex-col gap-2 md:gap-5">
           <h1 className="text-h2 md:text-display">{t('login.heroTitle')}</h1>
-          <p className="text-body text-surface/70 dark:text-ink-muted md:hidden">
-            {t('login.heroLeadShort')}
-          </p>
-          <p className="hidden text-h3 font-normal text-surface/70 dark:text-ink-muted md:block">
+          <p className="text-body text-ink-muted md:hidden">{t('login.heroLeadShort')}</p>
+          <p className="hidden text-h3 font-normal text-ink-muted md:block">
             {t('login.heroLead')}
           </p>
           <ul className="hidden flex-col gap-3 md:flex">

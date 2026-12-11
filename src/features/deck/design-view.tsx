@@ -134,7 +134,7 @@ export function DesignView({
           pickerClass="md:col-start-2 md:row-start-1 md:row-span-2"
         />
 
-        <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col gap-2 border-t border-line bg-surface-raised px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:col-start-2 md:row-start-3 md:gap-3 md:rounded-lg md:border-0 md:bg-ink md:p-5 md:text-surface dark:md:bg-surface-sunken dark:md:text-ink">
+        <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col gap-2 border-t border-line bg-surface-raised px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:col-start-2 md:row-start-3 md:gap-3 md:rounded-lg md:border-0 md:bg-brand-soft md:p-5">
           <div className="flex justify-between gap-2 px-1 text-caption text-ink-muted md:hidden">
             <span>{phoneSummary}</span>
             <span className="shrink-0 font-bold text-ink">
@@ -142,16 +142,14 @@ export function DesignView({
             </span>
           </div>
           <div className="hidden items-baseline justify-between gap-3 md:flex">
-            <span className="flex flex-col text-caption text-surface/70 dark:text-ink-muted">
+            <span className="flex flex-col text-caption text-ink-muted">
               <span>
                 {purposeLabel(deck.purpose, t)} · {slides} · {deckLanguageLabel(deck.language, t)}
               </span>
               <span>{deskSummary}</span>
             </span>
             <span className="flex shrink-0 flex-col items-end">
-              <span className="text-caption text-surface/70 dark:text-ink-muted">
-                {t('deck.total')}
-              </span>
+              <span className="text-caption text-ink-muted">{t('deck.total')}</span>
               <span className="text-h3">{total}</span>
             </span>
           </div>
@@ -165,7 +163,7 @@ export function DesignView({
             {t('deck.make')}
             <span className="md:hidden">{` · ${templateName(template)}`}</span>
           </Button>
-          <p className="text-center text-caption text-ink-muted md:text-surface/70 dark:md:text-ink-muted">
+          <p className="text-center text-caption text-ink-muted">
             {aiImages
               ? t('deck.aiPriceNote')
               : t('deck.payNote', { balance: formatSom(wallet, t) })}

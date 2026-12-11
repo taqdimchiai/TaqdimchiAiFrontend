@@ -57,7 +57,7 @@ function Profile({ me }: { me: WebMe }) {
       <div className="flex items-center gap-3 px-1 md:gap-4 md:px-0">
         <span
           aria-hidden="true"
-          className="flex size-13 shrink-0 items-center justify-center rounded-pill bg-ink text-h3 text-surface md:size-16 md:text-h2"
+          className="flex size-13 shrink-0 items-center justify-center rounded-pill bg-brand text-h3 text-on-brand md:size-16 md:text-h2"
         >
           {initialOf(name)}
         </span>

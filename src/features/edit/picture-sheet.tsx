@@ -223,11 +223,11 @@ function PictureForm({
           onChange={(event) => setQuery(event.target.value)}
           className="h-13 min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-4 text-body text-ink"
         />
-        {/* Kompyuterda toʻq tugma va toʻliq yozuv (D_W_Rasm), telefonda qisqasi. */}
+        {/* Kompyuterda brend tugma va toʻliq yozuv (D_W_Rasm), telefonda qisqasi. */}
         <Button
           type="submit"
           variant="secondary"
-          className="h-13 md:border-transparent md:bg-ink md:px-6 md:text-surface md:hover:bg-ink/85"
+          className="h-13 md:border-transparent md:bg-brand md:px-6 md:text-on-brand md:hover:bg-brand-strong"
           disabled={busy}
         >
           <span className="md:hidden">{t('edit.pictureAnother')}</span>

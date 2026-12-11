@@ -4,19 +4,20 @@
  * (`bg-surface`, `text-ink-muted`, `rounded-lg` …); dark — pastda qayta yoziladi.
  * Standart palitra (`blue-500` …) oʻchirilgan: rang faqat tokendan.
  * Mavzu: `<html data-theme>` boʻlmasa — kunduzgi; `system` — `prefers-color-scheme`.
+ * Ranglar — "Toza osmon" yoʻnalishi (2026-12): koʻkimtir neytrallar, qora oʻrnida toʻq siyoh-koʻk.
  */
 @theme {
   --color-*: initial;
   --color-transparent: transparent;
   --color-current: currentColor;
-  --color-surface: #f5f3ee;
+  --color-surface: #f3f6fd;
   --color-surface-raised: #ffffff;
-  --color-surface-sunken: #e9e6df;
-  --color-line: #ddd9cf;
+  --color-surface-sunken: #e6ecfa;
+  --color-line: #d3dcf2;
   /* Input va tanlov chegarasi: oq/surface fonda ≥3:1 (WCAG 1.4.11). Ajratgichlar — `line`. */
-  --color-line-strong: #8a857b;
-  --color-ink: #14141b;
-  --color-ink-muted: #5c5a55;
+  --color-line-strong: #7a86b3;
+  --color-ink: #101a45;
+  --color-ink-muted: #4b5683;
   --color-brand: #2447f5;
   --color-brand-strong: #1733c4;
   --color-brand-soft: #dde3fe;
@@ -26,7 +27,7 @@
   --color-danger: #c4331b;
 
   --shadow-*: initial;
-  --shadow-card: 0 12px 32px -12px rgb(20 20 27 / 0.18), 0 2px 6px rgb(20 20 27 / 0.06);
+  --shadow-card: 0 12px 32px -12px rgb(16 26 69 / 0.18), 0 2px 6px rgb(16 26 69 / 0.06);
 
   --font-sans: 'Onest', ui-sans-serif, system-ui, sans-serif;
 
@@ -71,21 +72,21 @@
 }
 
 /* Ikki selektor bir xil qiymatni oladi: qoʻlda tanlangan dark va tizim darki.
-   Karta/fon va chiziqlar oldingisidan yorqinroq (2026-12, #356): telefonda bloklar
-   bir qora massaga qoʻshilib ketardi. `line-strong` kartada ≥3:1. */
+   Karta fon bilan ajralib turadi (#356): telefonda bloklar bir massaga qoʻshilib ketmasin.
+   `line-strong` kartada ≥3:1 (#7a86b3 / #151c45 = 4.6). */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-surface: #0e0e13;
-  --color-surface-raised: #22222d;
-  --color-surface-sunken: #08080b;
-  --color-line: #3a3a48;
-  --color-line-strong: #7a798a;
-  --color-ink: #f5f3ee;
-  --color-ink-muted: #a9a8b3;
-  --color-brand: #6f86ff;
+  --color-surface: #0b1030;
+  --color-surface-raised: #151c45;
+  --color-surface-sunken: #070b24;
+  --color-line: #2b3566;
+  --color-line-strong: #7a86b3;
+  --color-ink: #f1f4ff;
+  --color-ink-muted: #a9b3da;
+  --color-brand: #7d93ff;
   --color-brand-strong: #afc0ff;
   --color-brand-soft: #263070;
-  --color-on-brand: #0b0f2a;
+  --color-on-brand: #0b1030;
   --color-success: #5cd69a;
   --color-danger: #ff8a73;
   --shadow-card: 0 12px 32px -12px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
@@ -94,17 +95,17 @@
 @media (prefers-color-scheme: dark) {
   :root[data-theme='system'] {
     color-scheme: dark;
-    --color-surface: #0e0e13;
-    --color-surface-raised: #22222d;
-    --color-surface-sunken: #08080b;
-    --color-line: #3a3a48;
-    --color-line-strong: #7a798a;
-    --color-ink: #f5f3ee;
-    --color-ink-muted: #a9a8b3;
-    --color-brand: #6f86ff;
+    --color-surface: #0b1030;
+    --color-surface-raised: #151c45;
+    --color-surface-sunken: #070b24;
+    --color-line: #2b3566;
+    --color-line-strong: #7a86b3;
+    --color-ink: #f1f4ff;
+    --color-ink-muted: #a9b3da;
+    --color-brand: #7d93ff;
     --color-brand-strong: #afc0ff;
     --color-brand-soft: #263070;
-    --color-on-brand: #0b0f2a;
+    --color-on-brand: #0b1030;
     --color-success: #5cd69a;
     --color-danger: #ff8a73;
     --shadow-card: 0 12px 32px -12px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
