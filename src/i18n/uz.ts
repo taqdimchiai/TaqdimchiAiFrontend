@@ -69,6 +69,7 @@ export const uz = {
     'Kompyuterdamisiz? Telefon kamerasi bilan skanerlang — bot telefoningizda ochiladi.',
   'login.galleryLead': 'Kirmasdan ham',
   'login.galleryLink': 'dizaynlar galereyasini koʻring',
+  'login.about': 'AI bilan taqdimot tayyorlash haqida batafsil',
 
   'gallery.title': 'Dizaynlar galereyasi',
   'gallery.lead':
@@ -127,6 +128,7 @@ export const uz = {
   'theme.dark': 'Tungi',
   'profile.logout': 'Chiqish',
   'profile.support': 'Yordam',
+  'profile.about': 'Taqdimchi haqida',
   'profile.history': 'Hisob tarixi',
   'profile.invite': 'Doʻstlarni taklif qilish',
   'profile.inviteBonus': '+{bonus}',

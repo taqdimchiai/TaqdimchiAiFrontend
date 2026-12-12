@@ -1,0 +1,9 @@
+# app.taqdimchi.uz — kirishdan keyingi ilova; qidiruvda faqat ochiq sahifalar.
+# Xizmat haqidagi sahifalar landingda: https://taqdimchi.uz/
+User-agent: *
+Allow: /$
+Allow: /kirish
+Allow: /dizaynlar
+Disallow: /
+
+Sitemap: https://taqdimchi.uz/sitemap.xml

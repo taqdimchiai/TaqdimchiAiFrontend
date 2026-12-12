@@ -5,9 +5,10 @@ import { errorMessage } from '@/api/errors'
 import { Logo } from '@/components/logo'
 import { SlidesMotif } from '@/components/slides-motif'
 import { Button } from '@/components/ui/button'
-import { useT, type MessageKey } from '@/i18n'
+import { useLanguage, useT, type MessageKey } from '@/i18n'
 import { useSupport } from '@/lib/catalog'
 import { safeExternalUrl } from '@/lib/external-url'
+import { landingUrl } from '@/lib/landing'
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/media'
 import { RETURN_PARAM, safeReturnPath } from './return-path'
 import { clearPendingLogin, savePendingLogin, useLoginPoll, useLoginStart } from './use-login'
@@ -31,6 +32,7 @@ export function LoginPage() {
   const t = useT()
   const [params] = useSearchParams()
   const status = useSessionStatus()
+  const { language } = useLanguage()
 
   if (status === 'signed-in') {
     return <Navigate to={safeReturnPath(params.get(RETURN_PARAM))} replace />
@@ -83,6 +85,12 @@ export function LoginPage() {
             </Link>
           </p>
         </div>
+        <a
+          href={landingUrl(language)}
+          className="mt-4 inline-flex min-h-11 items-center justify-center text-caption text-ink-muted underline underline-offset-2 hover:text-ink md:mt-6"
+        >
+          {t('login.about')}
+        </a>
       </section>
     </div>
   )

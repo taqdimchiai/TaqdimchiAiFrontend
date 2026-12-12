@@ -64,6 +64,7 @@ export const ru = {
   'login.qrText': 'Вы за компьютером? Отсканируйте камерой телефона — бот откроется в телефоне.',
   'login.galleryLead': 'Без входа можно',
   'login.galleryLink': 'посмотреть галерею дизайнов',
+  'login.about': 'Подробнее о создании презентаций с ИИ',
 
   'gallery.title': 'Галерея дизайнов',
   'gallery.lead':
@@ -121,6 +122,7 @@ export const ru = {
   'theme.dark': 'Тёмная',
   'profile.logout': 'Выйти',
   'profile.support': 'Помощь',
+  'profile.about': 'О Taqdimchi',
   'profile.history': 'История счёта',
   'profile.invite': 'Пригласить друзей',
   'profile.inviteBonus': '+{bonus}',

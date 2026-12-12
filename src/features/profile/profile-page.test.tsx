@@ -187,6 +187,10 @@ describe('ProfilePage', () => {
     const help = await screen.findByRole('link', { name: /Yordam/ })
     expect(help).toHaveAttribute('href', 'https://t.me/taqdimchi_admin')
     expect(help).toHaveTextContent('@taqdimchi_admin')
+    expect(screen.getByRole('link', { name: /Taqdimchi haqida/ })).toHaveAttribute(
+      'href',
+      'https://taqdimchi.uz/',
+    )
   })
 
   it('hides the support row for a missing or unsafe contact', async () => {

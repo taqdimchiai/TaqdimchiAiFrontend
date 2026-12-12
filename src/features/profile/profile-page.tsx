@@ -1,4 +1,4 @@
-import { Check, ChevronRight, LogOut, Wallet } from 'lucide-react'
+import { Check, ChevronRight, ExternalLink, LogOut, Wallet } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { errorMessage } from '@/api/errors'
@@ -10,6 +10,7 @@ import { useLogout } from '@/features/auth/use-logout'
 import { LANGUAGE_NAMES, useLanguage, useT, type MessageKey } from '@/i18n'
 import { useSupport } from '@/lib/catalog'
 import { formatSom } from '@/lib/format'
+import { landingUrl } from '@/lib/landing'
 import { ROLE_CHOICES } from '@/lib/roles'
 import { getTheme, setTheme, THEMES, type Theme } from '@/lib/theme'
 import {
@@ -307,6 +308,18 @@ function Settings({ balance }: { balance: string }) {
           </span>
         </a>
       )}
+      <a
+        href={landingUrl(language)}
+        target="_blank"
+        rel="noopener"
+        className={`${row} hover:bg-surface-sunken`}
+      >
+        <span className="text-body-strong">{t('profile.about')}</span>
+        <span className="flex items-center gap-3 text-body text-ink-muted">
+          {new URL(landingUrl(language)).host}
+          <ExternalLink aria-hidden="true" size={18} className="shrink-0" />
+        </span>
+      </a>
       <button
         type="button"
         disabled={logout.isPending}

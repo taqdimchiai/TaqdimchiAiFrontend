@@ -189,6 +189,10 @@ describe('LoginPage', () => {
       'href',
       '/dizaynlar',
     )
+    expect(screen.getByRole('link', { name: uz('login.about') })).toHaveAttribute(
+      'href',
+      'https://taqdimchi.uz/',
+    )
   })
 
   it('resumes a login confirmed in the bot after the tab was reloaded', async () => {
