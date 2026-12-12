@@ -187,7 +187,10 @@ export interface GalleryCategory {
 export interface WebGallery {
   purpose: string
   categories: GalleryCategory[]
+  /** Bitta keng rasm — uchta slayd yonma-yon. */
   pictures: Record<string, string>
+  /** Namuna taqdimot slaydma-slayd (titul birinchi); eski backendda yoʻq. */
+  pages?: Record<string, string[]>
 }
 
 export interface WebFeedbackReasons {
