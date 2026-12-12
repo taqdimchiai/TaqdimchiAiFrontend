@@ -73,7 +73,9 @@ export const uz = {
   'gallery.title': 'Dizaynlar galereyasi',
   'gallery.lead':
     'Taqdimotingiz shu dizaynlardan birida chiziladi. Dizayn reja tayyor boʻlgach tanlanadi — keyin ham bepul almashtirasiz.',
-  'gallery.note': 'Namuna slayd. Taqdimotingiz shu uslubda chiziladi.',
+  'gallery.note': 'Namuna taqdimot — slaydlarni suring. Taqdimotingiz shu uslubda chiziladi.',
+  'gallery.prev': 'Oldingi slayd',
+  'gallery.next': 'Keyingi slayd',
   'gallery.signIn': 'Kirish',
   'gallery.create': 'Taqdimot yaratish',
 
@@ -314,7 +316,7 @@ export const uz = {
   'deck.cancelConfirm': 'Ha, bekor qilish',
   'deck.keep': 'Davom etish',
   'deck.designTitle': 'Dizayn',
-  'deck.designNote': 'Rasmda — titul slaydi. Qolgan slaydlar ham shu uslubda chiziladi.',
+  'deck.designNote': 'Namuna taqdimotning slaydlari. Sizniki ham shu uslubda chiziladi.',
   'deck.designPick': 'Dizaynni tanlang',
   'deck.chosen': 'Tanlandi',
   'deck.total': 'Jami',

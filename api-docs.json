@@ -1318,6 +1318,53 @@
         }
       }
     },
+    "/api/v1/library/{deck_id}/lesson-plan": {
+      "get": {
+        "tags": [
+          "web-library"
+        ],
+        "summary": "Download Lesson Plan",
+        "description": "A school lesson's plan, the `.docx` that reached the chat (`WebDeck.has_lesson_plan`).\n\n404 for a deck without one: another genre, a plan that failed, or a deck\nfrom before the file was kept.",
+        "operationId": "download_lesson_plan_api_v1_library__deck_id__lesson_plan_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/library/{deck_id}/questions": {
       "get": {
         "tags": [
@@ -1570,6 +1617,65 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WebQueued"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/{deck_id}/text/check": {
+      "post": {
+        "tags": [
+          "web-library"
+        ],
+        "summary": "Check Text",
+        "description": "What `PUT /text` with this body would do to the layout — nothing is saved.\n\nEach corrected slide that would be split onto more slides, set smaller,\nor still run past its slide comes back in `warnings`; the save itself is\nnever refused for it. A line the plan cannot hold is the same 422 the\nsave answers (`detail.path`).",
+        "operationId": "check_text_api_v1_library__deck_id__text_check_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deck_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Deck Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeckEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeckTextCheck"
                 }
               }
             }
@@ -2120,6 +2226,20 @@
         "title": "DeckMeta",
         "description": "The title-page facts. Every field optional: a referat needs none of them.\n\nWhich of them a user is asked for depends on who they are\n(`core.domain.purpose.profile_fields`): a student has a department and a\nsupervisor, a teacher has a school and a subject. Which of them a cover\n*draws*, and in what order, depends on the genre (`DesignRules.cover`)."
       },
+      "DeckTextCheck": {
+        "properties": {
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/TextFitWarning"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "title": "DeckTextCheck",
+        "description": "What a save of the editor would do to the layout; nothing is saved.\n\nEmpty `warnings` is every corrected slide drawn as it was, or nothing\nchanged. A slide that was split or set small before the edit is warned\nabout only if the edit made it worse."
+      },
       "DeckTextView": {
         "properties": {
           "topic": {
@@ -2520,6 +2640,54 @@
         "title": "SkeletonSlide",
         "description": "One slide as it is planned: what it is called, says and is made of."
       },
+      "TextFitWarning": {
+        "properties": {
+          "slide": {
+            "type": "integer",
+            "title": "Slide"
+          },
+          "paths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Paths"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "overflow",
+              "split",
+              "smaller"
+            ],
+            "title": "Kind"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          },
+          "body_pt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Pt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slide",
+          "paths",
+          "kind",
+          "pages"
+        ],
+        "title": "TextFitWarning",
+        "description": "A corrected slide that will not be drawn the way it was before.\n\n`slide` is the editor's number (`EditableSlide.number`) and `paths` what\nwas typed on it. `kind` is the worst of: `overflow` — even split and set\nsmaller, its text runs past the slide; `split` — it is drawn on `pages`\nslides, continued under «(davomi)»; `smaller` — it still fits one slide,\nbut its text is set smaller than before (`body_pt`, in points)."
+      },
       "TopicVerdict": {
         "properties": {
           "topic": {
@@ -2689,6 +2857,11 @@
           "hand_edited": {
             "type": "boolean",
             "title": "Hand Edited"
+          },
+          "has_lesson_plan": {
+            "type": "boolean",
+            "title": "Has Lesson Plan",
+            "default": false
           },
           "created_at": {
             "type": "string",
@@ -2967,6 +3140,16 @@
             },
             "type": "object",
             "title": "Pictures"
+          },
+          "pages": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Pages"
           }
         },
         "type": "object",
@@ -2976,7 +3159,7 @@
           "pictures"
         ],
         "title": "WebGallery",
-        "description": "The templates a genre is offered, by category, with their pictures."
+        "description": "The templates a genre is offered, by category, with their pictures.\n\n`pictures` is one wide picture a template (three slides side by side);\n`pages` is the same template's sample deck slide by slide, in order."
       },
       "WebGeneration": {
         "properties": {
@@ -3065,6 +3248,11 @@
           "has_file": {
             "type": "boolean",
             "title": "Has File"
+          },
+          "has_lesson_plan": {
+            "type": "boolean",
+            "title": "Has Lesson Plan",
+            "default": false
           },
           "created_at": {
             "type": "string",

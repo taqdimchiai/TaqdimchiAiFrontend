@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { errorMessage } from '@/api/errors'
 import { useT, type MessageKey } from '@/i18n'
 import { templateName, useGallery } from '@/lib/catalog'
+import { SlideCarousel } from './slide-carousel'
 import { Button } from './ui/button'
 
 const CATEGORY_LABEL: Record<string, MessageKey> = {
@@ -92,11 +93,8 @@ export function TemplateGallery({
         <figure
           className={`flex-col gap-3 ${layout === 'cards' ? 'hidden md:flex' : 'flex'} ${previewClass}`}
         >
-          <img
-            src={chosen.picture}
-            alt={templateName(chosen.key)}
-            className="aspect-video w-full rounded-lg border border-line bg-surface-sunken object-cover"
-          />
+          {/* `key` — yangi shablon birinchi slayddan boshlanadi. */}
+          <SlideCarousel key={chosen.key} pages={chosen.pages} name={templateName(chosen.key)} />
           {previewNote && (
             <figcaption className="px-1 text-caption text-ink-muted md:px-0">
               {previewNote}

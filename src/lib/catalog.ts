@@ -7,8 +7,10 @@ import { isPurpose } from '@/lib/labels'
 
 export interface GalleryTemplate {
   key: string
-  /** `<img src>`; rasm yoʻq yoki notanish yoʻl — shablon koʻrsatilmaydi. */
+  /** Karta rasmi: titul slaydi (16:9); sahifalar boʻlmasa — keng rasm. */
   picture: string
+  /** Katta koʻrinish: namuna taqdimot slaydma-slayd; sahifalar boʻlmasa — `[picture]`. */
+  pages: string[]
 }
 
 export interface GalleryCategoryView {
@@ -32,8 +34,13 @@ export function useGallery(purpose?: string, grade?: number | null) {
           key: category.key,
           templates: category.templates.flatMap((key) => {
             const path = data.pictures[key]
-            const picture = path ? assetUrl(path) : null
-            return picture ? [{ key, picture }] : []
+            const wide = path ? assetUrl(path) : null
+            if (!wide) return []
+            const pages = (data.pages?.[key] ?? []).flatMap((page) => {
+              const url = assetUrl(page)
+              return url ? [url] : []
+            })
+            return [{ key, picture: pages[0] ?? wide, pages: pages.length ? pages : [wide] }]
           }),
         }))
         .filter((category) => category.templates.length > 0),
