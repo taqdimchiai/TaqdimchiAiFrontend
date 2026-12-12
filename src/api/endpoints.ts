@@ -78,6 +78,8 @@ export const catalogApi = {
   support: () => request<WebSupport>('/support', open),
   /** Shablon rasmi (`<img src>`) — sxemada yoʻq, ochiq. */
   templatePictureUrl: (key: string) => buildUrl(`/templates/${id(key)}.jpg`),
+  /** Shablon namuna taqdimotining bir sahifasi (1 dan; 1 — titul slaydi). */
+  templatePageUrl: (key: string, page: number) => buildUrl(`/templates/${id(key)}/${page}.jpg`),
 }
 
 export const decksApi = {

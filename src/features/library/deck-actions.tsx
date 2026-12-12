@@ -23,17 +23,23 @@ import {
 } from './use-deck-actions'
 import type { LibraryDeck } from './use-library'
 
-/** Shablon rasmi; rasm yoʻq boʻlsa — boʻsh blok, buzilgan rasm belgisi emas. */
+/**
+ * Shablonning titul slaydi — dizayn galereyasidagi karta bilan bir xil. Sahifalari yoʻq
+ * shablonda keng rasmga, u ham boʻlmasa — boʻsh blokka tushadi (buzilgan rasm belgisi emas).
+ */
 export function DeckThumb({ template, className = '' }: { template: string; className?: string }) {
-  const [broken, setBroken] = useState(false)
+  const sources = [catalogApi.templatePageUrl(template, 1), catalogApi.templatePictureUrl(template)]
+  const [failed, setFailed] = useState(0)
+  const src = sources[failed]
   return (
     <span className={`block overflow-hidden border border-line bg-surface-sunken ${className}`}>
-      {!broken && (
+      {src && (
         <img
-          src={catalogApi.templatePictureUrl(template)}
+          key={src}
+          src={src}
           alt=""
           loading="lazy"
-          onError={() => setBroken(true)}
+          onError={() => setFailed((count) => count + 1)}
           className="size-full object-cover"
         />
       )}
