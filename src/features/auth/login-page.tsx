@@ -21,6 +21,11 @@ const FEATURES: readonly MessageKey[] = [
 ]
 const STEPS: readonly MessageKey[] = ['login.stepOpen', 'login.stepConfirm', 'login.stepReturn']
 
+// Telefonda asosiy tugma ekran pastiga yopishadi: Instagram/Telegram brauzerida
+// ekran ~750px qoladi va sahifa sigʻmaydi — tugma pastda yashirinib qolmasin.
+const STICKY_CTA =
+  'max-md:sticky max-md:bottom-[max(1rem,env(safe-area-inset-bottom))] max-md:shadow-card'
+
 // QR faqat kompyuterda kerak — `qrcode` telefonda umuman yuklanmaydi.
 const LoginQr = lazy(() => import('./login-qr'))
 
@@ -45,7 +50,10 @@ export function LoginPage() {
         className="flex flex-col gap-6 bg-brand-soft px-6 pt-7 pb-8 text-ink md:flex-1 md:justify-between md:gap-12 md:p-16"
       >
         <Logo className="h-7 w-auto self-start md:h-8" />
-        <SlidesMotif spark className="w-full max-w-85 md:order-last md:max-w-120" />
+        <SlidesMotif
+          spark
+          className="w-full max-w-85 md:order-last md:max-w-120 max-md:[@media(max-height:740px)]:hidden"
+        />
         <div className="flex max-w-130 flex-col gap-2 md:gap-5">
           <h1 className="text-h2 md:text-display">{t('login.heroTitle')}</h1>
           <p className="text-body text-ink-muted md:hidden">{t('login.heroLeadShort')}</p>
@@ -175,7 +183,7 @@ function LoginPanel() {
           target="_blank"
           rel="noopener noreferrer"
           onClick={openBot}
-          className="mt-auto inline-flex h-14 items-center justify-center gap-2.5 rounded-md bg-brand px-5 text-body font-bold text-on-brand transition-colors hover:bg-brand-strong md:mt-2"
+          className={`mt-auto inline-flex h-14 items-center justify-center gap-2.5 rounded-md bg-brand px-5 text-body font-bold text-on-brand transition-colors hover:bg-brand-strong md:mt-2 ${STICKY_CTA}`}
         >
           <Send aria-hidden="true" size={20} strokeWidth={1.75} />
           {t('login.confirmInBot')}
@@ -226,7 +234,7 @@ function LoginPanel() {
         target="_blank"
         rel="noopener noreferrer"
         onClick={openBot}
-        className="mt-auto inline-flex h-14 items-center justify-center gap-2.5 rounded-md bg-brand px-5 text-body font-bold text-on-brand transition-colors hover:bg-brand-strong md:mt-0"
+        className={`mt-auto inline-flex h-14 items-center justify-center gap-2.5 rounded-md bg-brand px-5 text-body font-bold text-on-brand transition-colors hover:bg-brand-strong md:mt-0 ${STICKY_CTA}`}
       >
         <Send aria-hidden="true" size={20} strokeWidth={1.75} />
         {t('login.button')}
