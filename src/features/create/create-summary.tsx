@@ -4,7 +4,7 @@ import type { DeckLanguage, Density, WebMe, WebPricing } from '@/api/types'
 import { useT } from '@/i18n'
 import { formatSom } from '@/lib/format'
 import { formFields } from '@/lib/me'
-import { MAIN_LANGUAGES, MORE_LANGUAGES } from './use-create'
+import { DeckLanguageField } from './deck-language-field'
 
 const DENSITIES: readonly Density[] = ['qisqa', 'orta', 'batafsil']
 
@@ -107,27 +107,7 @@ export function SummaryCard({
           id={panelId}
           className="flex flex-col gap-5 border-t border-surface-sunken px-4 pt-4 pb-5 md:px-6"
         >
-          <label className="flex flex-col gap-1.5">
-            <span className="text-caption text-ink-muted">{t('create.languageTitle')}</span>
-            <select
-              value={language}
-              onChange={(event) => onLanguage(event.target.value as DeckLanguage)}
-              className="min-h-12 max-w-90 rounded-md border border-line-strong bg-surface-raised px-3 text-body text-ink"
-            >
-              {MAIN_LANGUAGES.map((it) => (
-                <option key={it} value={it}>
-                  {t(`deckLang.${it}`)}
-                </option>
-              ))}
-              <optgroup label={t('create.moreLanguages')}>
-                {MORE_LANGUAGES.map((it) => (
-                  <option key={it} value={it}>
-                    {t(`deckLang.${it}`)}
-                  </option>
-                ))}
-              </optgroup>
-            </select>
-          </label>
+          <DeckLanguageField language={language} onLanguage={onLanguage} />
 
           <div className="flex flex-col gap-1.5">
             <span id={densityId} className="text-caption text-ink-muted">

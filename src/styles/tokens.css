@@ -25,6 +25,15 @@
   --color-spark: #ffb224;
   --color-success: #1e7b4f;
   --color-danger: #c4331b;
+  /* Rejim namunasi (Profil → «Sayt koʻrinishi»): ikkala mavzuda bir xil, darkʼda qayta yozilmaydi. */
+  --color-day: #f3f6fd;
+  --color-day-raised: #ffffff;
+  --color-day-line: #d3dcf2;
+  --color-day-brand: #2447f5;
+  --color-night: #0b1030;
+  --color-night-raised: #151c45;
+  --color-night-line: #2b3566;
+  --color-night-brand: #7d93ff;
 
   --shadow-*: initial;
   --shadow-card: 0 12px 32px -12px rgb(16 26 69 / 0.18), 0 2px 6px rgb(16 26 69 / 0.06);
