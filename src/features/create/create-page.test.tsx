@@ -188,9 +188,13 @@ describe('CreatePage', () => {
     await pickSize(/6–9 slayd/)
 
     fireEvent.click(screen.getByRole('button', { name: new RegExp(uz('create.extra')) }))
-    fireEvent.change(screen.getByRole('combobox', { name: uz('create.languageTitle') }), {
-      target: { value: 'en' },
-    })
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(uz('create.languageTitle')) }))
+    fireEvent.click(screen.getByRole('radio', { name: new RegExp(uz('deckLang.en')) }))
+    // Tanlov oynani yopadi va maydonda koʻrinadi.
+    expect(screen.queryByRole('radio', { name: new RegExp(uz('deckLang.en')) })).toBeNull()
+    expect(
+      screen.getByRole('button', { name: `${uz('create.languageTitle')} ${uz('deckLang.en')}` }),
+    ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('radio', { name: uz('density.batafsil') }))
     fireEvent.click(screen.getByRole('switch', { name: uz('deck.aiImages') }))
     expect(total()).toHaveTextContent(/12\s000 soʻm/)

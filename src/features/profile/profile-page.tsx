@@ -6,13 +6,14 @@ import type { WebMe } from '@/api/types'
 import { PageSkeleton } from '@/components/page-skeleton'
 import { TitleFields } from '@/components/title-fields'
 import { Button } from '@/components/ui/button'
+import { Flag } from '@/components/ui/flag'
 import { useLogout } from '@/features/auth/use-logout'
-import { LANGUAGE_NAMES, useLanguage, useT, type MessageKey } from '@/i18n'
+import { LANGUAGE_NAMES, useLanguage, useT } from '@/i18n'
 import { useSupport } from '@/lib/catalog'
 import { formatSom } from '@/lib/format'
 import { landingUrl } from '@/lib/landing'
 import { ROLE_CHOICES } from '@/lib/roles'
-import { getTheme, setTheme, THEMES, type Theme } from '@/lib/theme'
+import { getTheme, setTheme } from '@/lib/theme'
 import {
   displayName,
   formFields,
@@ -25,6 +26,8 @@ import {
   valuesOf,
 } from '@/lib/me'
 import { LanguageSheet } from './language-sheet'
+import { ThemeSheet } from './theme-sheet'
+import { THEME_VIEW } from './theme-view'
 
 /** `/profil` — Profil (kompyuter) va M_Profil (telefon). */
 export function ProfilePage() {
@@ -221,12 +224,6 @@ function TitleSection({ me }: { me: WebMe }) {
   )
 }
 
-const THEME_LABEL: Record<Theme, MessageKey> = {
-  system: 'theme.system',
-  light: 'theme.light',
-  dark: 'theme.dark',
-}
-
 function Settings({ balance }: { balance: string }) {
   const t = useT()
   const logout = useLogout()
@@ -235,6 +232,8 @@ function Settings({ balance }: { balance: string }) {
   const { language } = useLanguage()
   const [theme, pickTheme] = useState(getTheme)
   const [choosingLanguage, setChoosingLanguage] = useState(false)
+  const [choosingTheme, setChoosingTheme] = useState(false)
+  const ThemeIcon = THEME_VIEW[theme].icon
   const row = 'flex min-h-14 items-center justify-between gap-3 px-4 md:min-h-15 md:px-5'
   const chevron = <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-ink-muted" />
 
@@ -272,28 +271,27 @@ function Settings({ balance }: { balance: string }) {
       >
         <span className="text-body-strong">{t('profile.language')}</span>
         <span className="flex items-center gap-3 text-body text-ink-muted">
-          {LANGUAGE_NAMES[language].name}
+          <span className="flex items-center gap-2">
+            <Flag language={language} className="size-5" />
+            {LANGUAGE_NAMES[language].name}
+          </span>
           {chevron}
         </span>
       </button>
-      <label className={row}>
+      <button
+        type="button"
+        onClick={() => setChoosingTheme(true)}
+        className={`${row} w-full text-left hover:bg-surface-sunken`}
+      >
         <span className="text-body-strong">{t('profile.theme')}</span>
-        <select
-          value={theme}
-          onChange={(event) => {
-            const next = event.target.value as Theme
-            setTheme(next)
-            pickTheme(next)
-          }}
-          className="h-11 rounded-sm border border-line-strong bg-surface-raised px-3 text-body text-ink"
-        >
-          {THEMES.map((value) => (
-            <option key={value} value={value}>
-              {t(THEME_LABEL[value])}
-            </option>
-          ))}
-        </select>
-      </label>
+        <span className="flex items-center gap-3 text-body text-ink-muted">
+          <span className="flex items-center gap-2">
+            <ThemeIcon aria-hidden="true" size={20} strokeWidth={1.75} className="shrink-0" />
+            {t(THEME_VIEW[theme].label)}
+          </span>
+          {chevron}
+        </span>
+      </button>
       {support.data && (
         <a
           href={support.data.url}
@@ -330,6 +328,15 @@ function Settings({ balance }: { balance: string }) {
         <LogOut aria-hidden="true" size={18} />
       </button>
       <LanguageSheet open={choosingLanguage} onClose={() => setChoosingLanguage(false)} />
+      <ThemeSheet
+        open={choosingTheme}
+        onClose={() => setChoosingTheme(false)}
+        theme={theme}
+        onTheme={(next) => {
+          setTheme(next)
+          pickTheme(next)
+        }}
+      />
     </section>
   )
 }

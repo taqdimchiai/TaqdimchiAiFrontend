@@ -232,4 +232,27 @@ describe('ProfilePage', () => {
     expect(bodies).toEqual([{ language: 'ru' }])
     expect(localStorage.getItem('taqdimchi.language')).toBe('ru')
   })
+
+  it('applies a theme as soon as it is picked and shows it in the row', async () => {
+    fetchMock.mockImplementation(async (input) =>
+      String(input).endsWith('/me/referral')
+        ? json(200, { link: '', bonus: 0, invited: 0 })
+        : json(200, student),
+    )
+    renderProfile()
+
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(uz('profile.theme')) }))
+    expect(screen.getByRole('radio', { name: uz('theme.light') })).toBeChecked()
+    fireEvent.click(screen.getByRole('radio', { name: uz('theme.dark') }))
+
+    expect(screen.getByRole('radio', { name: uz('theme.dark') })).toBeChecked()
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(localStorage.getItem('taqdimchi.theme')).toBe('dark')
+    fireEvent.click(screen.getByRole('button', { name: uz('action.close') }))
+    expect(
+      screen.getByRole('button', {
+        name: new RegExp(`${uz('profile.theme')}\\s*${uz('theme.dark')}$`),
+      }),
+    ).toBeInTheDocument()
+  })
 })
